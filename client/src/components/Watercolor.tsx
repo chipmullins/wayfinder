@@ -80,12 +80,16 @@ export const Brushstroke = memo(() => (
   </svg>
 ));
 
+/** A W made of compass needles, with north picked out in gold. */
 export const Logo = () => (
   <span className="logo">
-    <svg width="30" height="30" viewBox="0 0 32 32" aria-hidden="true">
-      <circle cx="16" cy="16" r="13" fill="#fffcf5" stroke="#8e2a1e" strokeWidth="2" />
-      <path d="M21 8l-3 10-7 6 3-10z" fill="#c8553d" />
-      <path d="M14 14l4 4-7 6z" fill="#6a9fb5" />
+    <svg width="38" height="38" viewBox="0 0 64 64" aria-hidden="true">
+      <path d="M2 14 15 20 32 43 21 62Z" fill="#8e2a1e" />
+      <path d="M15 20 32 43 21 62Z" fill="#c8553d" />
+      <path d="M62 14 49 20 32 43 43 62Z" fill="#8e2a1e" />
+      <path d="M49 20 32 43 43 62Z" fill="#c8553d" />
+      <path d="M32 1 40 25 32 38 24 25Z" fill="#e0a458" />
+      <path d="M32 1 40 25 32 38Z" fill="#a8690f" />
     </svg>
     <span>Wayfinder <small>for GW2</small></span>
   </span>

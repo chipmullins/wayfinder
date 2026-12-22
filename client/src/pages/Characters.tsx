@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { NavLink, Navigate, useParams } from "react-router-dom";
+import { GearCard, gearName, hoverCard } from "../components/HoverCard";
 import { ItemPanel } from "../components/ItemPanel";
 import { AbilityIcon, Card, Icon, ItemIcon, Loaded, Notice, PageTitle, Pills, Slots, WikiLink, rarityClass } from "../components/ui";
 import { usePlayerData } from "../lib/api";
@@ -84,8 +85,10 @@ function Equipment({ tabs }: { tabs: CharacterDetail["equipment"] }) {
       {shown?.items.length ? (
         <ul className="gear">{shown.items.map((item, i) => (
           <li key={i}>
-            <ItemIcon item={item} size={40} />
-            <div><small>{item.slot}</small><strong className={rarityClass(item.rarity)}>{item.stats && !item.name.startsWith(item.stats) ? `${item.stats} ` : ""}{item.name}</strong>{item.upgrades.length > 0 && <small>{item.upgrades.join(", ")}</small>}</div>
+            <div className="gear-item" tabIndex={0} {...hoverCard(() => <GearCard item={item} />, { tap: true })}>
+              <ItemIcon item={item} size={40} />
+              <div><small>{item.slot}</small><strong className={rarityClass(item.rarity)}>{gearName(item)}</strong>{item.upgrades.length > 0 && <small>{item.upgrades.map((u) => (u.count > 1 ? `${u.name} ×${u.count}` : u.name)).join(", ")}</small>}</div>
+            </div>
             <WikiLink title={item.name} />
           </li>
         ))}</ul>

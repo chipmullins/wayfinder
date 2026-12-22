@@ -1,14 +1,16 @@
 export interface User { id: string; email: string; displayName: string }
 export interface Account { id: string; name: string; permissions: string[]; keyInvalid: boolean; lastSyncedAt: string | null; syncing: boolean }
 
-export interface Item { id: number; name: string; rarity: string; type: string; level: number; icon: string | null; description: string; chatLink: string | null }
+export interface ItemDetails { attributes: { name: string; value: string }[]; effects: string[]; bonuses: string[]; notes: string[] }
+export interface Item { id: number; name: string; rarity: string; type: string; level: number; icon: string | null; description: string; chatLink: string | null; details: ItemDetails }
 export interface Stack extends Item { count: number; charges?: number; binding?: string; boundTo?: string }
 export interface Place { place: string; count: number }
 export interface ItemDetail { item: Item; total: number; places: Place[]; price: { buy: number | null; sell: number | null } | null; vendorValue: number | null }
 
 export interface CharacterSummary { name: string; level: number; race: string; profession: string; specialization: string | null; icon: string | null; age: number }
-export interface Ability { name: string; description: string; icon: string | null }
-export interface Gear extends Item { slot: string; stats: string | null; upgrades: string[] }
+export interface Fact { icon: string | null; text: string; value: string | null; note?: string }
+export interface Ability { name: string; kind: string; description: string; icon: string | null; facts: Fact[] }
+export interface Gear extends Item { slot: string; stats: string | null; upgrades: (Item & { count: number; worn: number })[] }
 export interface CharacterDetail extends CharacterSummary {
   deaths: number; created: string; guild: string | null;
   crafting: { discipline: string; rating: number; active: boolean }[];

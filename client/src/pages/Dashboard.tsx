@@ -1,11 +1,12 @@
+import { useState } from "react";
 import { Link } from "react-router-dom";
-import { Checklist, VaultCard } from "../components/dailies";
+import { ChecklistItems, VaultCard } from "../components/dailies";
 import { EventRow } from "../components/events";
-import { Bar, Card, CurrencyRow, Icon, Loaded, Notice, PageTitle, useNow } from "../components/ui";
+import { Bar, Card, CurrencyRow, Icon, Loaded, Notice, PageTitle, Pills, useNow } from "../components/ui";
 import { useEvents, usePlayerData, useSelected } from "../lib/api";
 import { date, hours, number } from "../lib/format";
 import { comingUp } from "../lib/timer";
-import type { Overview } from "../lib/types";
+import type { Dailies, Overview } from "../lib/types";
 
 export function Dashboard() {
   const { user, account } = useSelected();
@@ -18,30 +19,35 @@ export function Dashboard() {
           <>
             {problem && <Notice>{problem}</Notice>}
             <Stats stats={stats} />
-            <div className="grid two">
-              <NextEvents />
-              <VaultCard vault={dailies.vault} />
-              <Card title="Today's checklist" aside={<Link to="/dailies">All dailies</Link>}>
-                <Checklist title="World bosses" items={dailies.worldBosses} />
-                <Checklist title="Map chests" items={dailies.mapChests} />
-                {!dailies.worldBosses && !dailies.mapChests && <p className="muted">Nothing to show. This needs a key with the progression permission.</p>}
-              </Card>
-              <Card title="Almost there" aside={<Link to="/achievements/near">More like this</Link>}>
-                {near.length ? (
-                  <ul className="near">{near.map((a) => (
-                    <li key={a.id}><Icon src={a.icon} name={a.name} size={36} /><div><strong>{a.name}</strong><Bar value={a.current} max={a.max} label={a.name} /></div></li>
-                  ))}</ul>
-                ) : <p className="muted">No achievements in progress.</p>}
-              </Card>
-              <Card title="Characters" aside={<Link to="/characters">All characters</Link>}>
-                <ul className="roster">{characters.slice(0, 6).map((c) => (
-                  <li key={c.name}><Link to={`/characters/${encodeURIComponent(c.name)}`}><Icon src={c.icon} name={c.name} size={40} /><span><strong>{c.name}</strong><small>Level {c.level} {c.specialization ?? c.profession}</small></span></Link></li>
-                ))}</ul>
-                {!characters.length && <p className="muted">No characters to show.</p>}
-              </Card>
-              <Card title="Wallet" aside={<Link to="/wallet">All currencies</Link>}>
-                {wallet?.length ? <ul className="currencies">{wallet.map((c) => <CurrencyRow key={c.id} currency={c} />)}</ul> : <p className="muted">No currencies to show.</p>}
-              </Card>
+            {/* Each column stacks on its own, so a long card never pushes down its neighbours. */}
+            <div className="dashboard">
+              <div className="dashboard-columns">
+                <div className="stack">
+                  <NextEvents />
+                  <Card title="Almost there" aside={<Link to="/achievements/near">More like this</Link>}>
+                    {near.length ? (
+                      <ul className="near">{near.map((a) => (
+                        <li key={a.id}><Icon src={a.icon} name={a.name} size={36} /><div><strong>{a.name}</strong><Bar value={a.current} max={a.max} label={a.name} /></div></li>
+                      ))}</ul>
+                    ) : <p className="muted">No achievements in progress.</p>}
+                  </Card>
+                </div>
+                <div className="stack">
+                  <VaultCard vault={dailies.vault} />
+                  <Card title="Characters" aside={<Link to="/characters">All characters</Link>}>
+                    <ul className="roster">{characters.slice(0, 6).map((c) => (
+                      <li key={c.name}><Link to={`/characters/${encodeURIComponent(c.name)}`}><Icon src={c.icon} name={c.name} size={40} /><span><strong>{c.name}</strong><small>Level {c.level} {c.specialization ?? c.profession}</small></span></Link></li>
+                    ))}</ul>
+                    {!characters.length && <p className="muted">No characters to show.</p>}
+                  </Card>
+                </div>
+                <div className="stack">
+                  <TodaysChecklist dailies={dailies} />
+                  <Card title="Wallet" aside={<Link to="/wallet">All currencies</Link>}>
+                    {wallet?.length ? <ul className="currencies">{wallet.map((c) => <CurrencyRow key={c.id} currency={c} />)}</ul> : <p className="muted">No currencies to show.</p>}
+                  </Card>
+                </div>
+              </div>
             </div>
           </>
         )}
@@ -74,6 +80,25 @@ function NextEvents() {
     <Card title={tracked.length ? "Your next events" : "Next world bosses"} aside={<Link to="/events">Event timer</Link>}>
       {comingUp(source, now, 86_400_000).slice(0, 5).map((run) => <EventRow key={`${run.event.id}${run.start}`} run={run} now={now} />)}
       {!tracked.length && <p className="muted">Star events in the timer to see them here.</p>}
+    </Card>
+  );
+}
+
+type List = "worldBosses" | "mapChests";
+
+function TodaysChecklist({ dailies }: { dailies: Dailies }) {
+  const lists = ([["worldBosses", "World bosses"], ["mapChests", "Map chests"]] as [List, string][]).filter(([key]) => dailies[key]);
+  const [chosen, setChosen] = useState<List>("worldBosses");
+  const list = lists.some(([key]) => key === chosen) ? chosen : lists[0]?.[0];
+  const items = list && dailies[list];
+  return (
+    <Card title="Today's checklist" aside={<Link to="/dailies">All dailies</Link>}>
+      {items ? (
+        <>
+          <Pills label="Checklist" value={list} onChange={setChosen} options={lists.map(([key, title]) => [key, `${title} ${dailies[key]!.filter((item) => item.done).length}/${dailies[key]!.length}`])} />
+          <ChecklistItems items={items} />
+        </>
+      ) : <p className="muted">Nothing to show. This needs a key with the progression permission.</p>}
     </Card>
   );
 }

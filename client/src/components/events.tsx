@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { serverNow, trackEvent, useEvents, useMe } from "../lib/api";
 import { clock, countdown } from "../lib/format";
 import { dueReminders, type Occurrence } from "../lib/timer";
+import { releaseClass } from "../lib/release";
 import type { GameEvent } from "../lib/types";
 
 const Star = ({ filled }: { filled: boolean }) => (
@@ -47,7 +48,7 @@ export function EventRow({ run, now, done, onOpen, open }: { run: Occurrence; no
   const active = start <= now;
   const name = <><strong>{event.name}</strong><small>{event.map}{done && <span className="done-tag">Done today</span>}</small></>;
   return (
-    <div className={`event-row ${active ? "active" : ""} ${done ? "done" : ""}`}>
+    <div className={`event-row ${releaseClass(event.group)} ${active ? "active" : ""} ${done ? "done" : ""}`}>
       <span className="event-time">
         <b>{active ? countdown(end - now) : countdown(start - now)}</b>
         <small>{active ? "left" : clock(start)}</small>

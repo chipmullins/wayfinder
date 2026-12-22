@@ -1,7 +1,7 @@
 import { lookupAll } from "../gw2/gamedata.js";
 import { iconUrl } from "../gw2/icons.js";
 import type { Snapshots } from "../gw2/sync.js";
-import { plainText } from "./items.js";
+import { plainText } from "./details.js";
 
 export const COIN = 1;
 

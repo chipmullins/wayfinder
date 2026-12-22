@@ -2,6 +2,7 @@ import { useMutation } from "@tanstack/react-query";
 import { useEffect, useMemo, useState, type FormEvent } from "react";
 import { Link, NavLink, Navigate, Outlet, Route, Routes, useLocation, useNavigate } from "react-router-dom";
 import { Reminders } from "./components/events";
+import { HoverCardLayer } from "./components/HoverCard";
 import { ErrorBoundary, Notice, useNow } from "./components/ui";
 import { Logo, Wash } from "./components/Watercolor";
 import { SelectedAccount, api, queryClient, serverNow, useAccounts, useMe, useSelected } from "./lib/api";
@@ -116,6 +117,7 @@ function Shell() {
       </div>
       <Footer />
       <Reminders />
+      <HoverCardLayer />
     </div>
   );
 }
@@ -131,6 +133,7 @@ function PublicShell({ user }: { user?: User }) {
       <div className="columns single"><main><Outlet /></main></div>
       <Footer />
       {user && <Reminders />}
+      <HoverCardLayer />
     </div>
   );
 }

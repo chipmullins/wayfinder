@@ -7,7 +7,7 @@ import { decrypt, encrypt } from "../src/lib/crypto.js";
 import { lastDailyReset, lastWeeklyReset, nextWeeklyReset } from "../src/lib/time.js";
 import { earnedPoints } from "../src/views/achievements.js";
 import { readable } from "../src/views/dailies.js";
-import { plainText } from "../src/views/items.js";
+import { facts, itemDetails, plainText } from "../src/views/details.js";
 
 describe("API key encryption", () => {
   it("round-trips and never repeats itself", () => {
@@ -89,5 +89,18 @@ describe("event schedule", () => {
     const standard = events.filter((e) => e.group === "World bosses" && e.minutes === 15);
     const taken = new Set(standard.flatMap((e) => e.starts));
     expect(taken.size).toBe(96);
+  });
+});
+
+describe("hover details", () => {
+  it("joins values that differ by game mode, and drops repeats", () => {
+    const blind = (duration: number) => ({ type: "Buff", status: "Blinded", duration, apply_count: 1 });
+    expect(facts({ facts: [blind(2), blind(3), blind(2)] }, new Set())).toMatchObject([{ text: "Blinded", value: "2s / 3s" }]);
+  });
+  it("copes with facts that have nothing to show", () => {
+    expect(facts({ facts: [{ type: "BuffArray" }, { type: "StunBreak", text: "StunBreak", value: true }] }, new Set())).toMatchObject([{ text: "Breaks stun", value: null }]);
+  });
+  it("copes with items the API doesn't know", () => {
+    expect(itemDetails(undefined)).toEqual({ attributes: [], effects: [], bonuses: [], notes: [] });
   });
 });

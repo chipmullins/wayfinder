@@ -138,7 +138,18 @@ describe("player data", () => {
     const { a, id } = await connected();
     const { body } = await a.get(`/api/accounts/${id}/characters/${encodeURIComponent("Aurelia Dawnmere")}`).expect(200);
     expect(body.character.guild).toBe("[DAWN] Dawnwatch");
-    expect(body.character.equipment[0].items[0]).toMatchObject({ slot: "Helm", stats: "Harrier's", upgrades: ["Superior Rune of the Monk"] });
+    expect(body.character.equipment[0].items[0]).toMatchObject({ slot: "Helm", stats: "Harrier's", upgrades: [{ name: "Superior Rune of the Monk", worn: 6 }] });
+    expect(body.character.equipment[0].items[0].details).toMatchObject({
+      attributes: [{ name: "Defense", value: "127" }, { name: "Healing Power", value: "+63" }, { name: "Power", value: "+45" }, { name: "Concentration", value: "+45" }],
+      notes: ["Heavy armor", "Account bound"],
+    });
+    const ring = body.character.equipment[0].items.find((i: { slot: string }) => i.slot === "Ring");
+    expect(ring.upgrades).toMatchObject([{ name: "+9 Agony Infusion", count: 3, details: { effects: ["+9 Agony Resistance"], attributes: [] } }]);
+    // Trait 401 is picked in this build and shortens the recharge. Trait 499 isn't, so its line stays out.
+    expect(body.character.builds[0].skills[0]).toMatchObject({ kind: "Heal skill" });
+    expect(body.character.builds[0].skills[0].facts.map((f: { text: string; value: string }) => `${f.text}: ${f.value}`)).toEqual([
+      "Recharge: 24s", "Number of Targets: 5", "3× Might: 10s", "Damage (2 hits): 1.5× power",
+    ]);
     expect(body.character.builds[0].specializations[2]).toMatchObject({ name: "Firebrand", elite: true });
     expect(body.character.bags[0].slots).toHaveLength(20);
     await a.get(`/api/accounts/${id}/characters/Nobody`).expect(404);

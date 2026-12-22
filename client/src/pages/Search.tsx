@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { useSearchParams } from "react-router-dom";
+import { ItemCard, hoverCard } from "../components/HoverCard";
 import { ItemPanel } from "../components/ItemPanel";
 import { Card, Icon, ItemIcon, Loaded, PageTitle, WikiLink, rarityClass } from "../components/ui";
 import { usePlayerData } from "../lib/api";
@@ -28,7 +29,7 @@ function ResultList({ query }: { query: string }) {
           <div className="stack">
             <Card title="Your items">
               {items.length ? <ul className="results">{items.map((item) => (
-                <li key={item.id}><button onClick={() => setItemId(item.id)}><ItemIcon item={item} size={36} /><span><strong className={rarityClass(item.rarity)}>{item.name}</strong><small>{item.places.map((p) => `${p.place} (${number(p.count)})`).join(", ")}</small></span></button></li>
+                <li key={item.id}><button {...hoverCard(() => <ItemCard item={item} />)} onClick={() => setItemId(item.id)}><ItemIcon item={item} size={36} /><span><strong className={rarityClass(item.rarity)}>{item.name}</strong><small>{item.places.map((p) => `${p.place} (${number(p.count)})`).join(", ")}</small></span></button></li>
               ))}</ul> : <p className="muted">You don't have anything by that name.</p>}
             </Card>
             <Card title="Achievements">

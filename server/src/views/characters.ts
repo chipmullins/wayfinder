@@ -1,7 +1,8 @@
 import { guild, lookup } from "../gw2/gamedata.js";
 import { iconUrl } from "../gw2/icons.js";
-import type { BuildTab, Character, EquipmentPiece } from "../gw2/types.js";
-import { itemView, plainText, spaced, stackView } from "./items.js";
+import type { BuildTab, Character, EquipmentPiece, Item } from "../gw2/types.js";
+import { facts, plainText, skillKind, spaced, traitKind } from "./details.js";
+import { itemView, stackView } from "./items.js";
 
 const present = <T>(value: T | null | undefined): value is T => value != null;
 
@@ -47,6 +48,16 @@ const slotRank = (slot = "") => {
   return rank < 0 ? SLOT_ORDER.length : rank;
 };
 
+const gearInOrder = (gear: EquipmentPiece[]) => [...gear].sort((a, b) => slotRank(a.slot) - slotRank(b.slot));
+
+const counted = (ids: number[]) => ids.reduce((counts, id) => counts.set(id, (counts.get(id) ?? 0) + 1), new Map<number, number>());
+
+/** The breather's rune only works underwater, so it doesn't count towards the set. */
+const wornRunes = (gear: EquipmentPiece[], items: Map<string, Item>) =>
+  counted(gear.filter((piece) => piece.slot !== "HelmAquatic").flatMap((piece) => piece.upgrades ?? []).filter((id) => items.get(String(id))?.details?.bonuses));
+
+const ability = ({ name, description, icon }: { name: string; description?: string; icon: string }) => ({ name, description: plainText(description), icon: iconUrl(icon) });
+
 export async function characterDetail(character: Character) {
   const gearTabs = character.equipment_tabs?.length
     ? character.equipment_tabs
@@ -72,14 +83,17 @@ export async function characterDetail(character: Character) {
     character.guild ? guild(character.guild) : null,
   ]);
 
-  const gearView = (piece: EquipmentPiece) => ({
-    ...itemView(piece.id, items.get(String(piece.id))),
+  const gearView = (piece: EquipmentPiece, runes: Map<number, number>) => ({
+    ...itemView(piece.id, items.get(String(piece.id)), { chosen: piece.stats?.attributes, binding: piece.binding, boundTo: piece.bound_to }),
     slot: SLOT_NAMES[piece.slot ?? ""] ?? spaced(piece.slot ?? "Gear"),
     stats: stats.get(String(piece.stats?.id))?.name || null,
-    upgrades: [...(piece.upgrades ?? []), ...(piece.infusions ?? [])].map((id) => itemView(id, items.get(String(id))).name),
+    upgrades: [...counted([...(piece.upgrades ?? []), ...(piece.infusions ?? [])])].map(([id, count]) => ({
+      ...itemView(id, items.get(String(id))),
+      count,
+      /** How many of this rune the set has, which decides how many of its bonuses are on. */
+      worn: runes.get(id) ?? count,
+    })),
   });
-  const ability = (entry: { name: string; description?: string; icon: string } | undefined) =>
-    entry ? { name: entry.name, description: plainText(entry.description), icon: iconUrl(entry.icon) } : null;
 
   return {
     ...summary[0]!,
@@ -91,24 +105,35 @@ export async function characterDetail(character: Character) {
       tab: tab.tab,
       name: tab.name,
       active: tab.is_active,
-      items: [...tab.equipment].sort((a, b) => slotRank(a.slot) - slotRank(b.slot)).map(gearView),
+      items: gearInOrder(tab.equipment).map((piece) => gearView(piece, wornRunes(tab.equipment, items))),
     })),
-    builds: builds.map(({ tab, is_active, build }) => ({
-      tab,
-      name: build.name,
-      active: is_active,
-      skills: [build.skills.heal, ...build.skills.utilities, build.skills.elite].map((id) => (id ? ability(skills.get(String(id))) : null)),
-      specializations: build.specializations.flatMap(({ id, traits: chosen }) => {
-        const spec = specializations.get(String(id));
-        if (!spec) return [];
-        return [{
-          name: spec.name,
-          elite: spec.elite,
-          icon: iconUrl(spec.icon),
-          traits: (chosen ?? []).map((trait) => (trait ? ability(traits.get(String(trait))) : null)),
-        }];
-      }),
-    })),
+    builds: builds.map(({ tab, is_active, build }) => {
+      const picked = new Set(build.specializations.flatMap((s) => s.traits ?? []).filter(present));
+      const skill = (id: number | null) => {
+        const found = id ? skills.get(String(id)) : undefined;
+        return found ? { ...ability(found), kind: skillKind(found), facts: facts(found, picked) } : null;
+      };
+      const trait = (id: number | null) => {
+        const found = id ? traits.get(String(id)) : undefined;
+        return found ? { ...ability(found), kind: traitKind(found), facts: facts(found, picked) } : null;
+      };
+      return {
+        tab,
+        name: build.name,
+        active: is_active,
+        skills: [build.skills.heal, ...build.skills.utilities, build.skills.elite].map(skill),
+        specializations: build.specializations.flatMap(({ id, traits: chosen }) => {
+          const spec = specializations.get(String(id));
+          if (!spec) return [];
+          return [{
+            name: spec.name,
+            elite: spec.elite,
+            icon: iconUrl(spec.icon),
+            traits: (chosen ?? []).map(trait),
+          }];
+        }),
+      };
+    }),
     bags: bags.map((bag) => ({
       name: itemView(bag.id, items.get(String(bag.id))).name,
       size: bag.size,

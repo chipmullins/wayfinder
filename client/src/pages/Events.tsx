@@ -1,9 +1,11 @@
 import { useQuery } from "@tanstack/react-query";
 import { useContext, useMemo, useState } from "react";
 import { CopyWaypoint, EventRow, ReminderSetting, TrackEvent } from "../components/events";
+import { hoverCard } from "../components/HoverCard";
 import { Card, Loaded, PageTitle, Pills, WikiLink, useNow } from "../components/ui";
 import { SelectedAccount, api, useEvents, useMe } from "../lib/api";
 import { clock, countdown } from "../lib/format";
+import { releaseClass } from "../lib/release";
 import { comingUp, happeningNow, nextStart, occurrences, type Occurrence } from "../lib/timer";
 import type { Dailies, EventSchedule, GameEvent } from "../lib/types";
 
@@ -109,18 +111,20 @@ function Timeline({ events, now, isDone }: { events: GameEvent[]; now: number; i
   const at = (time: number) => ((time - from) / span) * 100;
   const quarter = HOUR / 4;
   const ticks = Array.from({ length: 10 }, (_, i) => (Math.floor(from / quarter) + 1 + i) * quarter).filter((time) => at(time) < 95);
+  // Leaves room for the current time, which has its own label.
+  const nearNow = (time: number) => Math.abs(at(time) - at(now)) < 7;
 
   const lanes = Map.groupBy(events, (event) => event.group);
   return (
     <>
       <div className="timeline card">
         <div className="timeline-inner">
-          <div className="ticks" aria-hidden="true">{ticks.map((time) => <span key={time} style={{ left: `${at(time)}%` }}>{clock(time)}</span>)}</div>
-          <div className="now-line" aria-hidden="true"><i /></div>
+          <div className="ticks" aria-hidden="true">{ticks.map((time) => <span key={time} style={{ left: `${at(time)}%` }}>{!nearNow(time) && clock(time)}</span>)}</div>
+          <div className="now-line" aria-hidden="true"><i /><b>{clock(now)}</b></div>
           {[...lanes].map(([name, members]) => (
-            <section key={name} className="lane-group" aria-label={name}>
+            <section key={name} className={`lane-group ${releaseClass(name)}`} aria-label={name}>
               <h2>{name}</h2>
-              {pack(occurrences(members, from, from + span)).map((lane, i) => (
+              {pack(occurrences(members, from, from + span).filter((run) => at(run.start) < 98.5 && at(run.end) > 1.5)).map((lane, i) => (
                 <div className="lane" key={i}>
                   {lane.map((run) => {
                     const left = Math.max(0, at(run.start));
@@ -132,7 +136,13 @@ function Timeline({ events, now, isDone }: { events: GameEvent[]; now: number; i
                         className={`stroke ${active ? "active" : run.start > now ? "" : "past"} ${isDone(run.event) ? "done" : ""}`}
                         style={{ left: `${left}%`, width: `calc(${Math.min(100, at(run.end)) - left}% - 3px)` }}
                         aria-label={`${run.event.name}, ${run.event.map}, ${when}${isDone(run.event) ? ", done today" : ""}`}
-                        title={`${run.event.name}\n${run.event.map}\n${clock(run.start)}, ${when}`}
+                        {...hoverCard(() => (
+                          <>
+                            <strong>{run.event.name}</strong>
+                            <p>{run.event.map}</p>
+                            <p>{clock(run.start)} to {clock(run.end)}, {when}{isDone(run.event) && ". Done today"}</p>
+                          </>
+                        ))}
                         onClick={() => setChosen(run.event)}
                       >
                         <span>{run.event.name}</span>

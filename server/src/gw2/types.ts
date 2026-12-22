@@ -12,7 +12,7 @@ export interface Account {
 export interface ItemStack {
   id: number; count: number; charges?: number;
   binding?: "Account" | "Character"; bound_to?: string;
-  upgrades?: number[]; infusions?: number[]; stats?: { id: number };
+  upgrades?: number[]; infusions?: number[]; stats?: { id: number; attributes?: Record<string, number> };
 }
 
 export interface EquipmentPiece extends Omit<ItemStack, "count"> { slot?: string; tabs?: number[] }
@@ -59,7 +59,11 @@ export interface MasteryPoints { totals: { region: string; spent: number; earned
 export interface Item {
   id: number; name: string; description?: string; type: string; rarity: string;
   level: number; vendor_value: number; icon?: string; flags: string[]; chat_link: string;
-  details?: { type?: string };
+  details?: {
+    type?: string; description?: string; duration_ms?: number; size?: number;
+    min_power?: number; max_power?: number; defense?: number; weight_class?: string; bonuses?: string[];
+    infix_upgrade?: { attributes?: { attribute: string; modifier: number }[]; buff?: { description?: string } };
+  };
 }
 export interface Currency { id: number; name: string; description: string; order: number; icon: string }
 export interface Achievement {
@@ -75,8 +79,15 @@ export interface AchievementCategory {
 export interface AchievementGroup { id: string; name: string; description: string; order: number; categories: number[] }
 export interface MaterialCategory { id: number; name: string; items: number[]; order: number }
 export interface Specialization { id: number; name: string; profession: string; elite: boolean; icon: string; background: string }
-export interface Skill { id: number; name: string; description?: string; icon: string }
-export interface Trait { id: number; name: string; description?: string; icon: string }
+/** One line of a skill or trait tooltip. Which fields are set depends on the type. */
+export interface Fact {
+  type?: string; text?: string; icon?: string; value?: number | boolean; percent?: number; duration?: number; distance?: number;
+  status?: string; description?: string; apply_count?: number; prefix?: { status?: string };
+  hit_count?: number; dmg_multiplier?: number; source?: string; target?: string; field_type?: string; finisher_type?: string;
+}
+interface HasFacts { facts?: Fact[]; traited_facts?: (Fact & { requires_trait: number; overrides?: number })[] }
+export interface Skill extends HasFacts { id: number; name: string; description?: string; icon: string; slot?: string; categories?: string[] }
+export interface Trait extends HasFacts { id: number; name: string; description?: string; icon: string; slot?: string; tier?: number }
 export interface Profession { id: string; name: string; icon: string; icon_big: string }
 export interface Guild { id: string; name: string; tag: string }
 export interface ItemStat { id: number; name: string }

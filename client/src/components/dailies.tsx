@@ -45,12 +45,16 @@ export function VaultCard({ vault }: { vault: Dailies["vault"] }) {
   );
 }
 
+export const ChecklistItems = ({ items }: { items: Check[] }) => (
+  <ul className="checks">{items.map((item) => <li key={item.id} className={item.done ? "done" : ""}><Tick done={item.done} />{item.name}<span className="sr-only">{item.done ? ", done" : ", not done"}</span></li>)}</ul>
+);
+
 export function Checklist({ title, items }: { title: string; items: Check[] | null }) {
   if (!items) return null;
   return (
     <div className="checklist">
       <h3>{title} <span>{items.filter((item) => item.done).length}/{items.length}</span></h3>
-      <ul>{items.map((item) => <li key={item.id} className={item.done ? "done" : ""}><Tick done={item.done} />{item.name}<span className="sr-only">{item.done ? ", done" : ", not done"}</span></li>)}</ul>
+      <ChecklistItems items={items} />
     </div>
   );
 }

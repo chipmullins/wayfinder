@@ -2,6 +2,7 @@ import { lookup } from "../gw2/gamedata.js";
 import { iconUrl } from "../gw2/icons.js";
 import type { Snapshots } from "../gw2/sync.js";
 import type { Item, ItemStack, SnapshotKind } from "../gw2/types.js";
+import { itemDetails, plainText, spaced, type ItemDetails } from "./details.js";
 
 export interface ItemView {
   id: number;
@@ -12,6 +13,7 @@ export interface ItemView {
   icon: string | null;
   description: string;
   chatLink: string | null;
+  details: ItemDetails;
 }
 
 export interface StackView extends ItemView {
@@ -21,14 +23,7 @@ export interface StackView extends ItemView {
   boundTo?: string;
 }
 
-/** Game text comes with colour tags and line breaks meant for the game client. */
-export const plainText = (text = "") =>
-  text
-    .replace(/<br\s*\/?>/gi, "\n")
-    .replace(/<\/?c[^>]*>/gi, "")
-    .trim();
-
-export function itemView(id: number, item: Item | undefined): ItemView {
+export function itemView(id: number, item: Item | undefined, extra?: Parameters<typeof itemDetails>[1]): ItemView {
   return {
     id,
     name: item?.name || `Item ${id}`,
@@ -38,14 +33,13 @@ export function itemView(id: number, item: Item | undefined): ItemView {
     icon: iconUrl(item?.icon),
     description: plainText(item?.description),
     chatLink: item?.chat_link ?? null,
+    details: itemDetails(item, extra),
   };
 }
 
-export const spaced = (value: string) => value.replace(/([a-z])([A-Z])/g, "$1 $2");
-
 export function stackView(stack: ItemStack, items: Map<string, Item>): StackView {
   return {
-    ...itemView(stack.id, items.get(String(stack.id))),
+    ...itemView(stack.id, items.get(String(stack.id)), { chosen: stack.stats?.attributes, binding: stack.binding, boundTo: stack.bound_to }),
     count: stack.count,
     charges: stack.charges,
     binding: stack.binding,

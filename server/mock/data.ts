@@ -2,6 +2,15 @@
 const icon = (n: number) => `https://render.guildwars2.com/file/${n.toString(16).toUpperCase().padStart(40, "0")}/${n}.png`;
 const DAY = 86_400_000;
 
+function itemDetails(id: number, type: string) {
+  if (type === "Armor") return { type: ["Helm", "Shoulders", "Coat", "Gloves", "Leggings", "Boots"][id - 201], weight_class: "Heavy", defense: 127 };
+  if (id === 207) return { type: "Axe", min_power: 950, max_power: 1050 };
+  if (id === 113) return { type: "Food", duration_ms: 1_800_000, description: "30% Magic Find\n40% Gold from Monsters" };
+  if (id === 213) return { type: "Rune", bonuses: ["+25 Healing Power", "+5% Boon Duration", "+50 Healing Power", "+10% Boon Duration", "+100 Healing Power", "+10% Outgoing Healing"] };
+  if (id === 215) return { type: "Default", infix_upgrade: { buff: { description: "+9 Agony Resistance" }, attributes: [{ attribute: "AgonyResistance", modifier: 9 }] } };
+  return undefined;
+}
+
 const itemRows: [number, string, string, string, string?][] = [
   [101, "Glob of Ectoplasm", "Exotic", "CraftingMaterial", "Salvage Item"],
   [102, "Mystic Clover", "Rare", "CraftingMaterial"],
@@ -31,11 +40,12 @@ const itemRows: [number, string, string, string, string?][] = [
   [212, "Ember Earring", "Exotic", "Trinket"],
   [213, "Superior Rune of the Monk", "Exotic", "UpgradeComponent"],
   [214, "Relic of the Wayfinder", "Exotic", "Relic"],
+  [215, "+9 Agony Infusion", "Ascended", "UpgradeComponent"],
 ];
 const items = itemRows.map(([id, name, rarity, type, description]) => ({
   id, name, rarity, type, description, level: id > 200 ? 80 : 0, vendor_value: 16, icon: icon(id),
   flags: rarity === "Legendary" ? ["AccountBound", "NoSell"] : [], chat_link: `[&AgE${id}AA=]`,
-  details: type === "Armor" ? { type: ["Helm", "Shoulders", "Coat", "Gloves", "Leggings", "Boots"][id - 201] } : undefined,
+  details: itemDetails(id, type),
 }));
 
 const currencies = [
@@ -92,8 +102,21 @@ export const publicData: Record<string, { id: number | string; [field: string]: 
     { id: 304, name: "Berserker", profession: "Warrior", elite: true, icon: icon(304), background: icon(304) },
     { id: 305, name: "Druid", profession: "Ranger", elite: true, icon: icon(305), background: icon(305) },
   ],
-  traits: Array.from({ length: 9 }, (_, i) => named(401 + i, `Trait ${i + 1}`)),
-  skills: ["Mantra of Solace", "Mantra of Potence", "Stand Your Ground!", "Bow of Truth", "Mantra of Liberation"].map((name, i) => named(501 + i, name)),
+  traits: Array.from({ length: 9 }, (_, i) => ({ ...named(401 + i, `Trait ${i + 1}`), slot: "Major", tier: (i % 3) + 1, facts: [{ type: "Percent", text: "Damage Increase", icon: icon(921), percent: 10 }] })),
+  skills: ["Mantra of Solace", "Mantra of Potence", "Stand Your Ground!", "Bow of Truth", "Mantra of Liberation"].map((name, i) => ({
+    ...named(501 + i, name),
+    slot: ["Heal", "Utility", "Utility", "Utility", "Elite"][i],
+    facts: [
+      { type: "Number", text: "Number of Targets", icon: icon(922), value: 5 },
+      { type: "Recharge", text: "Recharge", icon: icon(923), value: 30 },
+      { type: "Buff", text: "Apply Buff/Condition", icon: icon(924), status: "Might", duration: 10, apply_count: 3, description: "Increased outgoing damage; stacks intensity." },
+      { type: "Damage", text: "Damage", icon: icon(925), hit_count: 2, dmg_multiplier: 0.75 },
+    ],
+    traited_facts: [
+      { type: "Recharge", text: "Recharge", icon: icon(923), value: 24, requires_trait: 401, overrides: 1 },
+      { type: "Number", text: "Conditions Removed", icon: icon(926), value: 2, requires_trait: 499 },
+    ],
+  })),
   professions: professionNames.map((id, i) => ({ id, name: id, icon: icon(601 + i), icon_big: icon(611 + i) })),
   itemstats: [{ id: 801, name: "Harrier's" }],
   "commerce/prices": [101, 103, 105, 106, 107, 108, 109].map((id) => ({
@@ -113,7 +136,7 @@ const pad = <T>(slots: T[], size: number) => [...slots, ...Array<null>(size - sl
 const gear = [
   ["Helm", 201], ["Shoulders", 202], ["Coat", 203], ["Gloves", 204], ["Leggings", 205], ["Boots", 206], ["WeaponA1", 207],
   ["WeaponA2", 208], ["Backpack", 209], ["Amulet", 210], ["Ring1", 211], ["Accessory1", 212], ["Relic", 214],
-].map(([slot, id]) => ({ id, slot, stats: slot === "Relic" ? undefined : { id: 801 }, upgrades: Number(id) <= 206 ? [213] : undefined, binding: "Account", tabs: [1] }));
+].map(([slot, id]) => ({ id, slot, stats: slot === "Relic" ? undefined : { id: 801, attributes: { Healing: 63, Power: 45, BoonDuration: 45 } }, upgrades: Number(id) <= 206 ? [213] : undefined, infusions: id === 211 ? [215, 215, 215] : undefined, binding: "Account", tabs: [1] }));
 
 const build = (name: string, profession: string, elite: number | null, active: boolean, tab: number) => ({
   tab, is_active: active,

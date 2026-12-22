@@ -3,6 +3,7 @@ import { Component, useEffect, useState, type ReactNode } from "react";
 import { number, percent, wikiUrl } from "../lib/format";
 import { serverNow } from "../lib/api";
 import type { Ability, Currency, Item, Stack } from "../lib/types";
+import { AbilityCard, ItemCard, hoverCard } from "./HoverCard";
 import { Brushstroke } from "./Watercolor";
 
 export function useNow(every = 1000): number {
@@ -112,7 +113,7 @@ export function Slots({ slots, selected, onSelect, dimmed }: { slots: (Stack | n
             className={`slot ${rarityClass(slot.rarity)} ${dimmed?.(slot) || !slot.count ? "dim" : ""}`}
             aria-label={`${slot.name}, ${number(slot.count)}`}
             aria-pressed={selected === slot.id}
-            title={slot.name}
+            {...hoverCard(() => <ItemCard item={slot} />)}
             onClick={() => onSelect(slot)}
           >
             <Icon src={slot.icon} name={slot.name} size={48} />
@@ -128,7 +129,7 @@ export function Slots({ slots, selected, onSelect, dimmed }: { slots: (Stack | n
 
 export const AbilityIcon = ({ ability, size = 40 }: { ability: Ability | null; size?: number }) =>
   ability ? (
-    <a className="ability" href={wikiUrl(ability.name)} target="_blank" rel="noreferrer" title={`${ability.name}\n${ability.description}`} aria-label={`${ability.name} on the wiki`}>
+    <a className="ability" href={wikiUrl(ability.name)} target="_blank" rel="noreferrer" {...hoverCard(() => <AbilityCard ability={ability} />, { tap: true })} aria-label={`${ability.name} on the wiki`}>
       <Icon src={ability.icon} name={ability.name} size={size} />
     </a>
   ) : (

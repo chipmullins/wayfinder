@@ -2,7 +2,7 @@ import { lookup, lookupAll } from "../gw2/gamedata.js";
 import { iconUrl } from "../gw2/icons.js";
 import type { Snapshots } from "../gw2/sync.js";
 import type { Achievement, AchievementProgress } from "../gw2/types.js";
-import { plainText } from "./items.js";
+import { plainText } from "./details.js";
 
 export interface AchievementView {
   id: number;
