@@ -55,6 +55,18 @@ No GW2 account handy? `npm run dev:mock` runs everything against a fake API and 
 
 **If `db:migrate` says authentication failed (P1000)**, check whether another Postgres is already using port 5432. If so, change the port in `docker-compose.yml` to `"127.0.0.1:5433:5432"`, use `5433` in `DATABASE_URL`, and run `docker compose up -d` again.
 
+### Admin panel
+
+Sign up on the site, then make your account an admin:
+
+```sh
+npm run admin grant you@example.com
+```
+
+Reload the page and **Admin** shows up in the menu. It has sign-up and activity numbers, sync problems, and a list of users you can sign out, suspend, delete or make admins. There's no email service yet, so for a forgotten password you create a one-time reset link there and send it to the player yourself.
+
+`npm run admin revoke` takes the role away. If you're locked out, `npm run admin reset-link you@example.com` prints a link for your own account.
+
 ### Tests
 
 ```sh

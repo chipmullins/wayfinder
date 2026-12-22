@@ -1,4 +1,4 @@
-export interface User { id: string; email: string; displayName: string }
+export interface User { id: string; email: string; displayName: string; isAdmin: boolean }
 export interface Account { id: string; name: string; permissions: string[]; keyInvalid: boolean; lastSyncedAt: string | null; syncing: boolean }
 
 export interface ItemDetails { attributes: { name: string; value: string }[]; effects: string[]; bonuses: string[]; notes: string[] }
@@ -85,3 +85,19 @@ export interface PlaySession {
   currencies: { id: number; name: string; icon: string | null; change: number }[];
 }
 export interface ItemChange extends Item { change: number }
+
+export interface AdminLogEntry { id: string; createdAt: string; action: string; adminName: string; targetId: string; targetName: string }
+export interface AdminStats {
+  users: { total: number; suspended: number; withAccount: number; newWeek: number; newMonth: number };
+  active: { online: number; day: number; week: number; month: number };
+  signups: { date: string; count: number }[];
+  sync: { connected: number; badKeys: number; failing: { kind: string; error: string; accounts: number }[] };
+  databaseBytes: number;
+}
+interface AdminUserBase { id: string; email: string; displayName: string; createdAt: string; lastSeenAt: string; isAdmin: boolean; suspended: boolean }
+export interface AdminUserRow extends AdminUserBase { gw2Accounts: string[] }
+export interface AdminUser extends AdminUserBase {
+  suspendedAt: string | null; sessions: number; resetLinkExpiresAt: string | null;
+  gw2Accounts: { id: string; name: string; permissions: string[]; keyInvalid: boolean; createdAt: string; lastSyncedAt: string | null }[];
+  log: AdminLogEntry[];
+}

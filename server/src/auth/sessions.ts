@@ -19,7 +19,7 @@ declare global {
   }
 }
 
-const hashToken = (token: string) => createHash("sha256").update(token).digest("hex");
+export const hashToken = (token: string) => createHash("sha256").update(token).digest("hex");
 
 const cookieOptions = {
   httpOnly: true,
@@ -56,7 +56,7 @@ export async function loadSession(req: Request, _res: Response, next: NextFuncti
     where: { id: hashToken(token) },
     include: { user: true },
   });
-  if (session && session.expiresAt > new Date()) {
+  if (session && session.expiresAt > new Date() && !session.user.suspendedAt) {
     req.user = session.user;
     req.sessionId = session.id;
     if (Date.now() - session.user.lastSeenAt.getTime() > SEEN_INTERVAL) {
@@ -68,6 +68,12 @@ export async function loadSession(req: Request, _res: Response, next: NextFuncti
 
 export function requireUser(req: Request, _res: Response, next: NextFunction) {
   if (!req.user) throw new HttpError(401, "Please sign in.");
+  next();
+}
+
+export function requireAdmin(req: Request, _res: Response, next: NextFunction) {
+  if (!req.user) throw new HttpError(401, "Please sign in.");
+  if (!req.user.isAdmin) throw new HttpError(403, "Only admins can see this.");
   next();
 }
 

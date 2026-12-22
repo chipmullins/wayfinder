@@ -15,8 +15,12 @@ model User {
   passwordHash String
   createdAt    DateTime @default(now())
   lastSeenAt   DateTime @default(now())
+  isAdmin      Boolean  @default(false)
+  /// Set while an admin has the account suspended.
+  suspendedAt  DateTime?
 
   sessions            Session[]
+  passwordResets      PasswordReset[]
   gw2Accounts         Gw2Account[]
   trackedEvents       TrackedEvent[]
   trackedAchievements TrackedAchievement[]
@@ -34,6 +38,29 @@ model Session {
 
   @@index([userId])
   @@index([expiresAt])
+}
+
+/// A one-time link an admin makes for a player who forgot their password. The id is a SHA-256, like Session.
+model PasswordReset {
+  id        String   @id
+  userId    String   @db.Uuid
+  expiresAt DateTime
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+}
+
+/// What admins did, and to whom. Names are copied so entries outlive the accounts.
+model AdminLog {
+  id         String   @id @default(uuid()) @db.Uuid
+  createdAt  DateTime @default(now())
+  action     String
+  adminName  String
+  targetId   String   @db.Uuid
+  targetName String
+
+  @@index([createdAt])
+  @@index([targetId])
 }
 
 model Gw2Account {

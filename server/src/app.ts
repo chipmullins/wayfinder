@@ -11,6 +11,7 @@ import { icons } from "./gw2/icons.js";
 import { db } from "./lib/db.js";
 import { HttpError } from "./lib/errors.js";
 import { accounts } from "./routes/accounts.js";
+import { adminRoutes } from "./routes/admin.js";
 import { authRoutes } from "./routes/auth.js";
 import { alertRoutes } from "./routes/alerts.js";
 import { achievementRoutes, eventRoutes } from "./routes/tracking.js";
@@ -37,6 +38,7 @@ export function createApp() {
   api.use(requireSameOrigin, express.json({ limit: "10kb" }), loadSession);
   api.use("/auth", authRoutes());
   api.use("/accounts", accounts);
+  api.use("/admin", adminRoutes());
   api.use("/events", eventRoutes);
   api.use("/achievements", achievementRoutes);
   api.use("/alerts", alertRoutes);

@@ -8,6 +8,8 @@ import { Loading, Logo, Wash } from "./components/Watercolor";
 import { SelectedAccount, api, queryClient, serverNow, useAccounts, useMe, useSelected } from "./lib/api";
 import { ago, roughly } from "./lib/format";
 import type { Account, User } from "./lib/types";
+import { Admin } from "./pages/Admin";
+import { AdminUserPage } from "./pages/AdminUser";
 import { Achievements } from "./pages/Achievements";
 import { Characters } from "./pages/Characters";
 import { Connect } from "./pages/Connect";
@@ -16,6 +18,7 @@ import { Dashboard } from "./pages/Dashboard";
 import { Events } from "./pages/Events";
 import { PlanPage } from "./pages/Plan";
 import { Progress } from "./pages/Progress";
+import { ResetPassword } from "./pages/ResetPassword";
 import { SearchPage } from "./pages/Search";
 import { Settings } from "./pages/Settings";
 import { Storage } from "./pages/Storage";
@@ -30,6 +33,8 @@ const DAY = 86_400_000;
 
 export function App() {
   const me = useMe();
+  const { pathname } = useLocation();
+  if (pathname === "/reset") return <ResetPassword />;
   if (me.isPending) return <main className="alone"><Loading /></main>;
   if (me.isError) return <main className="alone"><Notice tone="error">{me.error.message}</Notice><button className="button" onClick={() => void me.refetch()}>Try again</button></main>;
   const user = me.data.user;
@@ -64,6 +69,12 @@ function SignedIn({ user }: { user: User }) {
         <Route element={selected ? <Shell /> : <PublicShell user={user} />}>
           <Route path="/events" element={<Events />} />
           <Route path="/settings" element={<Settings user={user} accounts={accounts.data} />} />
+          {user.isAdmin && (
+            <>
+              <Route path="/admin" element={<Admin />} />
+              <Route path="/admin/users/:userId" element={<AdminUserPage me={user} />} />
+            </>
+          )}
           {selected && (
             <>
               <Route index element={<Dashboard />} />
@@ -95,7 +106,7 @@ const NAV = [
 ] as const;
 
 function Shell() {
-  const { account, accounts, select } = useSelected();
+  const { user, account, accounts, select } = useSelected();
   const { pathname } = useLocation();
   useEffect(() => {
     window.scrollTo(0, 0);
@@ -120,6 +131,7 @@ function Shell() {
         <nav aria-label="Main">
           {NAV.map(([to, label]) => <NavLink key={to} to={to} end={to === "/"}>{label}</NavLink>)}
           <NavLink to="/settings">Settings</NavLink>
+          {user.isAdmin && <NavLink to="/admin">Admin</NavLink>}
         </nav>
         <main>
           {account.keyInvalid && <Notice>The GW2 API turned down the key for {account.name}. If you deleted it, <Link to="/connect">connect a new one</Link>. Otherwise Wayfinder will try it again within the hour.</Notice>}
@@ -139,7 +151,7 @@ function PublicShell({ user }: { user?: User }) {
       <Wash />
       <header className="top">
         <Link to="/" aria-label="Wayfinder for GW2, home"><Logo /></Link>
-        <div className="top-status"><ResetClock /><Link className="button primary" to={user ? "/connect" : "/"}>{user ? "Connect your GW2 account" : "Sign in"}</Link></div>
+        <div className="top-status"><ResetClock />{user?.isAdmin && <Link className="button" to="/admin">Admin</Link>}<Link className="button primary" to={user ? "/connect" : "/"}>{user ? "Connect your GW2 account" : "Sign in"}</Link></div>
       </header>
       <div className="columns single"><main><Outlet /></main></div>
       <Footer />

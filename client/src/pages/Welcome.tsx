@@ -44,6 +44,7 @@ export function Welcome() {
           </label>
           {submit.isError && <Notice tone="error">{submit.error.message}</Notice>}
           <button className="button primary" disabled={submit.isPending}>{submit.isPending ? "One moment…" : creating ? "Create account" : "Sign in"}</button>
+          {!creating && <small>Forgot your password? Ask whoever runs this site for a reset link.</small>}
         </form>
         <Footer />
       </main>

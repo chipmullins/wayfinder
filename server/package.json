@@ -34,6 +34,7 @@
     "start": "node --env-file-if-exists=../.env dist/index.js",
     "test": "vitest run",
     "typecheck": "tsc --noEmit",
+    "admin": "tsx --env-file-if-exists=../.env src/admin.ts",
     "db:migrate": "prisma migrate deploy",
     "db:generate": "prisma generate"
   }

@@ -2,6 +2,7 @@ import { Router } from "express";
 import { ipKeyGenerator, rateLimit } from "express-rate-limit";
 import { z } from "zod";
 import { checkPassword, hashPassword } from "../auth/passwords.js";
+import { claimReset } from "../auth/resets.js";
 import { endSession, requireUser, startSession } from "../auth/sessions.js";
 import { Prisma, type User } from "../generated/prisma/client.js";
 import { db } from "../lib/db.js";
@@ -18,8 +19,9 @@ const signUp = z.object({
 });
 const signIn = z.object({ email, password: givenPassword });
 const changePassword = z.object({ currentPassword: givenPassword, newPassword });
+const resetPassword = z.object({ token: z.string().min(1).max(100), newPassword });
 
-const publicUser = (user: User) => ({ id: user.id, email: user.email, displayName: user.displayName });
+const publicUser = (user: User) => ({ id: user.id, email: user.email, displayName: user.displayName, isAdmin: user.isAdmin });
 
 const limitAttempts = () => rateLimit({
   windowMs: 15 * 60_000,
@@ -60,6 +62,7 @@ export function authRoutes() {
     if (!(await checkPassword(user?.passwordHash, password)) || !user) {
       throw new HttpError(401, "That email and password don't match.");
     }
+    if (user.suspendedAt) throw new HttpError(403, "This account has been suspended.");
     await db.user.update({ where: { id: user.id }, data: { lastSeenAt: new Date() } });
     await startSession(res, user.id);
     res.json({ user: publicUser(user) });
@@ -77,8 +80,17 @@ export function authRoutes() {
     }
     const passwordHash = await hashPassword(body.newPassword);
     await db.user.update({ where: { id: req.user!.id }, data: { passwordHash } });
+    await db.passwordReset.deleteMany({ where: { userId: req.user!.id } });
     // Sign out everywhere else.
     await db.session.deleteMany({ where: { userId: req.user!.id, NOT: { id: req.sessionId } } });
+    res.json({ ok: true });
+  });
+
+  auth.post("/reset", attempts, async (req, res) => {
+    const { token, newPassword } = resetPassword.parse(req.body);
+    if (!(await claimReset(token, await hashPassword(newPassword)))) {
+      throw new HttpError(400, "This link has expired or was already used. Ask for a new one.");
+    }
     res.json({ ok: true });
   });
 

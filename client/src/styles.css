@@ -412,6 +412,38 @@ button.event-name:hover strong { text-decoration: underline; }
 .connected li > span:first-child { flex: 1 1 12rem; }
 .card > p + .form { margin-top: 0.9rem; }
 
+/* Admin */
+.alone.card { position: relative; padding: 1.25rem; }
+.facts + .muted, .facts + .table-scroll { margin-top: 0.9rem; }
+.columns-chart { position: relative; display: flex; align-items: stretch; height: 9rem; border-bottom: 1px solid var(--line-strong); }
+.columns-chart > div { position: relative; flex: 1; display: flex; align-items: end; justify-content: center; }
+.columns-chart > div:hover { background: rgb(242 225 188 / 0.45); }
+.columns-chart i { width: calc(100% - 2px); max-width: 1.5rem; border-radius: 4px 4px 0 0; background: #a87516; }
+.columns-chart span { position: absolute; bottom: 100%; z-index: 2; display: none; padding: 0.3rem 0.6rem; border: 1px solid var(--line-strong); border-radius: 6px; background: var(--card); font-size: 0.85rem; white-space: nowrap; pointer-events: none; }
+.columns-chart > div:hover span { display: block; }
+.columns-chart > div:first-child span, .columns-chart > div:nth-child(-n+4) span { left: 0; }
+.columns-chart > div:nth-last-child(-n+4) span { right: 0; }
+.chart-ends { display: flex; justify-content: space-between; margin-top: 0.3rem; }
+.table-scroll { overflow-x: auto; }
+.table { width: 100%; border-collapse: collapse; }
+.table th { padding: 0.4rem 0.75rem 0.4rem 0; font-size: 0.85rem; color: var(--ink-soft); text-align: left; white-space: nowrap; }
+.table td { padding: 0.55rem 0.75rem 0.55rem 0; border-top: 1px solid var(--line); vertical-align: top; }
+.table td small { display: block; }
+.table .tag { margin-left: 0.4rem; }
+.nowrap { white-space: nowrap; }
+.tag.bad { background: #f6dcd3; color: #7a2115; }
+.user-tools { display: flex; flex-wrap: wrap; align-items: center; gap: 0.7rem 1rem; margin-bottom: 0.9rem; }
+.user-tools input { flex: 1 1 14rem; max-width: 22rem; }
+.pager { display: flex; align-items: center; gap: 0.8rem; margin-top: 1rem; }
+.admin-actions { display: grid; gap: 1.1rem; }
+.admin-actions > li { display: grid; gap: 0.6rem; justify-items: start; }
+.admin-actions > li + li { padding-top: 1.1rem; border-top: 1px solid var(--line); }
+.admin-actions .form { width: min(100%, 24rem); }
+.reset-link { display: flex; gap: 0.5rem; width: 100%; }
+.reset-link input { flex: 1; min-width: 0; }
+.log li { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.2rem 1rem; padding: 0.45rem 0; }
+.log li + li { border-top: 1px solid var(--line); }
+
 /* Alegreya's digits hang below the line unless asked not to. The font shorthand resets this, so it goes last. */
 body, h1, h2, .stats dd, .profile h2 { font-variant-numeric: lining-nums; }
 
