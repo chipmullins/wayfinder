@@ -14,10 +14,12 @@ import { Connect } from "./pages/Connect";
 import { DailiesPage } from "./pages/Dailies";
 import { Dashboard } from "./pages/Dashboard";
 import { Events } from "./pages/Events";
+import { PlanPage } from "./pages/Plan";
 import { SearchPage } from "./pages/Search";
 import { Settings } from "./pages/Settings";
 import { Storage } from "./pages/Storage";
 import { WalletPage } from "./pages/Wallet";
+import { Weeklies } from "./pages/Weeklies";
 import { Welcome } from "./pages/Welcome";
 
 const SELECTED_KEY = "wayfinder.account";
@@ -62,7 +64,9 @@ function SignedIn({ user }: { user: User }) {
           {selected && (
             <>
               <Route index element={<Dashboard />} />
+              <Route path="/plan" element={<PlanPage />} />
               <Route path="/dailies" element={<DailiesPage />} />
+              <Route path="/weeklies" element={<Weeklies />} />
               <Route path="/characters/:name?" element={<Characters />} />
               <Route path="/achievements/:view?" element={<Achievements />} />
               <Route path="/storage" element={<Storage />} />
@@ -79,7 +83,7 @@ function SignedIn({ user }: { user: User }) {
 }
 
 const NAV = [
-  ["/", "Dashboard"], ["/events", "Event timer"], ["/dailies", "Dailies"], ["/characters", "Characters"],
+  ["/", "Dashboard"], ["/plan", "What now?"], ["/events", "Event timer"], ["/dailies", "Dailies"], ["/weeklies", "Weeklies"], ["/characters", "Characters"],
   ["/achievements", "Achievements"], ["/storage", "Bank & storage"], ["/wallet", "Wallet"],
 ] as const;
 

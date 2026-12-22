@@ -12,6 +12,7 @@ import { db } from "./lib/db.js";
 import { HttpError } from "./lib/errors.js";
 import { accounts } from "./routes/accounts.js";
 import { authRoutes } from "./routes/auth.js";
+import { alertRoutes } from "./routes/alerts.js";
 import { achievementRoutes, eventRoutes } from "./routes/tracking.js";
 
 const clientDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../../client/dist");
@@ -38,6 +39,7 @@ export function createApp() {
   api.use("/accounts", accounts);
   api.use("/events", eventRoutes);
   api.use("/achievements", achievementRoutes);
+  api.use("/alerts", alertRoutes);
   api.use(() => {
     throw new HttpError(404, "Not found.");
   });

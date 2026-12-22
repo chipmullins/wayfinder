@@ -1,6 +1,7 @@
 import type { Server } from "node:http";
 import request from "supertest";
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
+import { accountData } from "../mock/data.js";
 import { createMockApi, FULL_KEY, LIMITED_KEY, UNKNOWN_KEY } from "../mock/server.js";
 import { createApp } from "../src/app.js";
 import { syncAccount } from "../src/gw2/sync.js";
@@ -114,7 +115,7 @@ describe("connecting a GW2 account", () => {
   it("keeps players out of each other's data", async () => {
     const { id } = await connected();
     const other = await player("eve@example.com");
-    for (const page of ["overview", "characters", "storage", "wallet", "dailies", "achievements", "items/101", "search?q=ore"]) {
+    for (const page of ["overview", "characters", "storage", "wallet", "dailies", "weeklies", "achievements", "items/101", "search?q=ore"]) {
       await other.get(`/api/accounts/${id}/${page}`).expect(404);
     }
     await other.post(`/api/accounts/${id}/sync`).expect(404);
@@ -169,7 +170,7 @@ describe("player data", () => {
     const wallet = (await a.get(`/api/accounts/${id}/wallet`)).body;
     expect(wallet.currencies[0]).toMatchObject({ name: "Coin", isCoin: true, amount: 12_843_312 });
     const daily = (await a.get(`/api/accounts/${id}/dailies`)).body;
-    expect(daily.vault.daily).toMatchObject({ current: true, done: 2, needed: 4 });
+    expect(daily.vault.daily).toMatchObject({ current: true, done: 1, needed: 4 });
     expect(daily.worldBosses.filter((b: { done: boolean }) => b.done).map((b: { name: string }) => b.name)).toEqual(["Shadow Behemoth", "Tequatl the Sunless"]);
     const all = (await a.get(`/api/accounts/${id}/achievements`)).body;
     expect(all.groups[0].categories[0]).toMatchObject({ name: "Explorer", done: 1, total: 4 });
@@ -177,6 +178,38 @@ describe("player data", () => {
     expect(category.achievements.map((x: { status: string }) => x.status)).toEqual(["progress", "done", "progress", "locked"]);
     const collections = (await a.get(`/api/accounts/${id}/achievements/categories/13`)).body;
     expect(collections.achievements[1].steps.at(-1)).toEqual({ text: "Moldy Bread", done: false });
+  });
+  it("shows raid clears and today's dungeon paths", async () => {
+    const { a, id } = await connected();
+    const { body } = await a.get(`/api/accounts/${id}/weeklies`).expect(200);
+    expect(body.raids[0]).toMatchObject({ name: "Spirit Vale", encounters: [{ name: "Vale Guardian", done: true }, { name: "Spirit Woods", done: false }, {}, {}] });
+    const today = body.dungeons.days.findIndex((d: { today: boolean }) => d.today);
+    expect(body.dungeons.days.map((d: { known: boolean }) => d.known)).toEqual(Array.from({ length: 7 }, (_, i) => i === today));
+    const [story, hodgins] = body.dungeons.list[0].paths;
+    expect(story).toMatchObject({ name: "Story", done: Array(7).fill(false) });
+    expect(hodgins.done[today]).toBe(true);
+  });
+  it("doesn't count last week's raids, or paths from before the player logged in", async () => {
+    const { a, id } = await connected();
+    const account = await db.gw2Account.findUniqueOrThrow({ where: { id } });
+    await db.dungeonDay.deleteMany();
+    const body = accountData["/v2/account"]!.body;
+    accountData["/v2/account"]!.body = () => ({ ...(body() as object), last_modified: new Date(Date.now() - 8 * 86_400_000).toISOString() });
+    try {
+      await syncAccount(account);
+    } finally {
+      accountData["/v2/account"]!.body = body;
+    }
+    expect(await db.dungeonDay.findMany()).toMatchObject([{ paths: [] }]);
+    const weeklies = (await a.get(`/api/accounts/${id}/weeklies`)).body;
+    expect(weeklies.raids[0].encounters.some((e: { done: boolean }) => e.done)).toBe(false);
+  });
+  it("says when a key can't read raids", async () => {
+    const { a, id } = await connected(LIMITED_KEY);
+    const { body } = await a.get(`/api/accounts/${id}/weeklies`);
+    expect(body).toMatchObject({ raids: null });
+    expect(body.problem).toContain('"progression"');
+    expect(await db.dungeonDay.count()).toBe(0);
   });
   it("finds items and achievements by name", async () => {
     const { a, id } = await connected();

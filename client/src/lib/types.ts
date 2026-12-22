@@ -26,7 +26,16 @@ export interface Dailies {
   resets: { daily: number; weekly: number };
   vault: { daily: Vault | null; weekly: Vault | null; special: Vault | null };
   mapChests: Check[] | null; worldBosses: Check[] | null; dailyCrafting: Check[] | null;
-  dungeonPaths: string[]; raidWins: string[];
+}
+export interface Weeklies {
+  problem: string | null;
+  resets: { weekly: number };
+  vault: Vault | null;
+  raids: { id: string; name: string; encounters: Check[] }[] | null;
+  dungeons: {
+    days: { day: number; today: boolean; known: boolean }[];
+    list: { id: string; name: string; paths: { id: string; name: string; done: boolean[] }[] }[];
+  };
 }
 
 export interface Currency { id: number; name: string; description: string; icon: string | null; amount: number; isCoin: boolean }

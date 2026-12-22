@@ -2,6 +2,7 @@ import type { Gw2Account } from "../generated/prisma/client.js";
 import { Prisma } from "../generated/prisma/client.js";
 import { decrypt } from "../lib/crypto.js";
 import { db } from "../lib/db.js";
+import { lastDailyReset } from "../lib/time.js";
 import { Gw2Error, gw2Get } from "./client.js";
 import type { SnapshotKind, SnapshotTypes, TokenInfo } from "./types.js";
 
@@ -57,6 +58,7 @@ async function run(account: Gw2Account) {
   if (!keyInvalid) {
     const kinds = Object.keys(sources) as SnapshotKind[];
     await Promise.all(kinds.map((kind) => syncKind(account.id, kind, key, permissions)));
+    await recordDungeonDay(account.id);
   }
   // updateMany, because the player may have disconnected the account meanwhile.
   await db.gw2Account.updateMany({
@@ -90,6 +92,23 @@ async function syncKind(gw2AccountId: string, kind: SnapshotKind, key: string, p
     const disconnected = err instanceof Prisma.PrismaClientKnownRequestError && err.code === "P2003";
     if (!disconnected) throw err;
   }
+}
+
+/** Saves today's dungeon paths, because the API forgets them at the daily reset. */
+async function recordDungeonDay(gw2AccountId: string) {
+  const snapshots = await readSnapshots(gw2AccountId, ["account", "dungeons"]);
+  const reset = lastDailyReset();
+  const fetched = Math.min(snapshots.fetchedAt("account"), snapshots.fetchedAt("dungeons"));
+  if (fetched < reset || snapshots.error("dungeons")) return;
+  // Until the player logs in again, the API may still answer with yesterday's paths.
+  const played = Date.parse(snapshots.get("account")?.last_modified ?? "") >= reset;
+  const paths = played ? (snapshots.get("dungeons") ?? []) : [];
+  const day = new Date(reset);
+  // Selecting from the account, because the player may have disconnected the account meanwhile.
+  await db.$executeRaw`
+    INSERT INTO "DungeonDay" ("gw2AccountId", "day", "paths")
+    SELECT "id", ${day}::date, ${paths}::text[] FROM "Gw2Account" WHERE "id" = ${gw2AccountId}::uuid
+    ON CONFLICT ("gw2AccountId", "day") DO UPDATE SET "paths" = EXCLUDED."paths"`;
 }
 
 export interface Snapshots {

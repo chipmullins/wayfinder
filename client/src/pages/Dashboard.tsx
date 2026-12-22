@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Link } from "react-router-dom";
 import { ChecklistItems, VaultCard } from "../components/dailies";
 import { EventRow } from "../components/events";
+import { PlanTeaser } from "../components/plan";
 import { Bar, Card, CurrencyRow, Icon, Loaded, Notice, PageTitle, Pills, useNow } from "../components/ui";
 import { useEvents, usePlayerData, useSelected } from "../lib/api";
 import { date, hours, number } from "../lib/format";
@@ -23,6 +24,7 @@ export function Dashboard() {
             <div className="dashboard">
               <div className="dashboard-columns">
                 <div className="stack">
+                  <PlanTeaser />
                   <NextEvents />
                   <Card title="Almost there" aside={<Link to="/achievements/near">More like this</Link>}>
                     {near.length ? (

@@ -4,7 +4,7 @@ import type { SnapshotKind, Vault } from "../gw2/types.js";
 import { lastDailyReset, lastWeeklyReset, nextDailyReset, nextWeeklyReset } from "../lib/time.js";
 
 export const dailyKinds: SnapshotKind[] = [
-  "account", "vaultDaily", "vaultWeekly", "vaultSpecial", "mapChests", "worldBosses", "dailyCrafting", "dungeons", "raids",
+  "account", "vaultDaily", "vaultWeekly", "vaultSpecial", "mapChests", "worldBosses", "dailyCrafting",
 ];
 
 const SMALL_WORDS = new Set(["of", "the", "and", "to", "in"]);
@@ -22,7 +22,7 @@ export function readable(id: string): string {
     .join(" ");
 }
 
-function vaultView(vault: Vault | undefined, current: boolean) {
+export function vaultView(vault: Vault | undefined, current: boolean) {
   if (!vault) return null;
   return {
     // After a reset the API keeps answering with the old list until the player logs in to the game.
@@ -56,9 +56,6 @@ export async function dailies(snapshots: Snapshots) {
     checklist("worldBosses", "worldbosses"),
     checklist("dailyCrafting", "dailycrafting"),
   ]);
-  const dungeonPaths = snapshots.fetchedAt("dungeons") >= lastDailyReset() ? snapshots.get("dungeons") : [];
-  const raidWins = snapshots.fetchedAt("raids") >= lastWeeklyReset() ? snapshots.get("raids") : [];
-
   return {
     resets: { daily: nextDailyReset(), weekly: nextWeeklyReset() },
     vault: {
@@ -69,7 +66,5 @@ export async function dailies(snapshots: Snapshots) {
     mapChests,
     worldBosses,
     dailyCrafting,
-    dungeonPaths: (dungeonPaths ?? []).map(readable),
-    raidWins: (raidWins ?? []).map(readable),
   };
 }

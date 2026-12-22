@@ -16,6 +16,7 @@ import { characterDetail, characterList } from "../views/characters.js";
 import { dailies, dailyKinds } from "../views/dailies.js";
 import { findHoldings, holdingKinds, itemView, stackViews } from "../views/items.js";
 import { wallet } from "../views/wallet.js";
+import { weeklies, weeklyKinds } from "../views/weeklies.js";
 
 const MAX_ACCOUNTS = 10;
 const SYNC_COOLDOWN = 60_000;
@@ -231,6 +232,13 @@ accounts.get("/:accountId/dailies", async (req, res) => {
   const snapshots = await snapshotsFor(req, dailyKinds);
   const errors = [snapshots.error("vaultDaily"), snapshots.error("worldBosses")];
   res.json({ problem: problem(errors.find(Boolean) ?? null), ...(await dailies(snapshots)) });
+});
+
+accounts.get("/:accountId/weeklies", async (req, res) => {
+  const account = await ownAccount(req);
+  const snapshots = await readSnapshots(account.id, weeklyKinds);
+  const errors = [snapshots.error("raids"), snapshots.error("vaultWeekly")];
+  res.json({ problem: problem(errors.find(Boolean) ?? null), ...(await weeklies(account.id, snapshots)) });
 });
 
 accounts.get("/:accountId/achievements", async (req, res) => {

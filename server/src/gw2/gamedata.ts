@@ -18,6 +18,8 @@ interface Kinds {
   skins: Gw2.Skin;
   minis: Gw2.Mini;
   "commerce/prices": Gw2.Price;
+  raids: Gw2.Raid;
+  dungeons: Gw2.Dungeon;
 }
 export type GameDataKind = keyof Kinds;
 

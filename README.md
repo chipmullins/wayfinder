@@ -8,8 +8,10 @@ This is a side project, still a work in progress.
 
 ## What it does
 
-- **Event timer** as a timeline or a list, in your local time. Star the events you care about, copy the waypoint, or get a browser reminder while the tab is open.
+- **Event timer** as a timeline or a list, in your local time. Star the events you care about, copy the waypoint, or get a browser alert a few minutes before they start, even with the tab closed.
+- **What should I do now?** Say how long you have and it plans the time around upcoming events, unfinished dailies and achievements you've nearly finished.
 - **Dailies**: Wizard's Vault, world bosses and map chests, checked off from your account.
+- **Weeklies**: raid clears and which dungeon paths you ran each day.
 - **Characters** with their gear, builds and bags.
 - **Bank, materials and wallet**, plus a search that tells you where an item is.
 - **Achievements**, including the ones you're closest to finishing.
@@ -64,6 +66,10 @@ The tests wipe their database, so they only run against one whose name ends in `
 **Syncing.** The GW2 API allows roughly 300 requests a minute per IP, and a full account sync takes 17. The server saves a snapshot of each account and refreshes it every 5 minutes, only while that person is using the site. Item and achievement data is cached for two weeks.
 
 **API keys.** The browser never gets your key back once you've saved it. Keys are encrypted with AES-256-GCM, and the encryption key lives in the environment, not the database. Lose that key and everyone has to reconnect. Passwords are hashed with Argon2id.
+
+**Dungeon history.** The API only lists the paths you finished since the daily reset, so each sync saves that day's list. Days without a sync show a dash.
+
+**Event alerts.** These use web push. The signing key is derived from `API_KEY_ENCRYPTION_KEY`, so there's nothing else to set up. The server has to be running to send them, and browsers only allow it over HTTPS or on localhost.
 
 **Event times.** The API doesn't have a schedule for these, so they're written out by hand in `server/src/events/schedule.ts` and checked against the [wiki](https://wiki.guildwars2.com/wiki/Event_timers). If a timer is off, that's the file to fix.
 

@@ -85,6 +85,13 @@ const groups = [
 const professionNames = ["Guardian", "Warrior", "Ranger", "Engineer", "Necromancer"];
 const named = (id: number, name: string) => ({ id, name, description: `${name} in action.`, icon: icon(id) });
 
+const raid = (id: string, wings: Record<string, string[]>) => ({
+  id, wings: Object.entries(wings).map(([wing, events]) => ({ id: wing, events: events.map((event) => ({ id: event, type: "Boss" })) })),
+});
+const dungeon = (id: string, story: string, paths: string[]) => ({
+  id, paths: [{ id: story, type: "Story" }, ...paths.map((path) => ({ id: path, type: "Explorable" }))],
+});
+
 export const publicData: Record<string, { id: number | string; [field: string]: unknown }[]> = {
   items,
   currencies: currencies.map(([id, name], i) => ({ id, name, order: i, description: `${name}, for spending.`, icon: icon(700 + id) })),
@@ -118,6 +125,20 @@ export const publicData: Record<string, { id: number | string; [field: string]: 
     ],
   })),
   professions: professionNames.map((id, i) => ({ id, name: id, icon: icon(601 + i), icon_big: icon(611 + i) })),
+  raids: [
+    raid("forsaken_thicket", {
+      spirit_vale: ["vale_guardian", "spirit_woods", "gorseval", "sabetha"],
+      salvation_pass: ["slothasor", "bandit_trio", "matthias"],
+      stronghold_of_the_faithful: ["escort", "keep_construct", "twisted_castle", "xera"],
+    }),
+    raid("bastion_of_the_penitent", { bastion_of_the_penitent: ["cairn", "mursaat_overseer", "samarog", "deimos"] }),
+    raid("mount_balrior", { mount_balrior: ["camp", "greer", "decima", "ura"] }),
+  ],
+  dungeons: [
+    dungeon("ascalonian_catacombs", "ac_story", ["hodgins", "detha", "tzark"]),
+    dungeon("caudecus_manor", "cm_story", ["asura", "seraph", "butler"]),
+    dungeon("ruined_city_of_arah", "arah_story", ["jotun", "mursaat", "forgotten", "seer"]),
+  ],
   itemstats: [{ id: 801, name: "Harrier's" }],
   "commerce/prices": [101, 103, 105, 106, 107, 108, 109].map((id) => ({
     id, buys: { quantity: 500, unit_price: id * 21 }, sells: { quantity: 300, unit_price: id * 24 },
@@ -201,8 +222,8 @@ export const accountData: Record<string, { needs?: string; body: () => unknown }
   "/v2/account/mastery/points": { needs: "progression", body: () => ({ totals: [{ region: "Tyria", spent: 98, earned: 98 }, { region: "Maguuma", spent: 140, earned: 160 }], unlocked: [] }) },
   "/v2/account/wizardsvault/daily": {
     body: () => ({
-      meta_progress_current: 2, meta_progress_complete: 4, meta_reward_item_id: 1, meta_reward_astral: 20, meta_reward_claimed: false,
-      objectives: [objective(1, "Complete 10 events", "PvE", 10, 10, 10), objective(2, "Gather 15 plants, ores or logs", "PvE", 10, 9, 15), objective(3, "Defeat a world boss", "PvE", 10, 1, 1), objective(4, "Capture 2 camps", "WvW", 10, 0, 2)],
+      meta_progress_current: 1, meta_progress_complete: 4, meta_reward_item_id: 1, meta_reward_astral: 20, meta_reward_claimed: false,
+      objectives: [objective(1, "Complete 3 Events", "PvE", 10, 3, 3), objective(2, "Gather 15 plants, ores or logs", "PvE", 10, 9, 15), objective(3, "Complete a Meta-Event or Events in Janthir or Events in Orr", "PvE", 10, 0, 1), objective(4, "Capture 2 camps", "WvW", 10, 0, 2)],
     }),
   },
   "/v2/account/wizardsvault/weekly": {

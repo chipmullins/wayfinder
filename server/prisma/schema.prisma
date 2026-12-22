@@ -30,6 +30,8 @@ model Session {
   expiresAt DateTime
   user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
 
+  pushDevices PushDevice[]
+
   @@index([userId])
   @@index([expiresAt])
 }
@@ -47,6 +49,7 @@ model Gw2Account {
 
   user      User       @relation(fields: [userId], references: [id], onDelete: Cascade)
   snapshots Snapshot[]
+  dungeonDays DungeonDay[]
 
   @@unique([userId, gw2Id])
   @@index([lastSyncedAt])
@@ -63,6 +66,17 @@ model Snapshot {
   account Gw2Account @relation(fields: [gw2AccountId], references: [id], onDelete: Cascade)
 
   @@id([gw2AccountId, kind])
+}
+
+/// Dungeon paths finished on one day (UTC). The API only knows about today, so we keep our own record.
+model DungeonDay {
+  gw2AccountId String   @db.Uuid
+  day          DateTime @db.Date
+  paths        String[]
+
+  account Gw2Account @relation(fields: [gw2AccountId], references: [id], onDelete: Cascade)
+
+  @@id([gw2AccountId, day])
 }
 
 /// Items, skills, achievements and other game data that rarely changes.
@@ -90,4 +104,16 @@ model TrackedAchievement {
   user          User   @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@id([userId, achievementId])
+}
+
+/// A browser that gets event alerts. It belongs to a session, so signing out stops them.
+model PushDevice {
+  endpoint    String  @id
+  sessionId   String
+  p256dh      String
+  auth        String
+  leadMinutes Int
+  session     Session @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+
+  @@index([sessionId])
 }

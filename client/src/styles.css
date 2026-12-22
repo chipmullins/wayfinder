@@ -196,10 +196,51 @@ input:not([type="checkbox"]), select { min-height: 2.5rem; padding: 0 0.75rem; b
 .tick { flex: none; fill: none; stroke: #9c8c6f; stroke-width: 2; }
 .tick.on { fill: #d4eddb; stroke: var(--green); }
 
+/* Weeklies */
+.wings { display: grid; grid-template-columns: repeat(auto-fill, minmax(16rem, 1fr)); gap: 1.1rem 1.5rem; }
+.wings h3 { display: flex; gap: 0.5rem; align-items: baseline; }
+.wings h3 span { color: var(--gold); }
+.wings h3.cleared span { color: var(--green); }
+.wings .checks { grid-template-columns: minmax(0, 1fr); margin-top: 0.25rem; }
+.scroll-x { overflow-x: auto; }
+.wings + .muted, .scroll-x + .muted, .plan + .muted { margin-top: 0.9rem; }
+.dungeons { width: 100%; border-collapse: collapse; }
+.dungeons th, .dungeons td { padding: 0.3rem 0.5rem; text-align: center; }
+.dungeons thead th { font-size: 0.87rem; color: var(--ink-soft); }
+.dungeons th[scope="row"] { padding-left: 1.1rem; font-weight: 400; text-align: left; white-space: nowrap; }
+.dungeons th[scope="rowgroup"] { padding: 0.9rem 0 0.2rem; text-align: left; }
+.dungeons tbody tr + tr { border-top: 1px solid var(--line); }
+.dungeons .today { background: rgb(242 225 188 / 0.45); color: #6e4a08; }
+.dungeons .tick { display: block; margin: 0 auto; }
+.dungeons .unknown { color: var(--ink-soft); }
+
+/* Plan */
+.plan-tools { display: flex; flex-wrap: wrap; align-items: center; gap: 0.7rem 1.1rem; }
+.plan-tools .check { display: inline-flex; gap: 0.4rem; align-items: center; }
+.plan, .teaser { padding: 0; list-style: none; }
+.plan { display: grid; }
+.plan li { position: relative; display: grid; grid-template-columns: 5rem minmax(0, 1fr) auto; gap: 0.3rem 1.4rem; align-items: start; padding: 0.8rem 0; }
+.plan li > div { min-width: 0; display: grid; gap: 0.3rem; }
+.plan li > .plan-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; align-items: center; gap: 0.5rem; }
+.plan-time b { display: block; font-size: 1.07rem; font-variant-numeric: lining-nums tabular-nums; }
+.plan small { display: block; }
+/* A painted trail down the side joins the steps. */
+.plan li::before { content: ""; position: absolute; left: 5.6rem; top: 0; bottom: 0; width: 4px; border-radius: 3px 5px 4px 6px; background: linear-gradient(rgb(200 85 61 / 0.5), rgb(168 117 22 / 0.4)); }
+.plan li::after { content: ""; position: absolute; left: calc(5.6rem - 5px); top: 1.1rem; width: 14px; height: 14px; border-radius: 55% 45% 50% 50%; background: #c8553d; border: 2px solid var(--card); }
+.plan li.event::before { background: linear-gradient(rgb(var(--light-a)), var(--deep-b)); }
+.plan li.event::after { background: var(--deep-b); }
+.plan li:first-child::before { top: 1.2rem; }
+.plan li:last-child::before { bottom: auto; height: 1.3rem; }
+.plan li:first-child:last-child::before { display: none; }
+.teaser { display: grid; gap: 0.6rem; }
+.teaser li { display: grid; grid-template-columns: 4.6rem minmax(0, 1fr); gap: 0.7rem; }
+.teaser small { display: block; }
+
 /* Event timer */
 .event-tools { display: flex; flex-wrap: wrap; align-items: center; gap: 0.7rem 1.1rem; }
 .event-tools .check { display: inline-flex; gap: 0.4rem; align-items: center; }
 .reminder small { display: block; }
+.reminder small .link { padding: 0; font-size: inherit; }
 .event-row { position: relative; display: grid; grid-template-columns: 4.6rem minmax(0, 1fr) auto auto; gap: 0.7rem; align-items: center; padding: 0.5rem 0; border-bottom: 1px solid var(--line); }
 .event-row::before { content: ""; position: absolute; left: -0.7rem; top: 0.6rem; bottom: 0.6rem; width: 4px; border-radius: 3px 5px 4px 6px; background: linear-gradient(rgb(var(--light-a)), var(--deep-b)); }
 .event-time b { display: block; font-size: 1.07rem; font-variant-numeric: lining-nums tabular-nums; color: var(--ink-strong); }
@@ -344,4 +385,8 @@ body, h1, h2, .stats dd, .profile h2 { font-variant-numeric: lining-nums; }
   .event-row { grid-template-columns: 4.2rem minmax(0, 1fr) auto; }
   .event-row > .button, .event-row > code { grid-column: 2; grid-row: 2; justify-self: start; }
   .event-details { padding-left: 0.8rem; }
+  .plan li { grid-template-columns: 4.4rem minmax(0, 1fr); }
+  .plan li::before { left: 4.9rem; }
+  .plan li::after { left: calc(4.9rem - 5px); }
+  .plan li > .plan-actions { grid-column: 2; justify-content: flex-start; }
 }

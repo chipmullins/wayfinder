@@ -93,6 +93,8 @@ export interface Guild { id: string; name: string; tag: string }
 export interface ItemStat { id: number; name: string }
 export interface Skin { id: number; name: string }
 export interface Mini { id: number; name: string }
+export interface Raid { id: string; wings: { id: string; events: { id: string; type: string }[] }[] }
+export interface Dungeon { id: string; paths: { id: string; type: string }[] }
 export interface Price { id: number; buys: { quantity: number; unit_price: number }; sells: { quantity: number; unit_price: number } }
 
 export interface SnapshotTypes {

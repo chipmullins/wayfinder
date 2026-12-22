@@ -4,13 +4,13 @@ import { Bar, Card, Notice, Pills } from "./ui";
 
 type VaultTab = keyof Dailies["vault"];
 
-const Tick = ({ done }: { done: boolean }) => (
+export const Tick = ({ done }: { done: boolean }) => (
   <svg className={`tick ${done ? "on" : ""}`} width="18" height="18" viewBox="0 0 24 24" aria-hidden="true">
     <circle cx="12" cy="12" r="10" />{done && <path d="M7 12l3.5 3.5L17 9" />}
   </svg>
 );
 
-function VaultList({ vault, period }: { vault: Vault; period: string }) {
+export function VaultList({ vault, period }: { vault: Vault; period: string }) {
   return (
     <>
       {!vault.current && <Notice>This list is from before the last reset. Log in to the game to get {period}.</Notice>}
