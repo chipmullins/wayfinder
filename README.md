@@ -12,6 +12,7 @@ This is a side project, still a work in progress.
 - **Dailies**: Wizard's Vault, world bosses and map chests, checked off from your account.
 - **Characters** with their gear, builds and bags.
 - **Bank, materials and wallet**, plus a search that tells you where an item is.
+- **Progress**: charts of your gold, achievement points and currencies, and what you earned each time you played.
 - **Achievements**, including the ones you're closest to finishing.
 
 Most things link to their wiki page.
@@ -62,6 +63,10 @@ The tests wipe their database, so they only run against one whose name ends in `
 ## Notes on how it works
 
 **Syncing.** The GW2 API allows roughly 300 requests a minute per IP, and a full account sync takes 17. The server saves a snapshot of each account and refreshes it every 5 minutes, only while that person is using the site. Item and achievement data is cached for two weeks.
+
+**Progress.** The API only knows how things are right now, so the charts start on the day you connect. Every sync updates that day's numbers. Players who aren't on the site still get synced once a day, plus once more in the last half hour before the daily reset. If the server was off, it catches up when it starts, but a day it missed completely stays a gap.
+
+Play sessions come from the account's total play time. When it goes up between two syncs, whatever changed in between counts as that session. Half an hour away from the game starts a new one.
 
 **API keys.** The browser never gets your key back once you've saved it. Keys are encrypted with AES-256-GCM, and the encryption key lives in the environment, not the database. Lose that key and everyone has to reconnect. Passwords are hashed with Argon2id.
 

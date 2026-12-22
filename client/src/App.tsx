@@ -14,6 +14,7 @@ import { Connect } from "./pages/Connect";
 import { DailiesPage } from "./pages/Dailies";
 import { Dashboard } from "./pages/Dashboard";
 import { Events } from "./pages/Events";
+import { Progress } from "./pages/Progress";
 import { SearchPage } from "./pages/Search";
 import { Settings } from "./pages/Settings";
 import { Storage } from "./pages/Storage";
@@ -67,6 +68,7 @@ function SignedIn({ user }: { user: User }) {
               <Route path="/achievements/:view?" element={<Achievements />} />
               <Route path="/storage" element={<Storage />} />
               <Route path="/wallet" element={<WalletPage />} />
+              <Route path="/progress" element={<Progress />} />
               <Route path="/search" element={<SearchPage />} />
             </>
           )}
@@ -81,6 +83,7 @@ function SignedIn({ user }: { user: User }) {
 const NAV = [
   ["/", "Dashboard"], ["/events", "Event timer"], ["/dailies", "Dailies"], ["/characters", "Characters"],
   ["/achievements", "Achievements"], ["/storage", "Bank & storage"], ["/wallet", "Wallet"],
+  ["/progress", "Progress"],
 ] as const;
 
 function Shell() {

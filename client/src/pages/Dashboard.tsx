@@ -2,11 +2,12 @@ import { useState } from "react";
 import { Link } from "react-router-dom";
 import { ChecklistItems, VaultCard } from "../components/dailies";
 import { EventRow } from "../components/events";
+import { SessionSummary, sessionTime } from "../components/sessions";
 import { Bar, Card, CurrencyRow, Icon, Loaded, Notice, PageTitle, Pills, useNow } from "../components/ui";
 import { useEvents, usePlayerData, useSelected } from "../lib/api";
 import { date, hours, number } from "../lib/format";
 import { comingUp } from "../lib/timer";
-import type { Dailies, Overview } from "../lib/types";
+import type { Dailies, Overview, PlaySession } from "../lib/types";
 
 export function Dashboard() {
   const { user, account } = useSelected();
@@ -40,6 +41,7 @@ export function Dashboard() {
                     ))}</ul>
                     {!characters.length && <p className="muted">No characters to show.</p>}
                   </Card>
+                  <LastSession />
                 </div>
                 <div className="stack">
                   <TodaysChecklist dailies={dailies} />
@@ -80,6 +82,17 @@ function NextEvents() {
     <Card title={tracked.length ? "Your next events" : "Next world bosses"} aside={<Link to="/events">Event timer</Link>}>
       {comingUp(source, now, 86_400_000).slice(0, 5).map((run) => <EventRow key={`${run.event.id}${run.start}`} run={run} now={now} />)}
       {!tracked.length && <p className="muted">Star events in the timer to see them here.</p>}
+    </Card>
+  );
+}
+
+function LastSession() {
+  const latest = usePlayerData<{ sessions: PlaySession[] }>("/sessions?limit=1").data?.sessions[0];
+  if (!latest) return null;
+  return (
+    <Card title="Last session" aside={<Link to="/progress">What you earned</Link>}>
+      <SessionSummary session={latest} />
+      <p className="muted">{sessionTime(latest)}</p>
     </Card>
   );
 }
