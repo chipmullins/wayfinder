@@ -37,11 +37,20 @@ npm install
 docker compose up -d
 ```
 
-Copy `.env.example` to `.env`, then generate a value for `API_KEY_ENCRYPTION_KEY`:
+Make a file called `.env` in the project folder:
+
+```sh
+DATABASE_URL=postgresql://wayfinder:wayfinder@localhost:5432/wayfinder
+API_KEY_ENCRYPTION_KEY=
+```
+
+`API_KEY_ENCRYPTION_KEY` encrypts the saved GW2 API keys. Generate one with:
 
 ```sh
 node -e "console.log(require('crypto').randomBytes(32).toString('base64'))"
 ```
+
+The other settings have defaults, listed in `server/src/config.ts`.
 
 Then:
 

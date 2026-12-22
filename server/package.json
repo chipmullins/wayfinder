@@ -28,7 +28,7 @@
   },
   "scripts": {
     "dev": "tsx watch --env-file=../.env src/index.ts",
-    "dev:mock": "tsx watch --env-file=../.env --env-file=.env.mock src/index.ts",
+    "dev:mock": "tsx watch --env-file=../.env mock/dev.ts",
     "mock": "tsx mock/start.ts",
     "build": "prisma generate && tsc -p tsconfig.build.json",
     "start": "node --env-file-if-exists=../.env dist/index.js",
