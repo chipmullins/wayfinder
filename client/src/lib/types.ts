@@ -101,3 +101,21 @@ export interface AdminUser extends AdminUserBase {
   gw2Accounts: { id: string; name: string; permissions: string[]; keyInvalid: boolean; createdAt: string; lastSyncedAt: string | null }[];
   log: AdminLogEntry[];
 }
+
+export interface GoalSummary { id: string; item: Item; quantity: number; progress: number; cost: number }
+export type GoalMethod = "have" | "buy" | "craft" | "forge" | "vendor" | "earn";
+export interface GoalOption { key: string; method: GoalMethod; count: number; price: { name: string; count: number; isCoin: boolean }[] | null }
+export interface GoalStep {
+  kind: "item" | "currency"; id: number; name: string | null; icon: string | null; isCoin: boolean;
+  need: number; have: number; spare: number; missing: number;
+  method: GoalMethod; times?: number; average?: number; each: number | null;
+  disciplines?: string[]; rating?: number; options?: GoalOption[]; chosen?: string; parts: GoalStep[];
+}
+export type GoalItem = Item & { places: Place[] };
+export interface GoalDetail extends GoalSummary {
+  coin: number | null; vendorCoin: number; buyInstead: number | null; plan: GoalStep;
+  shopping: { id: number; count: number; each: number }[];
+  currencies: { id: number; name: string; icon: string | null; need: number; have: number }[];
+  earn: { id: number; count: number }[];
+  items: GoalItem[];
+}

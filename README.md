@@ -10,6 +10,7 @@ This is a side project, still a work in progress.
 
 - **Event timer** as a timeline or a list, in your local time. Star the events you care about, copy the waypoint, or get a browser alert a few minutes before they start, even with the tab closed.
 - **What should I do now?** Say how long you have and it plans the time around upcoming events, unfinished dailies and achievements you've nearly finished.
+- **Goals**: pick a legendary or any craftable item and see what you already own, what's missing and what it costs to finish.
 - **Dailies**: Wizard's Vault, world bosses and map chests, checked off from your account.
 - **Weeklies**: raid clears and which dungeon paths you ran each day.
 - **Characters** with their gear, builds and bags.
@@ -81,6 +82,8 @@ The tests wipe their database, so they only run against one whose name ends in `
 **Syncing.** The GW2 API allows roughly 300 requests a minute per IP, and a full account sync takes 22 or so. The server saves a snapshot of each account and refreshes it every 5 minutes, only while that person is using the site. Item and achievement data is cached for two weeks.
 
 **Prices.** Trading Post prices are cached for 5 minutes. Salvage estimates use the average results from the wiki's [salvage research](https://wiki.guildwars2.com/wiki/Category:Salvage_rates), in `server/src/views/salvage.ts`.
+
+**Goals.** Crafting recipes come from the API, which leaves out the Mystic Forge and vendor prices. Those are collected from the [wiki](https://wiki.guildwars2.com) into `server/src/goals/wiki-recipes.json`, so the running site never calls it. After a game update that adds legendaries, run `npm run recipes:import -w server`, which takes about five minutes. A few legendaries, like Prismatic Champion's Regalia, come from achievements and can't be planned.
 
 **Progress.** The API only knows how things are right now, so the charts start on the day you connect. Every sync updates that day's numbers. Players who aren't on the site still get synced once a day, plus once more in the last half hour before the daily reset. If the server was off, it catches up when it starts, but a day it missed completely stays a gap.
 

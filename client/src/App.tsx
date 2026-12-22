@@ -16,6 +16,7 @@ import { Connect } from "./pages/Connect";
 import { DailiesPage } from "./pages/Dailies";
 import { Dashboard } from "./pages/Dashboard";
 import { Events } from "./pages/Events";
+import { GoalPage, Goals } from "./pages/Goals";
 import { PlanPage } from "./pages/Plan";
 import { Progress } from "./pages/Progress";
 import { ResetPassword } from "./pages/ResetPassword";
@@ -88,6 +89,8 @@ function SignedIn({ user }: { user: User }) {
               <Route path="/value" element={<ValuePage />} />
               <Route path="/trading-post" element={<TradingPostPage />} />
               <Route path="/progress" element={<Progress />} />
+              <Route path="/goals" element={<Goals />} />
+              <Route path="/goals/:goalId" element={<GoalPage />} />
               <Route path="/search" element={<SearchPage />} />
             </>
           )}
@@ -100,7 +103,7 @@ function SignedIn({ user }: { user: User }) {
 }
 
 const NAV = [
-  ["/", "Dashboard"], ["/plan", "What now?"], ["/events", "Event timer"], ["/dailies", "Dailies"], ["/weeklies", "Weeklies"], ["/characters", "Characters"],
+  ["/", "Dashboard"], ["/plan", "What now?"], ["/goals", "Goals"], ["/events", "Event timer"], ["/dailies", "Dailies"], ["/weeklies", "Weeklies"], ["/characters", "Characters"],
   ["/achievements", "Achievements"], ["/storage", "Bank & storage"], ["/wallet", "Wallet"], ["/value", "Account value"], ["/trading-post", "Trading Post"],
   ["/progress", "Progress"],
 ] as const;
@@ -164,7 +167,7 @@ function PublicShell({ user }: { user?: User }) {
 export const Footer = () => (
   <footer className="footer">
     <p>Wayfinder is a free fan project. It isn't affiliated with or endorsed by ArenaNet or NCSOFT. Guild Wars 2, its icons and all game content belong to ArenaNet, LLC.</p>
-    <p>Event times follow the <a href="https://wiki.guildwars2.com/wiki/Event_timers" target="_blank" rel="noreferrer">Guild Wars 2 Wiki's event timers</a>.</p>
+    <p>Event times follow the <a href="https://wiki.guildwars2.com/wiki/Event_timers" target="_blank" rel="noreferrer">Guild Wars 2 Wiki's event timers</a>. Mystic Forge recipes and vendor prices come from the <a href="https://wiki.guildwars2.com/wiki/Main_Page" target="_blank" rel="noreferrer">wiki</a> too.</p>
   </footer>
 );
 

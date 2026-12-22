@@ -44,6 +44,10 @@ const itemRows: [number, string, string, string, string?][] = [
   [217, "Brightsteel Hammer", "Exotic", "Weapon"],
   [218, "Mistwoven Mantle", "Rare", "Armor"],
   [215, "+9 Agony Infusion", "Ascended", "UpgradeComponent"],
+  [219, "Dawnbringer", "Legendary", "Weapon"],
+  [221, "Gift of Dawn", "Legendary", "Trophy"],
+  [222, "Dawnlit Ingot", "Exotic", "CraftingMaterial"],
+  [20797, "Bloodstone Shard", "Legendary", "Trophy"], // the game's own id, so the vendor price from the wiki applies
 ];
 const items = itemRows.map(([id, name, rarity, type, description]) => ({
   id, name, rarity, type, description, level: id > 200 && id < 300 ? 80 : 0, vendor_value: 16, icon: icon(id),
@@ -92,6 +96,11 @@ const prices: [number, number, number][] = [
   [19745, 105, 123], [19732, 135, 152], [89140, 89, 94], [24277, 1192, 1219],
   [83008, 1696, 1709], [84731, 172, 173], [113, 90, 140], [216, 1200, 2400], [217, 31_000, 38_500],
 ];
+
+const recipe = (id: number, output: number, ingredients: [number, number][], extra: { type: string; id: number; count: number }[] = []) => ({
+  id, output_item_id: output, output_item_count: 1, disciplines: ["Weaponsmith"], min_rating: 400,
+  ingredients: [...ingredients.map(([item, count]) => ({ type: "Item", id: item, count })), ...extra],
+});
 
 const professionNames = ["Guardian", "Warrior", "Ranger", "Engineer", "Necromancer"];
 const named = (id: number, name: string) => ({ id, name, description: `${name} in action.`, icon: icon(id) });
@@ -149,6 +158,12 @@ export const publicData: Record<string, { id: number | string; [field: string]: 
     dungeon("ascalonian_catacombs", "ac_story", ["hodgins", "detha", "tzark"]),
     dungeon("caudecus_manor", "cm_story", ["asura", "seraph", "butler"]),
     dungeon("ruined_city_of_arah", "arah_story", ["jotun", "mursaat", "forgotten", "seer"]),
+  ],
+  recipes: [
+    recipe(1, 219, [[216, 1], [221, 1], [20797, 1], [102, 77]]),
+    recipe(2, 221, [[222, 100], [101, 500], [110, 1]], [{ type: "Currency", id: 32, count: 20_000 }]),
+    recipe(3, 222, [[107, 20], [109, 1]]),
+    recipe(4, 113, [[112, 2]], [{ type: "GuildUpgrade", id: 1, count: 1 }]),
   ],
   itemstats: [{ id: 801, name: "Harrier's" }],
   "commerce/prices": prices.map(([id, buy, sell]) => ({

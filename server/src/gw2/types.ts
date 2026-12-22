@@ -89,6 +89,10 @@ interface HasFacts { facts?: Fact[]; traited_facts?: (Fact & { requires_trait: n
 export interface Skill extends HasFacts { id: number; name: string; description?: string; icon: string; slot?: string; categories?: string[] }
 export interface Trait extends HasFacts { id: number; name: string; description?: string; icon: string; slot?: string; tier?: number }
 export interface Profession { id: string; name: string; icon: string; icon_big: string }
+export interface Recipe {
+  id: number; output_item_id?: number; output_item_count: number; disciplines: string[]; min_rating: number;
+  ingredients: { type: "Item" | "Currency" | "GuildUpgrade"; id: number; count: number }[];
+}
 export interface Guild { id: string; name: string; tag: string }
 export interface ItemStat { id: number; name: string }
 export interface Skin { id: number; name: string }

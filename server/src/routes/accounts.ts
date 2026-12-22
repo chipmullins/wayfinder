@@ -12,6 +12,8 @@ import type { Account, SnapshotKind, TokenInfo } from "../gw2/types.js";
 import { encrypt } from "../lib/crypto.js";
 import { db } from "../lib/db.js";
 import { HttpError } from "../lib/errors.js";
+import { goals } from "./goals.js";
+import { id, ownAccount, problem } from "./helpers.js";
 import * as achievements from "../views/achievements.js";
 import { characterDetail, characterList } from "../views/characters.js";
 import { dailies, dailyKinds } from "../views/dailies.js";
@@ -30,8 +32,6 @@ const apiKey = z
   .trim()
   .regex(/^[0-9A-F]{8}(-[0-9A-F]{4}){3}-[0-9A-F]{20}(-[0-9A-F]{4}){3}-[0-9A-F]{12}$/i, "That doesn't look like a GW2 API key.");
 
-const id = z.coerce.number().int().positive().max(2_147_483_647);
-
 const summary = (account: Gw2Account) => ({
   id: account.id,
   name: account.name,
@@ -40,15 +40,6 @@ const summary = (account: Gw2Account) => ({
   lastSyncedAt: account.lastSyncedAt,
   syncing: isSyncing(account.id),
 });
-
-async function ownAccount(req: Request): Promise<Gw2Account> {
-  const accountId = z.uuid().safeParse(req.params.accountId);
-  const account = accountId.success
-    ? await db.gw2Account.findFirst({ where: { id: accountId.data, userId: req.user!.id } })
-    : null;
-  if (!account) throw new HttpError(404, "Account not found.");
-  return account;
-}
 
 async function snapshotsFor(req: Request, kinds: SnapshotKind[]) {
   return readSnapshots((await ownAccount(req)).id, kinds);
@@ -59,15 +50,9 @@ async function trackedBy(userId: string): Promise<Set<number>> {
   return new Set(rows.map((row) => row.achievementId));
 }
 
-/** Why a section is empty, in words a player can act on. */
-function problem(error: string | null): string | null {
-  if (!error) return null;
-  const permission = error.match(/^permission:(.*)/)?.[1];
-  return permission ? `Your API key is missing the "${permission}" permission.` : `Showing older data. The GW2 API said: ${error}`;
-}
-
 export const accounts = Router();
 accounts.use(requireUser);
+accounts.use("/:accountId/goals", goals);
 
 accounts.get("/", async (req, res) => {
   const rows = await db.gw2Account.findMany({ where: { userId: req.user!.id }, orderBy: { createdAt: "asc" } });

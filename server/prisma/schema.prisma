@@ -80,6 +80,7 @@ model Gw2Account {
   days        ProgressDay[]
   reading     Reading?
   plays       PlaySession[]
+  goals       Goal[]
 
   @@unique([userId, gw2Id])
   @@index([lastSyncedAt])
@@ -147,6 +148,20 @@ model PlaySession {
   account Gw2Account @relation(fields: [gw2AccountId], references: [id], onDelete: Cascade)
 
   @@index([gw2AccountId, endedAt])
+}
+
+/// An item the player is working towards. Choices holds the ways they'd rather get its parts, by item id.
+model Goal {
+  id           String   @id @default(uuid()) @db.Uuid
+  gw2AccountId String   @db.Uuid
+  itemId       Int
+  quantity     Int      @default(1)
+  choices      Json     @default("{}")
+  createdAt    DateTime @default(now())
+
+  account Gw2Account @relation(fields: [gw2AccountId], references: [id], onDelete: Cascade)
+
+  @@unique([gw2AccountId, itemId])
 }
 
 /// Items, skills, achievements and other game data that rarely changes.

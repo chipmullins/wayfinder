@@ -36,6 +36,7 @@
     "typecheck": "tsc --noEmit",
     "admin": "tsx --env-file-if-exists=../.env src/admin.ts",
     "db:migrate": "prisma migrate deploy",
+    "recipes:import": "tsx scripts/import-recipes.ts",
     "db:generate": "prisma generate"
   }
 }

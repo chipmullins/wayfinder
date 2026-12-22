@@ -17,6 +17,7 @@ interface Kinds {
   itemstats: Gw2.ItemStat;
   skins: Gw2.Skin;
   minis: Gw2.Mini;
+  recipes: Gw2.Recipe;
   "commerce/prices": Gw2.Price;
   raids: Gw2.Raid;
   dungeons: Gw2.Dungeon;
