@@ -14,6 +14,7 @@ This is a side project, still a work in progress.
 - **Weeklies**: raid clears and which dungeon paths you ran each day.
 - **Characters** with their gear, builds and bags.
 - **Bank, materials and wallet**, plus a search that tells you where an item is.
+- **Progress**: charts of your gold, achievement points and currencies, and what you earned each time you played.
 - **Account value**: what your coin and items are worth after fees, with suggestions on what to sell, salvage or keep.
 - **Trading Post**: open orders, whether you've been undercut or outbid, what's waiting for pickup and recent trades.
 - **Achievements**, including the ones you're closest to finishing.
@@ -68,6 +69,10 @@ The tests wipe their database, so they only run against one whose name ends in `
 **Syncing.** The GW2 API allows roughly 300 requests a minute per IP, and a full account sync takes 22 or so. The server saves a snapshot of each account and refreshes it every 5 minutes, only while that person is using the site. Item and achievement data is cached for two weeks.
 
 **Prices.** Trading Post prices are cached for 5 minutes. Salvage estimates use the average results from the wiki's [salvage research](https://wiki.guildwars2.com/wiki/Category:Salvage_rates), in `server/src/views/salvage.ts`.
+
+**Progress.** The API only knows how things are right now, so the charts start on the day you connect. Every sync updates that day's numbers. Players who aren't on the site still get synced once a day, plus once more in the last half hour before the daily reset. If the server was off, it catches up when it starts, but a day it missed completely stays a gap.
+
+Play sessions come from the account's total play time. When it goes up between two syncs, whatever changed in between counts as that session. Half an hour away from the game starts a new one.
 
 **API keys.** The browser never gets your key back once you've saved it. Keys are encrypted with AES-256-GCM, and the encryption key lives in the environment, not the database. Lose that key and everyone has to reconnect. Passwords are hashed with Argon2id.
 

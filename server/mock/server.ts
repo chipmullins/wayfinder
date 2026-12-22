@@ -17,6 +17,7 @@ export function createMockApi() {
   const app = express();
   const requests: string[] = [];
   const broken = new Set<string>();
+  const changed = new Map<string, unknown>();
 
   app.use((req, res, next) => {
     requests.push(req.path);
@@ -44,11 +45,11 @@ export function createMockApi() {
     const entry = accountData[req.path];
     if (!entry) return void res.status(404).json({ text: "no such endpoint" });
     if (entry.needs && !permissions.includes(entry.needs)) return void res.status(403).json({ text: `requires scope ${entry.needs}` });
-    const body = entry.body();
+    const body = changed.get(req.path) ?? entry.body();
     if (req.query.page === undefined) return void res.json(body);
     const size = Number(req.query.page_size);
     const start = Number(req.query.page) * size;
     res.set("X-Page-Total", String(Math.ceil((body as unknown[]).length / size) || 1)).json((body as unknown[]).slice(start, start + size));
   });
-  return { app, requests, broken };
+  return { app, requests, broken, changed };
 }

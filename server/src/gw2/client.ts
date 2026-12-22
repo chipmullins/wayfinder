@@ -26,7 +26,8 @@ const BURST = RATE * 50;
 /** The API allows bursts of 300 calls and 5 a second after that. We stay a little under both. */
 class RateLimiter {
   private tokens = BURST;
-  private updated = Date.now();
+  // Not Date.now(), which jumps when the computer corrects its clock.
+  private updated = performance.now();
   private queue: Promise<void> = Promise.resolve();
 
   take(): Promise<void> {
@@ -43,7 +44,7 @@ class RateLimiter {
   }
 
   private refill() {
-    const now = Date.now();
+    const now = performance.now();
     this.tokens = Math.min(BURST, this.tokens + ((now - this.updated) / 1000) * RATE);
     this.updated = now;
   }

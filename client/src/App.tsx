@@ -15,6 +15,7 @@ import { DailiesPage } from "./pages/Dailies";
 import { Dashboard } from "./pages/Dashboard";
 import { Events } from "./pages/Events";
 import { PlanPage } from "./pages/Plan";
+import { Progress } from "./pages/Progress";
 import { SearchPage } from "./pages/Search";
 import { Settings } from "./pages/Settings";
 import { Storage } from "./pages/Storage";
@@ -75,6 +76,7 @@ function SignedIn({ user }: { user: User }) {
               <Route path="/wallet" element={<WalletPage />} />
               <Route path="/value" element={<ValuePage />} />
               <Route path="/trading-post" element={<TradingPostPage />} />
+              <Route path="/progress" element={<Progress />} />
               <Route path="/search" element={<SearchPage />} />
             </>
           )}
@@ -89,6 +91,7 @@ function SignedIn({ user }: { user: User }) {
 const NAV = [
   ["/", "Dashboard"], ["/plan", "What now?"], ["/events", "Event timer"], ["/dailies", "Dailies"], ["/weeklies", "Weeklies"], ["/characters", "Characters"],
   ["/achievements", "Achievements"], ["/storage", "Bank & storage"], ["/wallet", "Wallet"], ["/value", "Account value"], ["/trading-post", "Trading Post"],
+  ["/progress", "Progress"],
 ] as const;
 
 function Shell() {

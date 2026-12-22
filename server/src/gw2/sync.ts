@@ -2,14 +2,20 @@ import type { Gw2Account } from "../generated/prisma/client.js";
 import { Prisma } from "../generated/prisma/client.js";
 import { decrypt } from "../lib/crypto.js";
 import { db } from "../lib/db.js";
-import { lastDailyReset } from "../lib/time.js";
+import { lastDailyReset, nextDailyReset } from "../lib/time.js";
 import { Gw2Error, gw2Get, gw2GetPages } from "./client.js";
+import { recordProgress } from "./progress.js";
 import type { SnapshotKind, SnapshotTypes, TokenInfo } from "./types.js";
 
 export const SYNC_EVERY = 5 * 60_000;
 // The API sometimes calls a good key invalid, so rejected keys get another try now and then.
 const RETRY_INVALID_EVERY = 60 * 60_000;
 const ACTIVE_WINDOW = 30 * 60_000;
+// Players who aren't around still get one sync a day for their progress charts, until they've been gone this long.
+const DAILY_WINDOW = 90 * 86_400_000;
+const RETRY_DAILY_EVERY = 60 * 60_000;
+// They get a second one shortly before the reset, so the day's numbers are as complete as they can be.
+const BEFORE_RESET = 30 * 60_000;
 
 const sources: Record<SnapshotKind, { path: string; needs: string[]; params?: Record<string, string>; paged?: boolean }> = {
   account: { path: "/v2/account", needs: [] },
@@ -49,6 +55,7 @@ export function syncAccount(account: Gw2Account): Promise<void> {
 export const isSyncing = (accountId: string) => running.has(accountId);
 
 async function run(account: Gw2Account) {
+  const startedAt = Date.now();
   const key = decrypt(account.encryptedKey, account.userId);
 
   let permissions = account.permissions;
@@ -63,7 +70,10 @@ async function run(account: Gw2Account) {
   if (!keyInvalid) {
     const kinds = Object.keys(sources) as SnapshotKind[];
     await Promise.all(kinds.map((kind) => syncKind(account.id, kind, key, permissions)));
-    await recordDungeonDay(account.id);
+    await recordDungeonDay(account.id).catch((err) => console.error(`Couldn't record dungeon paths for ${account.id}:`, err.message));
+    await recordProgress(account.id, await readSnapshots(account.id, kinds), startedAt).catch((err) =>
+      console.error(`Couldn't record progress for ${account.id}:`, err.message),
+    );
   }
   // updateMany, because the player may have disconnected the account meanwhile.
   await db.gw2Account.updateMany({
@@ -132,7 +142,42 @@ export async function readSnapshots(gw2AccountId: string, kinds: SnapshotKind[])
   };
 }
 
-/** Keeps accounts fresh while their owners are using the site. */
+const BATCH = 20;
+
+/** Accounts whose owners are using the site, then any that still need today's numbers for the charts. */
+export async function dueAccounts(now = Date.now()): Promise<Gw2Account[]> {
+  const before = (ms: number) => ({ lt: new Date(now - ms) });
+  const lastCall = nextDailyReset(now) - BEFORE_RESET;
+  const active = await db.gw2Account.findMany({
+    where: {
+      user: { lastSeenAt: { gt: new Date(now - ACTIVE_WINDOW) } },
+      OR: [
+        { lastSyncedAt: null },
+        { keyInvalid: false, lastSyncedAt: before(SYNC_EVERY) },
+        { keyInvalid: true, lastSyncedAt: before(RETRY_INVALID_EVERY) },
+      ],
+    },
+    orderBy: { lastSyncedAt: { sort: "asc", nulls: "first" } },
+    take: BATCH,
+  });
+  if (active.length === BATCH) return active;
+  const daily = await db.gw2Account.findMany({
+    where: {
+      id: { notIn: active.map((account) => account.id) },
+      user: { lastSeenAt: { gt: new Date(now - DAILY_WINDOW) } },
+      OR: [
+        { lastSyncedAt: null },
+        { days: { none: { day: new Date(lastDailyReset(now)) } }, lastSyncedAt: before(RETRY_DAILY_EVERY) },
+        ...(now >= lastCall ? [{ lastSyncedAt: { lt: new Date(lastCall) } }] : []),
+      ],
+    },
+    orderBy: { lastSyncedAt: { sort: "asc", nulls: "first" } },
+    take: BATCH - active.length,
+  });
+  return [...active, ...daily];
+}
+
+/** Keeps accounts fresh. Runs once right away, so a server that was off catches up when it starts. */
 export function startSyncLoop(): () => void {
   let busy = false;
   const tick = async () => {
@@ -140,18 +185,7 @@ export function startSyncLoop(): () => void {
     busy = true;
     try {
       await db.session.deleteMany({ where: { expiresAt: { lt: new Date() } } });
-      const due = await db.gw2Account.findMany({
-        where: {
-          user: { lastSeenAt: { gt: new Date(Date.now() - ACTIVE_WINDOW) } },
-          OR: [
-            { lastSyncedAt: null },
-            { keyInvalid: false, lastSyncedAt: { lt: new Date(Date.now() - SYNC_EVERY) } },
-            { keyInvalid: true, lastSyncedAt: { lt: new Date(Date.now() - RETRY_INVALID_EVERY) } },
-          ],
-        },
-        orderBy: { lastSyncedAt: { sort: "asc", nulls: "first" } },
-        take: 20,
-      });
+      const due = await dueAccounts();
       for (const account of due) {
         await syncAccount(account).catch((err) => console.error(`Sync failed for ${account.id}:`, err.message));
       }

@@ -47,9 +47,12 @@ model Gw2Account {
   createdAt    DateTime  @default(now())
   lastSyncedAt DateTime?
 
-  user      User       @relation(fields: [userId], references: [id], onDelete: Cascade)
-  snapshots Snapshot[]
+  user        User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  snapshots   Snapshot[]
   dungeonDays DungeonDay[]
+  days        ProgressDay[]
+  reading     Reading?
+  plays       PlaySession[]
 
   @@unique([userId, gw2Id])
   @@index([lastSyncedAt])
@@ -77,6 +80,46 @@ model DungeonDay {
   account Gw2Account @relation(fields: [gw2AccountId], references: [id], onDelete: Cascade)
 
   @@id([gw2AccountId, day])
+}
+
+/// Where an account stood at the end of one game day, for the charts. A null means we couldn't read it that day.
+model ProgressDay {
+  gw2AccountId  String   @db.Uuid
+  day           DateTime @db.Date
+  points        Int?
+  masteryPoints Int?
+  wvwRank       Int?
+  playedSeconds Int?
+  wallet        Json?
+
+  account Gw2Account @relation(fields: [gw2AccountId], references: [id], onDelete: Cascade)
+
+  @@id([gw2AccountId, day])
+}
+
+/// The last totals we saw, which the next sync is compared with to notice play.
+model Reading {
+  gw2AccountId String   @id @db.Uuid
+  takenAt      DateTime
+  totals       Json
+
+  account Gw2Account @relation(fields: [gw2AccountId], references: [id], onDelete: Cascade)
+}
+
+/// One stretch of play and what changed during it.
+model PlaySession {
+  id            String   @id @default(uuid()) @db.Uuid
+  gw2AccountId  String   @db.Uuid
+  startedAt     DateTime
+  endedAt       DateTime
+  playedSeconds Int
+  gains         Json
+  /// Totals at the start. Only the newest session needs them, so older ones are cleared.
+  before        Json?
+
+  account Gw2Account @relation(fields: [gw2AccountId], references: [id], onDelete: Cascade)
+
+  @@index([gw2AccountId, endedAt])
 }
 
 /// Items, skills, achievements and other game data that rarely changes.

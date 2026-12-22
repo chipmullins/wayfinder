@@ -76,3 +76,12 @@ export interface GameEvent {
   waypoint?: string; wiki: string; worldBoss?: string; mapChest?: string;
 }
 export interface EventSchedule { serverTime: number; events: GameEvent[]; tracked: string[] }
+
+export interface ProgressDay { day: string; coins: number | null; points: number | null; masteryPoints: number | null; wvwRank: number | null; playedSeconds: number | null }
+export interface ProgressHistory { problem: string | null; days: ProgressDay[]; currencies: { id: number; name: string; icon: string | null }[] }
+export interface PlaySession {
+  id: string; startedAt: string; endedAt: string; playedSeconds: number; exact: boolean;
+  coins: number; points: number; masteryPoints: number; itemsGained: number;
+  currencies: { id: number; name: string; icon: string | null; change: number }[];
+}
+export interface ItemChange extends Item { change: number }

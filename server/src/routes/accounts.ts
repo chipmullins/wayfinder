@@ -16,6 +16,7 @@ import * as achievements from "../views/achievements.js";
 import { characterDetail, characterList } from "../views/characters.js";
 import { dailies, dailyKinds } from "../views/dailies.js";
 import { findHoldings, holdingKinds, itemView, stackViews } from "../views/items.js";
+import { currencyHistory, playSession, playSessions, progress } from "../views/progress.js";
 import { tradingPost, tradingPostKinds } from "../views/tradingpost.js";
 import { accountValue, valueKinds } from "../views/value.js";
 import { wallet } from "../views/wallet.js";
@@ -238,6 +239,33 @@ accounts.get("/:accountId/value", async (req, res) => {
 accounts.get("/:accountId/trading-post", async (req, res) => {
   const snapshots = await snapshotsFor(req, tradingPostKinds);
   res.json({ problem: problem(snapshots.error("tpDelivery")), ...(await tradingPost(snapshots)) });
+});
+
+accounts.get("/:accountId/progress", async (req, res) => {
+  const { id } = await ownAccount(req);
+  const snapshots = await readSnapshots(id, ["wallet", "account", "achievements"]);
+  res.json({
+    problem: problem(snapshots.error("wallet") ?? snapshots.error("achievements") ?? snapshots.error("account")),
+    ...(await progress(id, snapshots)),
+  });
+});
+
+accounts.get("/:accountId/progress/currencies/:currencyId", async (req, res) => {
+  const currencyId = id.parse(req.params.currencyId);
+  res.json({ days: await currencyHistory((await ownAccount(req)).id, currencyId) });
+});
+
+accounts.get("/:accountId/sessions", async (req, res) => {
+  const limit = z.coerce.number().int().min(1).max(50).default(15).parse(req.query.limit);
+  res.json({ sessions: await playSessions((await ownAccount(req)).id, limit) });
+});
+
+accounts.get("/:accountId/sessions/:sessionId", async (req, res) => {
+  const sessionId = z.uuid().safeParse(req.params.sessionId);
+  const account = await ownAccount(req);
+  const session = sessionId.success && (await playSession(account.id, sessionId.data));
+  if (!session) throw new HttpError(404, "Session not found.");
+  res.json(session);
 });
 
 accounts.get("/:accountId/dailies", async (req, res) => {
