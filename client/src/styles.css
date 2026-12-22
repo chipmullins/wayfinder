@@ -335,6 +335,20 @@ button.event-name:hover strong { text-decoration: underline; }
 .results button:hover { background: var(--well); }
 .results .wiki { margin-left: auto; }
 
+/* Account value and Trading Post */
+.total { font: 700 2.2rem/1.2 Alegreya, serif; color: var(--ink-strong); font-variant-numeric: lining-nums; }
+.worth-parts li { display: flex; justify-content: space-between; gap: 1rem; padding: 0.5rem 0; border-bottom: 1px solid var(--line); }
+.worth-parts li:last-child { border-bottom: 0; }
+.worth-parts small, .trades small { display: block; }
+.trades li { display: flex; align-items: center; gap: 0.8rem; padding: 0.3rem 0; border-bottom: 1px solid var(--line); }
+.trades li:last-child { border-bottom: 0; }
+.trade-item { flex: 1; display: flex; gap: 0.8rem; align-items: center; min-width: 0; padding: 0.3rem; border: 0; border-radius: 8px; background: none; text-align: left; }
+.trade-item:hover, .trade-item[aria-pressed="true"] { background: var(--well); }
+.trade-worth { flex: none; text-align: right; }
+.trade-worth .coins { font-weight: 700; }
+.beaten { color: var(--red); font-weight: 700; }
+.card > .muted + ul, .card > .worth-parts + .muted { margin-top: 0.7rem; }
+
 /* Sign in, connect, settings */
 .split { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(22rem, 1fr); min-height: 100vh; }
 .hero { position: relative; isolation: isolate; overflow: hidden; display: flex; flex-direction: column; align-items: flex-start; gap: 1.5rem; padding: 4rem 4.5rem; background: #fbf6ea; border-right: 1px solid var(--line); }

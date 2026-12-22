@@ -97,6 +97,10 @@ export interface Raid { id: string; wings: { id: string; events: { id: string; t
 export interface Dungeon { id: string; paths: { id: string; type: string }[] }
 export interface Price { id: number; buys: { quantity: number; unit_price: number }; sells: { quantity: number; unit_price: number } }
 
+/** A buy order or a listing. Finished ones also say when they went through. */
+export interface Transaction { id: number; item_id: number; price: number; quantity: number; created: string; purchased?: string }
+export interface Delivery { coins: number; items: { id: number; count: number }[] }
+
 export interface SnapshotTypes {
   account: Account;
   characters: Character[];
@@ -114,5 +118,10 @@ export interface SnapshotTypes {
   dailyCrafting: string[];
   dungeons: string[];
   raids: string[];
+  tpBuying: Transaction[];
+  tpSelling: Transaction[];
+  tpBought: Transaction[];
+  tpSold: Transaction[];
+  tpDelivery: Delivery;
 }
 export type SnapshotKind = keyof SnapshotTypes;

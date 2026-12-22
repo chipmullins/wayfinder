@@ -6,6 +6,7 @@ import { Prisma, type Gw2Account } from "../generated/prisma/client.js";
 import { Gw2Error, gw2Get } from "../gw2/client.js";
 import { lookup, lookupAll } from "../gw2/gamedata.js";
 import { iconUrl } from "../gw2/icons.js";
+import { tradingPostPrices } from "../gw2/prices.js";
 import { isSyncing, readSnapshots, syncAccount } from "../gw2/sync.js";
 import type { Account, SnapshotKind, TokenInfo } from "../gw2/types.js";
 import { encrypt } from "../lib/crypto.js";
@@ -15,6 +16,8 @@ import * as achievements from "../views/achievements.js";
 import { characterDetail, characterList } from "../views/characters.js";
 import { dailies, dailyKinds } from "../views/dailies.js";
 import { findHoldings, holdingKinds, itemView, stackViews } from "../views/items.js";
+import { tradingPost, tradingPostKinds } from "../views/tradingpost.js";
+import { accountValue, valueKinds } from "../views/value.js";
 import { wallet } from "../views/wallet.js";
 import { weeklies, weeklyKinds } from "../views/weeklies.js";
 
@@ -208,17 +211,15 @@ accounts.get("/:accountId/storage", async (req, res) => {
 accounts.get("/:accountId/items/:itemId", async (req, res) => {
   const itemId = id.parse(req.params.itemId);
   const snapshots = await snapshotsFor(req, holdingKinds);
-  const [items, prices] = await Promise.all([lookup("items", [itemId]), lookup("commerce/prices", [itemId])]);
+  const [items, prices] = await Promise.all([lookup("items", [itemId]), tradingPostPrices([itemId])]);
   const item = items.get(String(itemId));
   if (!item) throw new HttpError(404, "Item not found.");
   const places = [...(findHoldings(snapshots).get(itemId) ?? [])].map(([place, count]) => ({ place, count }));
-  const price = prices.get(String(itemId));
   res.json({
     item: itemView(itemId, item),
     total: places.reduce((sum, { count }) => sum + count, 0),
     places,
-    // Zero means nobody is buying or selling right now.
-    price: price ? { buy: price.buys.unit_price || null, sell: price.sells.unit_price || null } : null,
+    price: prices.get(itemId) ?? null,
     vendorValue: item.flags.includes("NoSell") ? null : item.vendor_value || null,
   });
 });
@@ -226,6 +227,17 @@ accounts.get("/:accountId/items/:itemId", async (req, res) => {
 accounts.get("/:accountId/wallet", async (req, res) => {
   const snapshots = await snapshotsFor(req, ["wallet"]);
   res.json({ problem: problem(snapshots.error("wallet")), currencies: (await wallet(snapshots)) ?? [] });
+});
+
+accounts.get("/:accountId/value", async (req, res) => {
+  const snapshots = await snapshotsFor(req, valueKinds);
+  const errors = [snapshots.error("bank"), snapshots.error("characters"), snapshots.error("wallet"), snapshots.error("tpDelivery")];
+  res.json({ problem: problem(errors.find(Boolean) ?? null), ...(await accountValue(snapshots)) });
+});
+
+accounts.get("/:accountId/trading-post", async (req, res) => {
+  const snapshots = await snapshotsFor(req, tradingPostKinds);
+  res.json({ problem: problem(snapshots.error("tpDelivery")), ...(await tradingPost(snapshots)) });
 });
 
 accounts.get("/:accountId/dailies", async (req, res) => {

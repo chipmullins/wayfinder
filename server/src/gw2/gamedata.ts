@@ -26,7 +26,11 @@ export type GameDataKind = keyof Kinds;
 const DAY = 86_400_000;
 const BATCH = 200; // most ids the API takes in one call
 
-const maxAge = (kind: GameDataKind) => (kind === "commerce/prices" ? 5 * 60_000 : 14 * DAY);
+const maxAge = (kind: GameDataKind, exists: boolean) => {
+  if (kind !== "commerce/prices") return 14 * DAY;
+  // Most items without a price can't be traded at all, so there's no rush to ask again.
+  return exists ? 5 * 60_000 : DAY;
+};
 
 const pending = new Map<string, Promise<unknown>>();
 
@@ -66,10 +70,9 @@ export async function lookup<K extends GameDataKind>(kind: K, wanted: Iterable<n
   if (!ids.length) return result;
 
   const fresh = new Set<string>();
-  const oldest = Date.now() - maxAge(kind);
   for (const row of await db.gameData.findMany({ where: { kind, id: { in: ids } } })) {
     if (row.data) result.set(row.id, row.data as unknown as Kinds[K]);
-    if (row.fetchedAt.getTime() > oldest) fresh.add(row.id);
+    if (Date.now() - row.fetchedAt.getTime() < maxAge(kind, Boolean(row.data))) fresh.add(row.id);
   }
 
   const needed = ids.filter((id) => !fresh.has(id));

@@ -4,6 +4,8 @@ import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 import { accountData } from "../mock/data.js";
 import { createMockApi, FULL_KEY, LIMITED_KEY, UNKNOWN_KEY } from "../mock/server.js";
 import { createApp } from "../src/app.js";
+import { gw2GetPages } from "../src/gw2/client.js";
+import { tradingPostPrices } from "../src/gw2/prices.js";
 import { syncAccount } from "../src/gw2/sync.js";
 import { db } from "../src/lib/db.js";
 
@@ -115,7 +117,7 @@ describe("connecting a GW2 account", () => {
   it("keeps players out of each other's data", async () => {
     const { id } = await connected();
     const other = await player("eve@example.com");
-    for (const page of ["overview", "characters", "storage", "wallet", "dailies", "weeklies", "achievements", "items/101", "search?q=ore"]) {
+    for (const page of ["overview", "characters", "storage", "wallet", "dailies", "weeklies", "achievements", "items/101", "search?q=ore", "value", "trading-post"]) {
       await other.get(`/api/accounts/${id}/${page}`).expect(404);
     }
     await other.post(`/api/accounts/${id}/sync`).expect(404);
@@ -211,6 +213,50 @@ describe("player data", () => {
     expect(body.problem).toContain('"progression"');
     expect(await db.dungeonDay.count()).toBe(0);
   });
+  it("adds up what the account is worth", async () => {
+    const { a, id } = await connected();
+    const { body } = await a.get(`/api/accounts/${id}/value`).expect(200);
+    const part = (name: string) => body.parts.find((p: { name: string }) => p.name === name)?.worth;
+    expect(part("Coin")).toEqual({ now: 12_843_312, listed: 12_843_312 });
+    // 184,250 in coin, 20 vials and 5 globs, sold after fees
+    expect(part("Trading Post pickup").now).toBe(184_250 + (45_780 - 2289 - 4578) + (10_605 - 530 - 1061));
+    expect(part("Buy orders").now).toBe(150 * 2121 + 10 * 2000);
+    expect(part("Items you're selling").now).toBe(34_650 + 486_000);
+    expect(part("Aurelia Dawnmere").now).toBeGreaterThan(0);
+    expect(body.total.now).toBe(body.parts.reduce((sum: number, p: { worth: { now: number } }) => sum + p.worth.now, 0));
+    expect(body.total.listed).toBeGreaterThan(body.total.now);
+  });
+  it("suggests what to sell, salvage and keep", async () => {
+    const { a, id } = await connected();
+    const { suggestions } = (await a.get(`/api/accounts/${id}/value`).expect(200)).body;
+    const names = (group: string) => suggestions[group].rows.map((r: { item: { name: string } }) => r.item.name);
+    expect(names("sell")).toContain("Brightsteel Hammer");
+    expect(names("sell")).toContain("Moldy Bread");
+    expect(names("salvage")).toEqual(expect.arrayContaining(["Dawnlit Greatsword", "Mistwoven Mantle"]));
+    expect(names("keep")).toEqual(expect.arrayContaining(["Gift of Exploration", "Omnomberry Bar", "Mithril Ore"]));
+    // 1,860 ore, less the stack that's kept
+    expect(suggestions.sell.rows.find((r: { item: { name: string } }) => r.item.name === "Mithril Ore").count).toBe(1610);
+  });
+  it("shows orders, pickups and finished trades", async () => {
+    const { a, id } = await connected();
+    const { body } = await a.get(`/api/accounts/${id}/trading-post`).expect(200);
+    expect(body.delivery).toMatchObject({ coins: 184_250, items: [{ name: "Vial of Powerful Blood", count: 20 }, { count: 5 }] });
+    // Two orders for ecto at the same price show as one.
+    expect(body.buying.orders.map((o: { quantity: number; beaten: boolean }) => [o.quantity, o.beaten])).toEqual([[150, false], [10, true]]);
+    expect(body.selling.orders.map((o: { beaten: boolean }) => o.beaten)).toEqual([false, true]);
+    expect(body.history.map((h: { side: string }) => h.side)).toEqual(["sold", "bought", "bought", "sold"]);
+  });
+  it("still values the account without the tradingpost permission", async () => {
+    const { a, id } = await connected(LIMITED_KEY);
+    expect((await a.get(`/api/accounts/${id}/trading-post`)).body).toMatchObject({ synced: false, problem: expect.stringContaining('"tradingpost"') });
+    expect((await a.get(`/api/accounts/${id}/value`)).body.total.now).toBe(12_843_312);
+  });
+  it("reads every page of a long list", async () => {
+    const orders = Array.from({ length: 450 }, (_, i) => i);
+    accountData["/v2/test/pages"] = { body: () => orders };
+    expect(await gw2GetPages("/v2/test/pages", { key: FULL_KEY })).toEqual(orders);
+    delete accountData["/v2/test/pages"];
+  });
   it("finds items and achievements by name", async () => {
     const { a, id } = await connected();
     await a.get(`/api/accounts/${id}/overview`);
@@ -244,6 +290,19 @@ describe("player data", () => {
     mock.requests.length = 0;
     await a.get(`/api/accounts/${id}/storage`);
     expect(mock.requests).toEqual([]);
+  });
+  it("refreshes prices after 5 minutes, but not for items that can't be traded", async () => {
+    await tradingPostPrices([107, 110]);
+    const age = (ms: number) => db.gameData.updateMany({ where: { kind: "commerce/prices" }, data: { fetchedAt: new Date(Date.now() - ms) } });
+    mock.requests.length = 0;
+    await age(4 * 60_000);
+    await tradingPostPrices([107, 110]);
+    expect(mock.requests).toEqual([]);
+    await age(6 * 60_000);
+    await tradingPostPrices([110]);
+    expect(mock.requests).toEqual([]);
+    expect(await tradingPostPrices([107, 110])).toEqual(new Map([[107, { buy: 2247, sell: 2568 }]]));
+    expect(mock.requests).toEqual(["/v2/commerce/prices"]);
   });
   it("won't resync more than once a minute", async () => {
     const { a, id } = await connected();

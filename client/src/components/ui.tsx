@@ -1,5 +1,6 @@
 import type { UseQueryResult } from "@tanstack/react-query";
 import { Component, useEffect, useState, type ReactNode } from "react";
+import { Link } from "react-router-dom";
 import { number, percent, wikiUrl } from "../lib/format";
 import { serverNow } from "../lib/api";
 import type { Ability, Currency, Item, Stack } from "../lib/types";
@@ -147,6 +148,10 @@ export function Coins({ copper }: { copper: number }) {
     </span>
   );
 }
+
+/** Explains why part of a page is empty, with a link when a new key would fix it. */
+export const Problem = ({ children }: { children: string | null }) =>
+  children && <Notice>{children}{children.includes("permission") && <> <Link to="/connect">Connect a new key</Link> to fix that.</>}</Notice>;
 
 export const CurrencyRow = ({ currency }: { currency: Currency }) => (
   <li className="currency" title={currency.description}>

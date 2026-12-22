@@ -14,6 +14,8 @@ This is a side project, still a work in progress.
 - **Weeklies**: raid clears and which dungeon paths you ran each day.
 - **Characters** with their gear, builds and bags.
 - **Bank, materials and wallet**, plus a search that tells you where an item is.
+- **Account value**: what your coin and items are worth after fees, with suggestions on what to sell, salvage or keep.
+- **Trading Post**: open orders, whether you've been undercut or outbid, what's waiting for pickup and recent trades.
 - **Achievements**, including the ones you're closest to finishing.
 
 Most things link to their wiki page.
@@ -63,7 +65,9 @@ The tests wipe their database, so they only run against one whose name ends in `
 
 ## Notes on how it works
 
-**Syncing.** The GW2 API allows roughly 300 requests a minute per IP, and a full account sync takes 17. The server saves a snapshot of each account and refreshes it every 5 minutes, only while that person is using the site. Item and achievement data is cached for two weeks.
+**Syncing.** The GW2 API allows roughly 300 requests a minute per IP, and a full account sync takes 22 or so. The server saves a snapshot of each account and refreshes it every 5 minutes, only while that person is using the site. Item and achievement data is cached for two weeks.
+
+**Prices.** Trading Post prices are cached for 5 minutes. Salvage estimates use the average results from the wiki's [salvage research](https://wiki.guildwars2.com/wiki/Category:Salvage_rates), in `server/src/views/salvage.ts`.
 
 **API keys.** The browser never gets your key back once you've saved it. Keys are encrypted with AES-256-GCM, and the encryption key lives in the environment, not the database. Lose that key and everyone has to reconnect. Passwords are hashed with Argon2id.
 

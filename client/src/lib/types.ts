@@ -40,6 +40,23 @@ export interface Weeklies {
 
 export interface Currency { id: number; name: string; description: string; icon: string | null; amount: number; isCoin: boolean }
 
+/** In copper, after Trading Post fees: selling to the best offer now, or listing at the lowest price and waiting. */
+export interface Worth { now: number; listed: number }
+export interface Suggestion { item: Item; count: number; bound: boolean; action: "sell" | "vendor" | "salvage" | "keep"; reason: string | null; worth: Worth; places: Place[] }
+export interface SuggestionGroup { total: Worth; count: number; rows: Suggestion[] }
+export interface AccountValue {
+  problem: string | null; total: Worth;
+  parts: { name: string; note?: string; worth: Worth }[];
+  suggestions: { sell: SuggestionGroup; salvage: SuggestionGroup; keep: SuggestionGroup };
+}
+export interface Order { id: number; item: Item; price: number; quantity: number; created: string; best: number | null; beaten: boolean }
+export interface TradingPost {
+  problem: string | null; synced: boolean;
+  delivery: { coins: number; items: Stack[] } | null;
+  buying: { total: number; orders: Order[] }; selling: { total: number; orders: Order[] };
+  history: { id: number; side: "bought" | "sold"; item: Item; price: number; quantity: number; when: string }[];
+}
+
 export interface Achievement {
   id: number; name: string; description: string; requirement: string; icon: string | null;
   points: number; earned: number; current: number; max: number;

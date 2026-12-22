@@ -16,8 +16,8 @@ const itemRows: [number, string, string, string, string?][] = [
   [102, "Mystic Clover", "Rare", "CraftingMaterial"],
   [103, "Amalgamated Gemstone", "Exotic", "CraftingMaterial"],
   [104, "Obsidian Shard", "Rare", "CraftingMaterial"],
-  [105, "Piece of Rare Unidentified Gear", "Rare", "Container"],
-  [106, "Piece of Unidentified Gear", "Fine", "Container"],
+  [83008, "Piece of Rare Unidentified Gear", "Rare", "Container"],
+  [84731, "Piece of Unidentified Gear", "Fine", "Container"],
   [107, "Mithril Ore", "Basic", "CraftingMaterial", "Refine into <c=@flavor>Ingots.</c>"],
   [108, "Elder Wood Log", "Basic", "CraftingMaterial"],
   [109, "Vial of Powerful Blood", "Fine", "CraftingMaterial"],
@@ -40,10 +40,13 @@ const itemRows: [number, string, string, string, string?][] = [
   [212, "Ember Earring", "Exotic", "Trinket"],
   [213, "Superior Rune of the Monk", "Exotic", "UpgradeComponent"],
   [214, "Relic of the Wayfinder", "Exotic", "Relic"],
+  [216, "Dawnlit Greatsword", "Rare", "Weapon"],
+  [217, "Brightsteel Hammer", "Exotic", "Weapon"],
+  [218, "Mistwoven Mantle", "Rare", "Armor"],
   [215, "+9 Agony Infusion", "Ascended", "UpgradeComponent"],
 ];
 const items = itemRows.map(([id, name, rarity, type, description]) => ({
-  id, name, rarity, type, description, level: id > 200 ? 80 : 0, vendor_value: 16, icon: icon(id),
+  id, name, rarity, type, description, level: id > 200 && id < 300 ? 80 : 0, vendor_value: 16, icon: icon(id),
   flags: rarity === "Legendary" ? ["AccountBound", "NoSell"] : [], chat_link: `[&AgE${id}AA=]`,
   details: itemDetails(id, type),
 }));
@@ -80,6 +83,14 @@ const categories = [
 const groups = [
   { id: "GROUP-GENERAL", name: "General", description: "", order: 1, categories: [11, 12, 14] },
   { id: "GROUP-COLLECTIONS", name: "Collections", description: "", order: 2, categories: [13] },
+];
+
+const prices: [number, number, number][] = [
+  ...[101, 103, 107, 108, 109].map((id): [number, number, number] => [id, id * 21, id * 24]),
+  // What the game's own salvaging materials went for in December 2026.
+  [19721, 1835, 1999], [19700, 36, 39], [19722, 28, 37], [19748, 14, 15], [19729, 53, 54], [19701, 118, 120], [19725, 62, 75],
+  [19745, 105, 123], [19732, 135, 152], [89140, 89, 94], [24277, 1192, 1219],
+  [83008, 1696, 1709], [84731, 172, 173], [113, 90, 140], [216, 1200, 2400], [217, 31_000, 38_500],
 ];
 
 const professionNames = ["Guardian", "Warrior", "Ranger", "Engineer", "Necromancer"];
@@ -140,8 +151,8 @@ export const publicData: Record<string, { id: number | string; [field: string]: 
     dungeon("ruined_city_of_arah", "arah_story", ["jotun", "mursaat", "forgotten", "seer"]),
   ],
   itemstats: [{ id: 801, name: "Harrier's" }],
-  "commerce/prices": [101, 103, 105, 106, 107, 108, 109].map((id) => ({
-    id, buys: { quantity: 500, unit_price: id * 21 }, sells: { quantity: 300, unit_price: id * 24 },
+  "commerce/prices": prices.map(([id, buy, sell]) => ({
+    id, buys: { quantity: 500, unit_price: buy }, sells: { quantity: 300, unit_price: sell },
   })),
 };
 
@@ -173,8 +184,13 @@ const character = (name: string, race: string, profession: string, level: number
   crafting: [{ discipline: "Weaponsmith", rating: 500, active: true }, { discipline: "Artificer", rating: 450, active: true }],
   build_tabs: [build("Open world", profession, elite, true, 1), build("Raids", profession, elite, false, 2)],
   equipment: gear, equipment_tabs: [{ tab: 1, name: "Healer", is_active: true, equipment: gear }],
-  bags: [{ id: 114, size: 20, inventory: pad([stack(105, 87), stack(106, 162), stack(101, 40), stack(113, 12), stack(112, 3, { binding: "Account" })], 20) }, null],
+  bags: [{ id: 114, size: 20, inventory: pad([stack(83008, 87), stack(84731, 162), stack(101, 40), stack(113, 12), stack(112, 3, { binding: "Account" })], 20) }, null],
   ...extra,
+});
+
+const hoursAgo = (hours: number) => new Date(Date.now() - hours * 3_600_000).toISOString();
+const trade = (id: number, item_id: number, price: number, quantity: number, created: number, purchased?: number) => ({
+  id, item_id, price, quantity, created: hoursAgo(created), ...(purchased === undefined ? {} : { purchased: hoursAgo(purchased) }),
 });
 
 const today = (time: number) => new Date(Date.now() - (Date.now() % DAY) + time).toISOString();
@@ -203,7 +219,7 @@ export const accountData: Record<string, { needs?: string; body: () => unknown }
   },
   "/v2/account/bank": {
     needs: "inventories",
-    body: () => pad([stack(101, 250), stack(102, 38), stack(103, 12), stack(104, 250), null, stack(110, 1, { binding: "Account" }), stack(106, 250), stack(105, 30), stack(113, 25)], 60),
+    body: () => pad([stack(101, 250), stack(102, 38), stack(103, 12), stack(104, 250), null, stack(110, 1, { binding: "Account" }), stack(84731, 250), stack(83008, 30), stack(113, 25), stack(216, 1), stack(217, 1), stack(218, 1, { binding: "Account" })], 60),
   },
   "/v2/account/inventory": { needs: "inventories", body: () => [stack(111, 1, { binding: "Account" }), null, null] },
   "/v2/account/materials": {
@@ -239,5 +255,10 @@ export const accountData: Record<string, { needs?: string; body: () => unknown }
   "/v2/account/worldbosses": { needs: "progression", body: () => ["tequatl_the_sunless", "shadow_behemoth"] },
   "/v2/account/dailycrafting": { needs: "progression", body: () => ["lump_of_mithrilium"] },
   "/v2/account/dungeons": { needs: "progression", body: () => ["hodgins", "detha"] },
+  "/v2/commerce/delivery": { needs: "tradingpost", body: () => ({ coins: 184_250, items: [{ id: 109, count: 20 }, { id: 101, count: 5 }] }) },
+  "/v2/commerce/transactions/current/buys": { needs: "tradingpost", body: () => [trade(1, 101, 2121, 100, 5), trade(2, 103, 2000, 10, 40), trade(3, 101, 2121, 50, 6)] },
+  "/v2/commerce/transactions/current/sells": { needs: "tradingpost", body: () => [trade(4, 217, 38_500, 1, 30), trade(5, 109, 2700, 200, 70)] },
+  "/v2/commerce/transactions/history/buys": { needs: "tradingpost", body: () => [trade(6, 101, 2110, 5, 9, 3), trade(7, 109, 2280, 20, 30, 28)] },
+  "/v2/commerce/transactions/history/sells": { needs: "tradingpost", body: () => [trade(8, 107, 2500, 250, 60, 50), trade(9, 83008, 1709, 100, 20, 2)] },
   "/v2/account/raids": { needs: "progression", body: () => ["vale_guardian"] },
 };
