@@ -2,7 +2,7 @@ import type { Gw2Account } from "../generated/prisma/client.js";
 import { Prisma } from "../generated/prisma/client.js";
 import { decrypt } from "../lib/crypto.js";
 import { db } from "../lib/db.js";
-import { Gw2Error, gw2Get } from "./client.js";
+import { Gw2Error, gw2Get, gw2GetPages } from "./client.js";
 import type { SnapshotKind, SnapshotTypes, TokenInfo } from "./types.js";
 
 export const SYNC_EVERY = 5 * 60_000;
@@ -10,7 +10,7 @@ export const SYNC_EVERY = 5 * 60_000;
 const RETRY_INVALID_EVERY = 60 * 60_000;
 const ACTIVE_WINDOW = 30 * 60_000;
 
-const sources: Record<SnapshotKind, { path: string; needs: string[]; params?: Record<string, string> }> = {
+const sources: Record<SnapshotKind, { path: string; needs: string[]; params?: Record<string, string>; paged?: boolean }> = {
   account: { path: "/v2/account", needs: [] },
   characters: { path: "/v2/characters", needs: ["characters"], params: { ids: "all" } },
   bank: { path: "/v2/account/bank", needs: ["inventories"] },
@@ -27,6 +27,11 @@ const sources: Record<SnapshotKind, { path: string; needs: string[]; params?: Re
   dailyCrafting: { path: "/v2/account/dailycrafting", needs: ["progression"] },
   dungeons: { path: "/v2/account/dungeons", needs: ["progression"] },
   raids: { path: "/v2/account/raids", needs: ["progression"] },
+  tpBuying: { path: "/v2/commerce/transactions/current/buys", needs: ["tradingpost"], paged: true },
+  tpSelling: { path: "/v2/commerce/transactions/current/sells", needs: ["tradingpost"], paged: true },
+  tpBought: { path: "/v2/commerce/transactions/history/buys", needs: ["tradingpost"], paged: true },
+  tpSold: { path: "/v2/commerce/transactions/history/sells", needs: ["tradingpost"], paged: true },
+  tpDelivery: { path: "/v2/commerce/delivery", needs: ["tradingpost"] },
 };
 
 const running = new Map<string, Promise<void>>();
@@ -66,14 +71,14 @@ async function run(account: Gw2Account) {
 }
 
 async function syncKind(gw2AccountId: string, kind: SnapshotKind, key: string, permissions: string[]) {
-  const { path, needs, params } = sources[kind];
+  const { path, needs, params, paged } = sources[kind];
   const missing = needs.filter((permission) => !permissions.includes(permission));
   let update: { data: Prisma.InputJsonValue; fetchedAt: Date; error: null } | { error: string };
   if (missing.length) {
     update = { error: `permission:${missing.join()}` };
   } else {
     try {
-      const data = await gw2Get<Prisma.InputJsonValue>(path, { key, params });
+      const data = paged ? await gw2GetPages<Prisma.InputJsonValue>(path, { key, params }) : await gw2Get<Prisma.InputJsonValue>(path, { key, params });
       update = { data, fetchedAt: new Date(), error: null };
     } catch (err) {
       // Keep the last good copy and note why it's getting old.

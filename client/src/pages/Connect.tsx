@@ -9,6 +9,7 @@ import type { Account } from "../lib/types";
 const PERMISSIONS = [
   ["account", "name and basics"], ["characters", "your characters"], ["inventories", "bags, bank and materials"],
   ["progression", "achievements and dailies"], ["wallet", "currencies"], ["builds", "skills, traits and gear"],
+  ["tradingpost", "your orders and sales"],
 ];
 
 export function Connect({ first }: { first: boolean }) {

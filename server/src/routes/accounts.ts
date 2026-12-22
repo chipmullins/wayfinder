@@ -16,6 +16,8 @@ import * as achievements from "../views/achievements.js";
 import { characterDetail, characterList } from "../views/characters.js";
 import { dailies, dailyKinds } from "../views/dailies.js";
 import { findHoldings, holdingKinds, itemView, stackViews } from "../views/items.js";
+import { tradingPost, tradingPostKinds } from "../views/tradingpost.js";
+import { accountValue, valueKinds } from "../views/value.js";
 import { wallet } from "../views/wallet.js";
 
 const MAX_ACCOUNTS = 10;
@@ -224,6 +226,17 @@ accounts.get("/:accountId/items/:itemId", async (req, res) => {
 accounts.get("/:accountId/wallet", async (req, res) => {
   const snapshots = await snapshotsFor(req, ["wallet"]);
   res.json({ problem: problem(snapshots.error("wallet")), currencies: (await wallet(snapshots)) ?? [] });
+});
+
+accounts.get("/:accountId/value", async (req, res) => {
+  const snapshots = await snapshotsFor(req, valueKinds);
+  const errors = [snapshots.error("bank"), snapshots.error("characters"), snapshots.error("wallet"), snapshots.error("tpDelivery")];
+  res.json({ problem: problem(errors.find(Boolean) ?? null), ...(await accountValue(snapshots)) });
+});
+
+accounts.get("/:accountId/trading-post", async (req, res) => {
+  const snapshots = await snapshotsFor(req, tradingPostKinds);
+  res.json({ problem: problem(snapshots.error("tpDelivery")), ...(await tradingPost(snapshots)) });
 });
 
 accounts.get("/:accountId/dailies", async (req, res) => {

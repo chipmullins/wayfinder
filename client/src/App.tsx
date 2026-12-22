@@ -18,6 +18,8 @@ import { SearchPage } from "./pages/Search";
 import { Settings } from "./pages/Settings";
 import { Storage } from "./pages/Storage";
 import { WalletPage } from "./pages/Wallet";
+import { TradingPostPage } from "./pages/TradingPost";
+import { ValuePage } from "./pages/Value";
 import { Welcome } from "./pages/Welcome";
 
 const SELECTED_KEY = "wayfinder.account";
@@ -67,6 +69,8 @@ function SignedIn({ user }: { user: User }) {
               <Route path="/achievements/:view?" element={<Achievements />} />
               <Route path="/storage" element={<Storage />} />
               <Route path="/wallet" element={<WalletPage />} />
+              <Route path="/value" element={<ValuePage />} />
+              <Route path="/trading-post" element={<TradingPostPage />} />
               <Route path="/search" element={<SearchPage />} />
             </>
           )}
@@ -80,7 +84,7 @@ function SignedIn({ user }: { user: User }) {
 
 const NAV = [
   ["/", "Dashboard"], ["/events", "Event timer"], ["/dailies", "Dailies"], ["/characters", "Characters"],
-  ["/achievements", "Achievements"], ["/storage", "Bank & storage"], ["/wallet", "Wallet"],
+  ["/achievements", "Achievements"], ["/storage", "Bank & storage"], ["/wallet", "Wallet"], ["/value", "Account value"], ["/trading-post", "Trading Post"],
 ] as const;
 
 function Shell() {

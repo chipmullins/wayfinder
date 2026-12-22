@@ -16,7 +16,7 @@ export async function tradingPostPrices(ids: Iterable<number>): Promise<Map<numb
   );
 }
 
-/** What a sale pays out: 5% goes on listing and 10% on selling, and each fee is at least 1 copper. */
+/** What a sale of this total pays out: 5% goes on listing and 10% on selling, and each fee is at least 1 copper. */
 export function afterFees(copper: number): number {
   if (copper <= 0) return 0;
   const fee = (rate: number) => Math.max(1, Math.round(copper * rate));

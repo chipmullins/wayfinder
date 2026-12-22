@@ -51,7 +51,25 @@ class RateLimiter {
 
 const limiter = new RateLimiter();
 
-export async function gw2Get<T>(path: string, options: { key?: string; params?: Record<string, string> } = {}): Promise<T> {
+interface Options { key?: string; params?: Record<string, string> }
+
+export async function gw2Get<T>(path: string, options: Options = {}): Promise<T> {
+  return (await (await request(path, options)).json()) as T;
+}
+
+const PAGE_SIZE = 200;
+const MAX_PAGES = 10;
+
+/** Reads a list the API splits into pages, up to 2,000 entries. */
+export async function gw2GetPages<T>(path: string, options: Options = {}): Promise<T[]> {
+  const page = (n: number) => request(path, { ...options, params: { ...options.params, page: String(n), page_size: String(PAGE_SIZE) } });
+  const first = await page(0);
+  const pages = Math.min(MAX_PAGES, Number(first.headers.get("x-page-total")) || 1);
+  const rest = await Promise.all(Array.from({ length: pages - 1 }, async (_, i) => (await (await page(i + 1)).json()) as T[]));
+  return [(await first.json()) as T[], ...rest].flat();
+}
+
+async function request(path: string, options: Options): Promise<Response> {
   const url = new URL(path, config.GW2_API_BASE);
   for (const [name, value] of Object.entries(options.params ?? {})) url.searchParams.set(name, value);
 
@@ -73,7 +91,7 @@ export async function gw2Get<T>(path: string, options: { key?: string; params?: 
       }
       throw new Gw2Error(0, "Couldn't reach the Guild Wars 2 API.");
     }
-    if (res.ok) return (await res.json()) as T;
+    if (res.ok) return res;
 
     // 503 means ArenaNet switched the endpoint off, so retrying won't help.
     const retryable = res.status === 429 || (res.status >= 500 && res.status !== 503);
