@@ -1,46 +1,71 @@
 # Wayfinder for GW2
 
-A free Guild Wars 2 companion. Connect a GW2 API key to see your characters, bags, bank, wallet, achievements and dailies. The event timer works without an account.
+A Guild Wars 2 companion site. You connect an API key and it pulls your characters, bags, bank, wallet, achievements and dailies into one place, so you don't have to log in just to check which character is holding that one stack of ecto.
 
-## Running it
+It also has an event timer for world bosses and map metas, which works without an account.
 
-You need Node 22 or newer, and Docker (or your own Postgres).
+This is a side project, still a work in progress.
+
+## What it does
+
+- **Event timer** as a timeline or a list, in your local time. Star the events you care about, copy the waypoint, or get a browser reminder while the tab is open.
+- **Dailies**: Wizard's Vault, world bosses and map chests, checked off from your account.
+- **Characters** with their gear, builds and bags.
+- **Bank, materials and wallet**, plus a search that tells you where an item is.
+- **Achievements**, including the ones you're closest to finishing.
+
+Most things link to their wiki page.
+
+## Built with
+
+React, Vite and TanStack Query on the front end. Express, Prisma and Postgres on the back end. TypeScript for both.
+
+## Running it locally
+
+You need Node 22+ and Docker.
 
 ```sh
-docker compose up -d
+git clone https://github.com/chipmullins/wayfinder.git
+cd wayfinder
 npm install
-cp .env.example .env    # then fill in API_KEY_ENCRYPTION_KEY, the file says how
+docker compose up -d
+```
+
+Copy `.env.example` to `.env`, then generate a value for `API_KEY_ENCRYPTION_KEY`:
+
+```sh
+node -e "console.log(require('crypto').randomBytes(32).toString('base64'))"
+```
+
+Then:
+
+```sh
 npm run db:migrate
 npm run dev
 ```
 
-Open http://localhost:5173.
+The site runs at http://localhost:5173. You can make an API key on your [ArenaNet account page](https://account.arena.net/applications).
 
-To try it without a real account, run `npm run dev:mock` instead. It starts a stand-in for the GW2 API with made-up data and prints two keys you can paste in. Use a separate database for this, because sample items are cached alongside real ones.
+No GW2 account handy? `npm run dev:mock` runs everything against a fake API and prints two keys you can connect with. Point it at a separate database, because the fake items get cached next to the real ones.
 
-## Tests
+**If `db:migrate` says authentication failed (P1000)**, check whether another Postgres is already using port 5432. If so, change the port in `docker-compose.yml` to `"127.0.0.1:5433:5432"`, use `5433` in `DATABASE_URL`, and run `docker compose up -d` again.
+
+### Tests
 
 ```sh
 docker compose exec postgres createdb -U wayfinder wayfinder_test
 npm test
 ```
 
-Set `TEST_DATABASE_URL` to use a different database. Its name has to end in `_test`, since the tests clear it.
+The tests wipe their database, so they only run against one whose name ends in `_test`. Set `TEST_DATABASE_URL` if yours lives somewhere else.
 
-## How it fits together
+## Notes on how it works
 
-- `client/` is the React app, built with Vite.
-- `server/` is the Express API, with Prisma and Postgres.
-- `server/src/gw2/` talks to the official API. Player data is copied into `Snapshot` rows every 5 minutes while someone is using the site. Items, skills and achievements go in `GameData` and are refreshed after two weeks. Trading Post prices last 5 minutes.
-- `server/src/events/schedule.ts` holds the event times. If ArenaNet moves an event, change it there.
+**Syncing.** The GW2 API allows roughly 300 requests a minute per IP, and a full account sync takes 17. The server saves a snapshot of each account and refreshes it every 5 minutes, only while that person is using the site. Item and achievement data is cached for two weeks.
 
-### Keys and passwords
+**API keys.** The browser never gets your key back once you've saved it. Keys are encrypted with AES-256-GCM, and the encryption key lives in the environment, not the database. Lose that key and everyone has to reconnect. Passwords are hashed with Argon2id.
 
-Passwords are hashed with Argon2id. API keys are encrypted with AES-256-GCM using `API_KEY_ENCRYPTION_KEY`, which stays out of the database. Back that value up: without it, stored keys can't be read and players have to connect again.
-
-### Limits
-
-The GW2 API allows about 300 calls a minute from one address, and one sync takes 17. That's enough for around 70 people online at once. Past that, sync less often or spread the work out.
+**Event times.** The API doesn't have a schedule for these, so they're written out by hand in `server/src/events/schedule.ts` and checked against the [wiki](https://wiki.guildwars2.com/wiki/Event_timers). If a timer is off, that's the file to fix.
 
 ## Deploying
 
@@ -51,8 +76,13 @@ npm run db:migrate
 NODE_ENV=production npm start
 ```
 
-The server also serves the built client. Put it behind HTTPS, since sign-in cookies need it in production. Set `APP_ORIGIN` to the public address and `TRUST_PROXY` to the number of proxies in front.
+The Express server also serves the built front end. It needs HTTPS, or sign-in cookies won't work. Set `APP_ORIGIN` to the public URL and `TRUST_PROXY` to the number of proxies in front of it.
+
+## Not done yet
+
+- Password reset by email
+- Festival events in the timer
 
 ## Legal
 
-Wayfinder is a non-commercial fan project. It isn't affiliated with or endorsed by ArenaNet or NCSOFT. Guild Wars 2, its icons and all game content belong to ArenaNet, LLC. Event times follow the [Guild Wars 2 Wiki](https://wiki.guildwars2.com/wiki/Event_timers).
+Non-commercial fan project, not affiliated with or endorsed by ArenaNet or NCSOFT. Guild Wars 2 and its icons and game content belong to ArenaNet, LLC.
