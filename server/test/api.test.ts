@@ -3,6 +3,7 @@ import request from "supertest";
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 import { createMockApi, FULL_KEY, LIMITED_KEY, UNKNOWN_KEY } from "../mock/server.js";
 import { createApp } from "../src/app.js";
+import { tradingPostPrices } from "../src/gw2/prices.js";
 import { syncAccount } from "../src/gw2/sync.js";
 import { db } from "../src/lib/db.js";
 
@@ -211,6 +212,19 @@ describe("player data", () => {
     mock.requests.length = 0;
     await a.get(`/api/accounts/${id}/storage`);
     expect(mock.requests).toEqual([]);
+  });
+  it("refreshes prices after 5 minutes, but not for items that can't be traded", async () => {
+    await tradingPostPrices([107, 110]);
+    const age = (ms: number) => db.gameData.updateMany({ where: { kind: "commerce/prices" }, data: { fetchedAt: new Date(Date.now() - ms) } });
+    mock.requests.length = 0;
+    await age(4 * 60_000);
+    await tradingPostPrices([107, 110]);
+    expect(mock.requests).toEqual([]);
+    await age(6 * 60_000);
+    await tradingPostPrices([110]);
+    expect(mock.requests).toEqual([]);
+    expect(await tradingPostPrices([107, 110])).toEqual(new Map([[107, { buy: 2247, sell: 2568 }]]));
+    expect(mock.requests).toEqual(["/v2/commerce/prices"]);
   });
   it("won't resync more than once a minute", async () => {
     const { a, id } = await connected();

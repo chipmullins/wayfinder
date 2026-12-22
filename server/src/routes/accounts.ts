@@ -6,6 +6,7 @@ import { Prisma, type Gw2Account } from "../generated/prisma/client.js";
 import { Gw2Error, gw2Get } from "../gw2/client.js";
 import { lookup, lookupAll } from "../gw2/gamedata.js";
 import { iconUrl } from "../gw2/icons.js";
+import { tradingPostPrices } from "../gw2/prices.js";
 import { isSyncing, readSnapshots, syncAccount } from "../gw2/sync.js";
 import type { Account, SnapshotKind, TokenInfo } from "../gw2/types.js";
 import { encrypt } from "../lib/crypto.js";
@@ -207,17 +208,15 @@ accounts.get("/:accountId/storage", async (req, res) => {
 accounts.get("/:accountId/items/:itemId", async (req, res) => {
   const itemId = id.parse(req.params.itemId);
   const snapshots = await snapshotsFor(req, holdingKinds);
-  const [items, prices] = await Promise.all([lookup("items", [itemId]), lookup("commerce/prices", [itemId])]);
+  const [items, prices] = await Promise.all([lookup("items", [itemId]), tradingPostPrices([itemId])]);
   const item = items.get(String(itemId));
   if (!item) throw new HttpError(404, "Item not found.");
   const places = [...(findHoldings(snapshots).get(itemId) ?? [])].map(([place, count]) => ({ place, count }));
-  const price = prices.get(String(itemId));
   res.json({
     item: itemView(itemId, item),
     total: places.reduce((sum, { count }) => sum + count, 0),
     places,
-    // Zero means nobody is buying or selling right now.
-    price: price ? { buy: price.buys.unit_price || null, sell: price.sells.unit_price || null } : null,
+    price: prices.get(itemId) ?? null,
     vendorValue: item.flags.includes("NoSell") ? null : item.vendor_value || null,
   });
 });

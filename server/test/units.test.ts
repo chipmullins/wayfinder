@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { checkPassword, hashPassword } from "../src/auth/passwords.js";
 import { events } from "../src/events/schedule.js";
 import { iconUrl } from "../src/gw2/icons.js";
+import { afterFees } from "../src/gw2/prices.js";
 import type { Achievement } from "../src/gw2/types.js";
 import { decrypt, encrypt } from "../src/lib/crypto.js";
 import { lastDailyReset, lastWeeklyReset, nextWeeklyReset } from "../src/lib/time.js";
@@ -72,6 +73,15 @@ describe("text", () => {
   it("only accepts ArenaNet's icon addresses", () => {
     expect(iconUrl(`https://render.guildwars2.com/file/${"A".repeat(40)}/12.png`)).toBe(`/icons/${"A".repeat(40)}/12.png`);
     expect(iconUrl("https://example.com/x.png")).toBeNull();
+  });
+});
+
+describe("trading post fees", () => {
+  it("takes 5% and 10%, at least 1 copper each", () => {
+    expect(afterFees(10_000)).toBe(8500);
+    expect(afterFees(4)).toBe(2);
+    expect(afterFees(1)).toBe(0);
+    expect(afterFees(0)).toBe(0);
   });
 });
 
