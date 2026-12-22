@@ -94,3 +94,20 @@ export const Logo = () => (
     <span>Wayfinder <small>for GW2</small></span>
   </span>
 );
+
+/** A compass being painted while its needle looks for north. */
+export const Loading = () => (
+  <div className="loading" role="status">
+    <svg width="72" height="72" viewBox="0 0 72 72" aria-hidden="true">
+      <circle className="loading-track" cx="36" cy="36" r="29" />
+      <circle className="loading-paint" cx="36" cy="36" r="29" pathLength="100" />
+      <g className="loading-needle">
+        <path d="M36 13 43 36H29Z" fill="#e0a458" />
+        <path d="M36 13 43 36H36Z" fill="#a8690f" />
+        <path d="M36 59 43 36H29Z" fill="#c8553d" />
+        <path d="M36 59 43 36H36Z" fill="#8e2a1e" />
+      </g>
+    </svg>
+    <span>Loading</span>
+  </div>
+);

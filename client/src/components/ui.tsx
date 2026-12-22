@@ -4,7 +4,7 @@ import { number, percent, wikiUrl } from "../lib/format";
 import { serverNow } from "../lib/api";
 import type { Ability, Currency, Item, Stack } from "../lib/types";
 import { AbilityCard, ItemCard, hoverCard } from "./HoverCard";
-import { Brushstroke } from "./Watercolor";
+import { Brushstroke, Loading } from "./Watercolor";
 
 export function useNow(every = 1000): number {
   const [now, setNow] = useState(serverNow);
@@ -65,7 +65,7 @@ export function Loaded<T>({ query, children }: { query: UseQueryResult<T>; child
       </div>
     );
   }
-  return <p className="loading" role="status">Loading…</p>;
+  return <Loading />;
 }
 
 export const Bar = ({ value, max, label, tone = "" }: { value: number; max: number; label: string; tone?: string }) => (

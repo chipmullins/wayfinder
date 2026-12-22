@@ -4,7 +4,7 @@ import { Link, NavLink, Navigate, Outlet, Route, Routes, useLocation, useNavigat
 import { Reminders } from "./components/events";
 import { HoverCardLayer } from "./components/HoverCard";
 import { ErrorBoundary, Notice, useNow } from "./components/ui";
-import { Logo, Wash } from "./components/Watercolor";
+import { Loading, Logo, Wash } from "./components/Watercolor";
 import { SelectedAccount, api, queryClient, serverNow, useAccounts, useMe, useSelected } from "./lib/api";
 import { ago, roughly } from "./lib/format";
 import type { Account, User } from "./lib/types";
@@ -25,7 +25,7 @@ const DAY = 86_400_000;
 
 export function App() {
   const me = useMe();
-  if (me.isPending) return <p className="loading" role="status">Loading…</p>;
+  if (me.isPending) return <main className="alone"><Loading /></main>;
   if (me.isError) return <main className="alone"><Notice tone="error">{me.error.message}</Notice><button className="button" onClick={() => void me.refetch()}>Try again</button></main>;
   const user = me.data.user;
   if (!user) {
@@ -51,7 +51,7 @@ function SignedIn({ user }: { user: User }) {
     [user, account, accounts.data],
   );
 
-  if (accounts.isPending) return <p className="loading" role="status">Loading…</p>;
+  if (accounts.isPending) return <main className="alone"><Loading /></main>;
   if (accounts.isError) return <main className="alone"><Notice tone="error">{accounts.error.message}</Notice><button className="button" onClick={() => void accounts.refetch()}>Try again</button></main>;
   return (
     <SelectedAccount value={selected ?? null}>

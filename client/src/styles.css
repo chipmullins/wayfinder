@@ -33,7 +33,20 @@ h3 { font-size: 0.93rem; font-weight: 700; }
 strong { font-weight: 700; }
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .muted { color: var(--ink-soft); }
-.loading { padding: 3rem; text-align: center; color: var(--ink-soft); }
+/* Waits a moment before showing, so quick loads don't flicker. */
+.loading { display: grid; justify-items: center; gap: 0.5rem; width: 100%; padding: 3rem; color: var(--ink-soft); animation: loading-in 0.3s 0.2s backwards; }
+.loading circle { fill: none; stroke-width: 5; stroke-linecap: round; }
+.loading-track { stroke: var(--line); opacity: 0.6; }
+.loading-paint { stroke: #c8553d; stroke-dasharray: 100; stroke-dashoffset: 25; rotate: -90deg; transform-origin: center; }
+.loading-needle { transform-origin: center; }
+@keyframes loading-in { from { opacity: 0; } }
+@media (prefers-reduced-motion: no-preference) {
+  .loading span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .loading-paint { animation: loading-paint 2.4s ease-in-out infinite; }
+  .loading-needle { animation: loading-needle 2.4s ease-in-out infinite; }
+}
+@keyframes loading-paint { from { stroke-dashoffset: 100; } 55% { stroke-dashoffset: 0; } to { stroke-dashoffset: -100; } }
+@keyframes loading-needle { from { rotate: 0deg; } 20% { rotate: 70deg; } 42% { rotate: -38deg; } 62% { rotate: 20deg; } 78% { rotate: -8deg; } 90%, to { rotate: 0deg; } }
 
 /* Shell */
 .page { position: relative; min-height: 100vh; overflow-x: clip; display: flex; flex-direction: column; }
