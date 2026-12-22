@@ -1,0 +1,93 @@
+import { describe, expect, it } from "vitest";
+import { checkPassword, hashPassword } from "../src/auth/passwords.js";
+import { events } from "../src/events/schedule.js";
+import { iconUrl } from "../src/gw2/icons.js";
+import type { Achievement } from "../src/gw2/types.js";
+import { decrypt, encrypt } from "../src/lib/crypto.js";
+import { lastDailyReset, lastWeeklyReset, nextWeeklyReset } from "../src/lib/time.js";
+import { earnedPoints } from "../src/views/achievements.js";
+import { readable } from "../src/views/dailies.js";
+import { plainText } from "../src/views/items.js";
+
+describe("API key encryption", () => {
+  it("round-trips and never repeats itself", () => {
+    const a = encrypt("secret", "user-1");
+    expect(a).not.toContain("secret");
+    expect(a).not.toBe(encrypt("secret", "user-1"));
+    expect(decrypt(a, "user-1")).toBe("secret");
+  });
+  it("rejects tampering, another user's row and the wrong key", () => {
+    const stored = encrypt("secret", "user-1");
+    const parts = stored.split(".");
+    const body = Buffer.from(parts[3]!, "base64url");
+    body[0]! ^= 1;
+    expect(() => decrypt([...parts.slice(0, 3), body.toString("base64url")].join("."), "user-1")).toThrow();
+    expect(() => decrypt(stored, "user-2")).toThrow();
+    expect(() => decrypt(stored, "user-1", Buffer.alloc(32, 1))).toThrow();
+  });
+});
+
+describe("passwords", () => {
+  it("uses Argon2id", async () => {
+    const hash = await hashPassword("correct horse battery");
+    expect(hash).toMatch(/^\$argon2id\$/);
+    expect(await checkPassword(hash, "correct horse battery")).toBe(true);
+    expect(await checkPassword(hash, "wrong")).toBe(false);
+    expect(await checkPassword(undefined, "not a real password")).toBe(false);
+  });
+});
+
+describe("resets", () => {
+  it("finds the daily reset", () => {
+    expect(lastDailyReset(Date.UTC(2026, 11, 22, 23, 59))).toBe(Date.UTC(2026, 11, 22));
+  });
+  it("moves the weekly reset at 07:30 UTC on Monday", () => {
+    const monday = Date.UTC(2026, 11, 21, 7, 30);
+    expect(lastWeeklyReset(monday - 1)).toBe(monday - 7 * 86_400_000);
+    expect(lastWeeklyReset(monday)).toBe(monday);
+    expect(nextWeeklyReset(monday)).toBe(monday + 7 * 86_400_000);
+  });
+});
+
+describe("achievement points", () => {
+  const base = { tiers: [{ count: 5, points: 1 }, { count: 10, points: 4 }] } as Achievement;
+  it("counts reached tiers", () => {
+    expect(earnedPoints(base, undefined)).toBe(0);
+    expect(earnedPoints(base, { id: 1, current: 5, done: false })).toBe(1);
+    expect(earnedPoints(base, { id: 1, done: true })).toBe(5);
+  });
+  it("respects the cap on repeats", () => {
+    expect(earnedPoints({ ...base, point_cap: 12 }, { id: 1, current: 5, done: false, repeated: 9 })).toBe(12);
+    expect(earnedPoints({ ...base, point_cap: -1 }, { id: 1, current: 5, done: false, repeated: 2 })).toBe(11);
+  });
+});
+
+describe("text", () => {
+  it("cleans up game text and ids", () => {
+    expect(plainText("Refine into <c=@flavor>Ingots.</c><br>Neat")).toBe("Refine into Ingots.\nNeat");
+    expect(readable("claw_of_jormag")).toBe("Claw of Jormag");
+    expect(readable("inquest_golem_mark_ii")).toBe("Inquest Golem Mark II");
+    expect(readable("dragons_stand_heros_choice_chest")).toBe("Dragon's Stand");
+  });
+  it("only accepts ArenaNet's icon addresses", () => {
+    expect(iconUrl(`https://render.guildwars2.com/file/${"A".repeat(40)}/12.png`)).toBe(`/icons/${"A".repeat(40)}/12.png`);
+    expect(iconUrl("https://example.com/x.png")).toBeNull();
+  });
+});
+
+describe("event schedule", () => {
+  it("has valid, unique events", () => {
+    expect(new Set(events.map((e) => e.id)).size).toBe(events.length);
+    for (const event of events) {
+      expect(event.starts.length).toBeGreaterThan(0);
+      expect(event.starts).toEqual([...new Set(event.starts)].sort((a, b) => a - b));
+      expect(event.starts.every((s) => s >= 0 && s < 1440)).toBe(true);
+      expect(event.waypoint).toMatch(/^\[&[A-Za-z0-9+/]+=*\]$/);
+    }
+  });
+  it("starts one standard world boss every 15 minutes", () => {
+    const standard = events.filter((e) => e.group === "World bosses" && e.minutes === 15);
+    const taken = new Set(standard.flatMap((e) => e.starts));
+    expect(taken.size).toBe(96);
+  });
+});

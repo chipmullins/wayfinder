@@ -1,0 +1,244 @@
+import type { Server } from "node:http";
+import request from "supertest";
+import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
+import { createMockApi, FULL_KEY, LIMITED_KEY, UNKNOWN_KEY } from "../mock/server.js";
+import { createApp } from "../src/app.js";
+import { syncAccount } from "../src/gw2/sync.js";
+import { db } from "../src/lib/db.js";
+
+const ORIGIN = "http://localhost:5173";
+const mock = createMockApi();
+let gw2: Server;
+let app: ReturnType<typeof createApp>;
+
+beforeAll(async () => {
+  await db.gameData.deleteMany(); // cached by earlier runs
+  gw2 = mock.app.listen(4199, "127.0.0.1");
+});
+afterAll(async () => {
+  gw2.close();
+  await db.$disconnect();
+});
+beforeEach(async () => {
+  mock.broken.clear();
+  await db.user.deleteMany();
+  app = createApp(); // fresh rate limits
+});
+
+const agent = () => {
+  const a = request.agent(app);
+  a.set("Origin", ORIGIN);
+  return a;
+};
+async function player(email = "ada@example.com") {
+  const a = agent();
+  await a.post("/api/auth/signup").send({ email, displayName: "Ada", password: "correct horse battery" }).expect(201);
+  return a;
+}
+async function connected(key = FULL_KEY, email?: string) {
+  const a = await player(email);
+  const res = await a.post("/api/accounts").send({ key }).expect(201);
+  return { a, id: res.body.account.id as string };
+}
+
+describe("accounts and sessions", () => {
+  it("signs up, signs out and signs back in", async () => {
+    const a = await player("Ada@Example.com");
+    expect((await a.get("/api/auth/me")).body.user).toMatchObject({ email: "ada@example.com", displayName: "Ada" });
+    await a.post("/api/auth/signout").expect(200);
+    expect((await a.get("/api/auth/me")).body.user).toBeNull();
+    await a.post("/api/auth/signin").send({ email: "ada@example.com", password: "nope" }).expect(401);
+    await a.post("/api/auth/signin").send({ email: "ada@example.com", password: "correct horse battery" }).expect(200);
+  });
+  it("stores neither the password nor the session token", async () => {
+    const res = await agent().post("/api/auth/signup").send({ email: "a@example.com", displayName: "A", password: "correct horse battery" });
+    const cookie = String(res.headers["set-cookie"]);
+    expect(cookie).toMatch(/HttpOnly/);
+    expect(cookie).toMatch(/SameSite=Lax/);
+    expect(JSON.stringify(res.body)).not.toContain("argon2");
+    const token = cookie.match(/wayfinder=([^;]+)/)![1]!;
+    expect((await db.session.findFirstOrThrow()).id).not.toBe(token);
+    expect((await db.user.findFirstOrThrow()).passwordHash).toMatch(/^\$argon2id\$/);
+  });
+  it("rejects weak passwords and used emails", async () => {
+    await agent().post("/api/auth/signup").send({ email: "a@example.com", displayName: "A", password: "short" }).expect(400);
+    await player();
+    await agent().post("/api/auth/signup").send({ email: "ada@example.com", displayName: "B", password: "correct horse battery" }).expect(409);
+  });
+  it("blocks changes from other sites", async () => {
+    const a = await player();
+    await a.post("/api/auth/signout").set("Origin", "https://evil.example").expect(403);
+    await request(app).post("/api/auth/signin").send({}).expect(403);
+  });
+  it("limits password guessing", async () => {
+    const a = agent();
+    for (let i = 0; i < 20; i++) await a.post("/api/auth/signin").send({ email: "x@example.com", password: "" });
+    await a.post("/api/auth/signin").send({ email: "x@example.com", password: "guess" }).expect(429);
+  });
+  it("signs out other devices when the password changes", async () => {
+    const a = await player();
+    const b = agent();
+    await b.post("/api/auth/signin").send({ email: "ada@example.com", password: "correct horse battery" }).expect(200);
+    await a.post("/api/auth/password").send({ currentPassword: "correct horse battery", newPassword: "a whole new phrase" }).expect(200);
+    expect((await a.get("/api/auth/me")).body.user).not.toBeNull();
+    expect((await b.get("/api/auth/me")).body.user).toBeNull();
+  });
+  it("deletes an account and everything in it", async () => {
+    const { a } = await connected();
+    await a.delete("/api/auth/me").send({ password: "wrong" }).expect(403);
+    await a.delete("/api/auth/me").send({ password: "correct horse battery" }).expect(200);
+    expect(await db.snapshot.count()).toBe(0);
+    expect(await db.gw2Account.count()).toBe(0);
+  });
+});
+
+describe("connecting a GW2 account", () => {
+  it("encrypts the key and never sends it back", async () => {
+    const { a, id } = await connected();
+    const row = await db.gw2Account.findUniqueOrThrow({ where: { id } });
+    expect(row.encryptedKey).not.toContain(FULL_KEY);
+    expect(JSON.stringify((await a.get("/api/accounts")).body)).not.toMatch(/AAAAAAAA|encryptedKey/);
+  });
+  it("refuses bad keys", async () => {
+    const a = await player();
+    await a.post("/api/accounts").send({ key: "hello" }).expect(400);
+    const res = await a.post("/api/accounts").send({ key: UNKNOWN_KEY }).expect(400);
+    expect(res.body.error).toMatch(/didn't accept/);
+  });
+  it("replaces the key when the same account is connected again", async () => {
+    const { a, id } = await connected(LIMITED_KEY);
+    const res = await a.post("/api/accounts").send({ key: FULL_KEY }).expect(200);
+    expect(res.body.account.id).toBe(id);
+    expect(res.body.account.permissions).toContain("progression");
+  });
+  it("keeps players out of each other's data", async () => {
+    const { id } = await connected();
+    const other = await player("eve@example.com");
+    for (const page of ["overview", "characters", "storage", "wallet", "dailies", "achievements", "items/101", "search?q=ore"]) {
+      await other.get(`/api/accounts/${id}/${page}`).expect(404);
+    }
+    await other.post(`/api/accounts/${id}/sync`).expect(404);
+    await other.delete(`/api/accounts/${id}`).expect(404);
+    await request(app).get(`/api/accounts/${id}/overview`).expect(401);
+  });
+});
+
+describe("player data", () => {
+  it("builds the overview", async () => {
+    const { a, id } = await connected();
+    const { body } = await a.get(`/api/accounts/${id}/overview`).expect(200);
+    expect(body.stats).toMatchObject({ masteryPoints: 258, fractalLevel: 100, wvwRank: 1284 });
+    // 5200 from dailies, then 12 + 10 + 2 + 7 + 0 + 5 + 10 + 50 from achievements
+    expect(body.stats.achievementPoints).toBe(5296);
+    expect(body.characters[0]).toMatchObject({ name: "Aurelia Dawnmere", specialization: "Firebrand" });
+    expect(body.near[0].name).toBe("World Explorer");
+    expect(body.near.every((n: { status: string }) => n.status === "progress")).toBe(true);
+  });
+  it("shows a character's gear, build and bags", async () => {
+    const { a, id } = await connected();
+    const { body } = await a.get(`/api/accounts/${id}/characters/${encodeURIComponent("Aurelia Dawnmere")}`).expect(200);
+    expect(body.character.guild).toBe("[DAWN] Dawnwatch");
+    expect(body.character.equipment[0].items[0]).toMatchObject({ slot: "Helm", stats: "Harrier's", upgrades: ["Superior Rune of the Monk"] });
+    expect(body.character.builds[0].specializations[2]).toMatchObject({ name: "Firebrand", elite: true });
+    expect(body.character.bags[0].slots).toHaveLength(20);
+    await a.get(`/api/accounts/${id}/characters/Nobody`).expect(404);
+  });
+  it("shows storage, and where an item is kept", async () => {
+    const { a, id } = await connected();
+    const storage = (await a.get(`/api/accounts/${id}/storage`).expect(200)).body;
+    expect(storage.bank).toHaveLength(60);
+    expect(storage.materials[0].name).toBe("Basic Crafting Materials");
+    const item = (await a.get(`/api/accounts/${id}/items/101`).expect(200)).body;
+    expect(item.total).toBe(250 + 5 * 40);
+    expect(item.price).toEqual({ buy: 2121, sell: 2424 });
+    await a.get(`/api/accounts/${id}/items/999999`).expect(404);
+  });
+  it("shows wallet, dailies and achievements", async () => {
+    const { a, id } = await connected();
+    const wallet = (await a.get(`/api/accounts/${id}/wallet`)).body;
+    expect(wallet.currencies[0]).toMatchObject({ name: "Coin", isCoin: true, amount: 12_843_312 });
+    const daily = (await a.get(`/api/accounts/${id}/dailies`)).body;
+    expect(daily.vault.daily).toMatchObject({ current: true, done: 2, needed: 4 });
+    expect(daily.worldBosses.filter((b: { done: boolean }) => b.done).map((b: { name: string }) => b.name)).toEqual(["Shadow Behemoth", "Tequatl the Sunless"]);
+    const all = (await a.get(`/api/accounts/${id}/achievements`)).body;
+    expect(all.groups[0].categories[0]).toMatchObject({ name: "Explorer", done: 1, total: 4 });
+    const category = (await a.get(`/api/accounts/${id}/achievements/categories/11`)).body;
+    expect(category.achievements.map((x: { status: string }) => x.status)).toEqual(["progress", "done", "progress", "locked"]);
+    const collections = (await a.get(`/api/accounts/${id}/achievements/categories/13`)).body;
+    expect(collections.achievements[1].steps.at(-1)).toEqual({ text: "Moldy Bread", done: false });
+  });
+  it("finds items and achievements by name", async () => {
+    const { a, id } = await connected();
+    await a.get(`/api/accounts/${id}/overview`);
+    expect((await a.get(`/api/accounts/${id}/search?q=ecto`)).body.items[0].name).toBe("Glob of Ectoplasm");
+    expect((await a.get(`/api/accounts/${id}/search?q=gourmet`)).body.achievements[0].id).toBe(1007);
+    expect((await a.get(`/api/accounts/${id}/search?q=%25%25`)).body.achievements).toEqual([]);
+  });
+  it("says which permission is missing", async () => {
+    const { a, id } = await connected(LIMITED_KEY);
+    expect((await a.get(`/api/accounts/${id}/characters`)).body.problem).toContain('"characters"');
+    expect((await a.get(`/api/accounts/${id}/wallet`)).body.currencies.length).toBeGreaterThan(0);
+  });
+  it("keeps the last good data when the API goes down", async () => {
+    const { a, id } = await connected();
+    mock.broken.add("/v2/account/wallet");
+    await syncAccount(await db.gw2Account.findUniqueOrThrow({ where: { id } }));
+    const { body } = await a.get(`/api/accounts/${id}/wallet`);
+    expect(body.problem).toMatch(/older data/);
+    expect(body.currencies.length).toBeGreaterThan(0);
+  });
+  it("unticks yesterday's bosses after the reset", async () => {
+    const { a, id } = await connected();
+    await db.snapshot.updateMany({ where: { gw2AccountId: id }, data: { fetchedAt: new Date(Date.now() - 86_400_000) } });
+    const { body } = await a.get(`/api/accounts/${id}/dailies`);
+    expect(body.worldBosses.some((b: { done: boolean }) => b.done)).toBe(false);
+    expect(body.vault.daily.current).toBe(false);
+  });
+  it("doesn't ask the API twice for the same game data", async () => {
+    const { a, id } = await connected();
+    await a.get(`/api/accounts/${id}/storage`);
+    mock.requests.length = 0;
+    await a.get(`/api/accounts/${id}/storage`);
+    expect(mock.requests).toEqual([]);
+  });
+  it("won't resync more than once a minute", async () => {
+    const { a, id } = await connected();
+    mock.requests.length = 0;
+    await a.post(`/api/accounts/${id}/sync`).expect(200);
+    expect(mock.requests).toEqual([]);
+  });
+});
+
+describe("tracking", () => {
+  it("shows the timer to everyone but only saves for players", async () => {
+    expect((await request(app).get("/api/events").expect(200)).body.events.length).toBeGreaterThan(50);
+    await agent().put("/api/events/tequatl/tracked").send({ tracked: true }).expect(401);
+    const a = await player();
+    await a.put("/api/events/tequatl/tracked").send({ tracked: true }).expect(200);
+    await a.put("/api/events/tequatl/tracked").send({ tracked: true }).expect(200);
+    await a.put("/api/events/nothing/tracked").send({ tracked: true }).expect(404);
+    expect((await a.get("/api/events")).body.tracked).toEqual(["tequatl"]);
+  });
+  it("tracks achievements", async () => {
+    const { a, id } = await connected();
+    await a.put("/api/achievements/1007/tracked").send({ tracked: true }).expect(200);
+    const { body } = await a.get(`/api/accounts/${id}/achievements/tracked`);
+    expect(body.achievements).toMatchObject([{ id: 1007, tracked: true }]);
+  });
+});
+
+describe("icons", () => {
+  it("downloads an icon once, then serves its own copy", async () => {
+    const path = `/icons/${"0".repeat(38)}65/101.png`;
+    mock.requests.length = 0;
+    const res = await request(app).get(path).expect(200);
+    expect(res.headers["content-type"]).toBe("image/png");
+    expect(res.headers["cache-control"]).toMatch(/immutable/);
+    await request(app).get(path).expect(200);
+    expect(mock.requests).toHaveLength(1);
+  });
+  it("refuses anything that isn't an icon address", async () => {
+    await request(app).get("/icons/..%2F..%2Fetc/passwd").expect(404);
+    await request(app).get(`/icons/${"0".repeat(40)}/x.png`).expect(404);
+  });
+});

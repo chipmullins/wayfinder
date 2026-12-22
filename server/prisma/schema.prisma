@@ -1,0 +1,93 @@
+generator client {
+  provider     = "prisma-client"
+  output       = "../src/generated/prisma"
+  moduleFormat = "esm"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model User {
+  id           String   @id @default(uuid()) @db.Uuid
+  email        String   @unique
+  displayName  String
+  passwordHash String
+  createdAt    DateTime @default(now())
+  lastSeenAt   DateTime @default(now())
+
+  sessions            Session[]
+  gw2Accounts         Gw2Account[]
+  trackedEvents       TrackedEvent[]
+  trackedAchievements TrackedAchievement[]
+}
+
+/// The id is a SHA-256 of the cookie token, so a leaked table can't be used to sign in.
+model Session {
+  id        String   @id
+  userId    String   @db.Uuid
+  createdAt DateTime @default(now())
+  expiresAt DateTime
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([expiresAt])
+}
+
+model Gw2Account {
+  id           String    @id @default(uuid()) @db.Uuid
+  userId       String    @db.Uuid
+  gw2Id        String
+  name         String
+  encryptedKey String
+  permissions  String[]
+  keyInvalid   Boolean   @default(false)
+  createdAt    DateTime  @default(now())
+  lastSyncedAt DateTime?
+
+  user      User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+  snapshots Snapshot[]
+
+  @@unique([userId, gw2Id])
+  @@index([lastSyncedAt])
+}
+
+/// Latest copy of one kind of player data (wallet, bank, characters...).
+model Snapshot {
+  gw2AccountId String    @db.Uuid
+  kind         String
+  data         Json?
+  fetchedAt    DateTime?
+  error        String?
+
+  account Gw2Account @relation(fields: [gw2AccountId], references: [id], onDelete: Cascade)
+
+  @@id([gw2AccountId, kind])
+}
+
+/// Items, skills, achievements and other game data that rarely changes.
+/// A null data column means the API has no such id.
+model GameData {
+  kind      String
+  id        String
+  data      Json?
+  fetchedAt DateTime @default(now())
+
+  @@id([kind, id])
+}
+
+model TrackedEvent {
+  userId  String @db.Uuid
+  eventId String
+  user    User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([userId, eventId])
+}
+
+model TrackedAchievement {
+  userId        String @db.Uuid
+  achievementId Int
+  user          User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([userId, achievementId])
+}

@@ -1,0 +1,79 @@
+import { Link } from "react-router-dom";
+import { Checklist, VaultCard } from "../components/dailies";
+import { EventRow } from "../components/events";
+import { Bar, Card, CurrencyRow, Icon, Loaded, Notice, PageTitle, useNow } from "../components/ui";
+import { useEvents, usePlayerData, useSelected } from "../lib/api";
+import { date, hours, number } from "../lib/format";
+import { comingUp } from "../lib/timer";
+import type { Overview } from "../lib/types";
+
+export function Dashboard() {
+  const { user, account } = useSelected();
+  const overview = usePlayerData<Overview>("/overview");
+  return (
+    <>
+      <PageTitle note={account.name}>{`Welcome back, ${user.displayName}`}</PageTitle>
+      <Loaded query={overview}>
+        {({ problem, stats, dailies, near, wallet, characters }) => (
+          <>
+            {problem && <Notice>{problem}</Notice>}
+            <Stats stats={stats} />
+            <div className="grid two">
+              <NextEvents />
+              <VaultCard vault={dailies.vault} />
+              <Card title="Today's checklist" aside={<Link to="/dailies">All dailies</Link>}>
+                <Checklist title="World bosses" items={dailies.worldBosses} />
+                <Checklist title="Map chests" items={dailies.mapChests} />
+                {!dailies.worldBosses && !dailies.mapChests && <p className="muted">Nothing to show. This needs a key with the progression permission.</p>}
+              </Card>
+              <Card title="Almost there" aside={<Link to="/achievements/near">More like this</Link>}>
+                {near.length ? (
+                  <ul className="near">{near.map((a) => (
+                    <li key={a.id}><Icon src={a.icon} name={a.name} size={36} /><div><strong>{a.name}</strong><Bar value={a.current} max={a.max} label={a.name} /></div></li>
+                  ))}</ul>
+                ) : <p className="muted">No achievements in progress.</p>}
+              </Card>
+              <Card title="Characters" aside={<Link to="/characters">All characters</Link>}>
+                <ul className="roster">{characters.slice(0, 6).map((c) => (
+                  <li key={c.name}><Link to={`/characters/${encodeURIComponent(c.name)}`}><Icon src={c.icon} name={c.name} size={40} /><span><strong>{c.name}</strong><small>Level {c.level} {c.specialization ?? c.profession}</small></span></Link></li>
+                ))}</ul>
+                {!characters.length && <p className="muted">No characters to show.</p>}
+              </Card>
+              <Card title="Wallet" aside={<Link to="/wallet">All currencies</Link>}>
+                {wallet?.length ? <ul className="currencies">{wallet.map((c) => <CurrencyRow key={c.id} currency={c} />)}</ul> : <p className="muted">No currencies to show.</p>}
+              </Card>
+            </div>
+          </>
+        )}
+      </Loaded>
+    </>
+  );
+}
+
+function Stats({ stats }: { stats: Overview["stats"] }) {
+  const rows: [string, string | null, string?][] = [
+    ["Achievement points", stats.achievementPoints === null ? null : number(stats.achievementPoints)],
+    ["Mastery points", stats.masteryPoints === null ? null : number(stats.masteryPoints)],
+    ["Fractal level", stats.fractalLevel === null ? null : number(stats.fractalLevel)],
+    ["WvW rank", stats.wvwRank === null ? null : number(stats.wvwRank)],
+    ["Time played", stats.age === null ? null : hours(stats.age), stats.created ? `since ${date(stats.created)}` : undefined],
+  ];
+  return (
+    <dl className="stats">
+      {rows.filter(([, value]) => value !== null).map(([label, value, note]) => <div key={label}><dt>{label}</dt><dd>{value}{note && <small>{note}</small>}</dd></div>)}
+    </dl>
+  );
+}
+
+function NextEvents() {
+  const now = useNow();
+  const { data } = useEvents();
+  const tracked = data?.events.filter((event) => data.tracked.includes(event.id)) ?? [];
+  const source = tracked.length ? tracked : (data?.events.filter((event) => event.group === "World bosses") ?? []);
+  return (
+    <Card title={tracked.length ? "Your next events" : "Next world bosses"} aside={<Link to="/events">Event timer</Link>}>
+      {comingUp(source, now, 86_400_000).slice(0, 5).map((run) => <EventRow key={`${run.event.id}${run.start}`} run={run} now={now} />)}
+      {!tracked.length && <p className="muted">Star events in the timer to see them here.</p>}
+    </Card>
+  );
+}

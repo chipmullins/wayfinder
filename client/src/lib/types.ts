@@ -1,0 +1,50 @@
+export interface User { id: string; email: string; displayName: string }
+export interface Account { id: string; name: string; permissions: string[]; keyInvalid: boolean; lastSyncedAt: string | null; syncing: boolean }
+
+export interface Item { id: number; name: string; rarity: string; type: string; level: number; icon: string | null; description: string; chatLink: string | null }
+export interface Stack extends Item { count: number; charges?: number; binding?: string; boundTo?: string }
+export interface Place { place: string; count: number }
+export interface ItemDetail { item: Item; total: number; places: Place[]; price: { buy: number | null; sell: number | null } | null; vendorValue: number | null }
+
+export interface CharacterSummary { name: string; level: number; race: string; profession: string; specialization: string | null; icon: string | null; age: number }
+export interface Ability { name: string; description: string; icon: string | null }
+export interface Gear extends Item { slot: string; stats: string | null; upgrades: string[] }
+export interface CharacterDetail extends CharacterSummary {
+  deaths: number; created: string; guild: string | null;
+  crafting: { discipline: string; rating: number; active: boolean }[];
+  equipment: { tab: number; name: string; active: boolean; items: Gear[] }[];
+  builds: { tab: number; name: string; active: boolean; skills: (Ability | null)[]; specializations: { name: string; elite: boolean; icon: string | null; traits: (Ability | null)[] }[] }[];
+  bags: { name: string; size: number; slots: (Stack | null)[] }[];
+}
+
+export interface Objective { id: number; title: string; track: string; acclaim: number; current: number; max: number; claimed: boolean }
+export interface Vault { current: boolean; done: number | null; needed: number | null; bonus: number | null; bonusClaimed: boolean; objectives: Objective[] }
+export interface Check { id: string; name: string; done: boolean }
+export interface Dailies {
+  resets: { daily: number; weekly: number };
+  vault: { daily: Vault | null; weekly: Vault | null; special: Vault | null };
+  mapChests: Check[] | null; worldBosses: Check[] | null; dailyCrafting: Check[] | null;
+  dungeonPaths: string[]; raidWins: string[];
+}
+
+export interface Currency { id: number; name: string; description: string; icon: string | null; amount: number; isCoin: boolean }
+
+export interface Achievement {
+  id: number; name: string; description: string; requirement: string; icon: string | null;
+  points: number; earned: number; current: number; max: number;
+  status: "done" | "progress" | "todo" | "locked"; repeatable: boolean;
+  steps: { text: string; done: boolean }[]; tracked: boolean;
+}
+export interface AchievementGroup { id: string; name: string; categories: { id: number; name: string; icon: string | null; total: number; done: number }[] }
+
+export interface Overview {
+  problem: string | null;
+  stats: { achievementPoints: number | null; masteryPoints: number | null; fractalLevel: number | null; wvwRank: number | null; age: number | null; created: string | null };
+  dailies: Dailies; near: Achievement[]; wallet: Currency[] | null; characters: CharacterSummary[];
+}
+
+export interface GameEvent {
+  id: string; name: string; map: string; group: string; starts: number[]; minutes: number;
+  waypoint?: string; wiki: string; worldBoss?: string; mapChest?: string;
+}
+export interface EventSchedule { serverTime: number; events: GameEvent[]; tracked: string[] }

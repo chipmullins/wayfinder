@@ -1,0 +1,199 @@
+// Invented sample data shaped like the official API's responses. Used for tests and local development.
+const icon = (n: number) => `https://render.guildwars2.com/file/${n.toString(16).toUpperCase().padStart(40, "0")}/${n}.png`;
+const DAY = 86_400_000;
+
+const itemRows: [number, string, string, string, string?][] = [
+  [101, "Glob of Ectoplasm", "Exotic", "CraftingMaterial", "Salvage Item"],
+  [102, "Mystic Clover", "Rare", "CraftingMaterial"],
+  [103, "Amalgamated Gemstone", "Exotic", "CraftingMaterial"],
+  [104, "Obsidian Shard", "Rare", "CraftingMaterial"],
+  [105, "Piece of Rare Unidentified Gear", "Rare", "Container"],
+  [106, "Piece of Unidentified Gear", "Fine", "Container"],
+  [107, "Mithril Ore", "Basic", "CraftingMaterial", "Refine into <c=@flavor>Ingots.</c>"],
+  [108, "Elder Wood Log", "Basic", "CraftingMaterial"],
+  [109, "Vial of Powerful Blood", "Fine", "CraftingMaterial"],
+  [110, "Gift of Exploration", "Legendary", "Trophy"],
+  [111, "Copper-Fed Salvage-o-Matic", "Rare", "Gizmo"],
+  [112, "Moldy Bread", "Junk", "Trophy"],
+  [113, "Omnomberry Bar", "Masterwork", "Consumable"],
+  [114, "20 Slot Mithril Bag", "Masterwork", "Bag"],
+  [201, "Draconic Helm", "Ascended", "Armor"],
+  [202, "Draconic Pauldrons", "Ascended", "Armor"],
+  [203, "Draconic Coat", "Ascended", "Armor"],
+  [204, "Draconic Gauntlets", "Ascended", "Armor"],
+  [205, "Draconic Legs", "Ascended", "Armor"],
+  [206, "Draconic Boots", "Exotic", "Armor"],
+  [207, "Dawnforged Axe", "Ascended", "Weapon"],
+  [208, "Dawnforged Shield", "Ascended", "Weapon"],
+  [209, "Ad Infinitum", "Legendary", "Back"],
+  [210, "Amulet of the Pale Dawn", "Ascended", "Trinket"],
+  [211, "Ring of Quiet Tides", "Ascended", "Trinket"],
+  [212, "Ember Earring", "Exotic", "Trinket"],
+  [213, "Superior Rune of the Monk", "Exotic", "UpgradeComponent"],
+  [214, "Relic of the Wayfinder", "Exotic", "Relic"],
+];
+const items = itemRows.map(([id, name, rarity, type, description]) => ({
+  id, name, rarity, type, description, level: id > 200 ? 80 : 0, vendor_value: 16, icon: icon(id),
+  flags: rarity === "Legendary" ? ["AccountBound", "NoSell"] : [], chat_link: `[&AgE${id}AA=]`,
+  details: type === "Armor" ? { type: ["Helm", "Shoulders", "Coat", "Gloves", "Leggings", "Boots"][id - 201] } : undefined,
+}));
+
+const currencies = [
+  [1, "Coin", 12_843_312], [2, "Karma", 4_812_330], [3, "Laurel", 312], [4, "Gem", 400], [23, "Spirit Shard", 1970],
+  [32, "Unbound Magic", 21_055], [45, "Volatile Magic", 38_420], [63, "Astral Acclaim", 1240], [7, "Fractal Relic", 5410],
+] as [number, string, number][];
+
+const achievement = (id: number, name: string, requirement: string, count: number, points: number, extra = {}) => ({
+  id, name, requirement, description: "", locked_text: "", type: "Default", flags: ["Permanent"], icon: icon(id),
+  tiers: [{ count: Math.ceil(count / 2), points: Math.floor(points / 2) }, { count, points: Math.ceil(points / 2) }], ...extra,
+});
+const achievements = [
+  achievement(1001, "World Explorer", "Reach 100% map completion in Central Tyria.", 186, 25),
+  achievement(1002, "Vista Viewer", "Find and view every vista in Maguuma.", 62, 10),
+  achievement(1003, "Janthir Cartographer", "Explore every area of Janthir Wilds.", 40, 5),
+  achievement(1004, "Hidden Garden", "Find the hidden garden.", 1, 5, { flags: ["RequiresUnlock"], locked_text: "Speak with the gardener first." }),
+  achievement(1005, "Fractal Master", "Complete fractal scales 76–100.", 60, 15),
+  achievement(1006, "Fractal Savant", "Complete the recommended fractals for a week.", 7, 10),
+  achievement(1007, "Tyrian Gourmet", "Cook and taste 50 unique dishes.", 50, 10),
+  achievement(1008, "Keepsakes of the Sunken Shrine", "Collect every keepsake.", 4, 20, {
+    type: "ItemSet",
+    bits: [{ type: "Text", text: "Coral comb" }, { type: "Text", text: "Tide-worn bell" }, { type: "Text", text: "Pearl lantern" }, { type: "Item", id: 112 }],
+  }),
+  achievement(1009, "Keep Capturer", "Capture 100 keeps.", 100, 10, { flags: ["Repeatable"], point_cap: 50 }),
+];
+const categories = [
+  { id: 11, name: "Explorer", description: "See the world.", order: 1, icon: icon(911), achievements: [1001, 1002, 1003, 1004].map((id) => ({ id })) },
+  { id: 12, name: "Fractals of the Mists", description: "", order: 2, icon: icon(912), achievements: [{ id: 1005 }, { id: 1006 }] },
+  { id: 13, name: "Rare Collections", description: "", order: 1, icon: icon(913), achievements: [{ id: 1007 }, { id: 1008 }] },
+  { id: 14, name: "World vs. World", description: "", order: 3, icon: icon(914), achievements: [{ id: 1009 }] },
+];
+const groups = [
+  { id: "GROUP-GENERAL", name: "General", description: "", order: 1, categories: [11, 12, 14] },
+  { id: "GROUP-COLLECTIONS", name: "Collections", description: "", order: 2, categories: [13] },
+];
+
+const professionNames = ["Guardian", "Warrior", "Ranger", "Engineer", "Necromancer"];
+const named = (id: number, name: string) => ({ id, name, description: `${name} in action.`, icon: icon(id) });
+
+export const publicData: Record<string, { id: number | string; [field: string]: unknown }[]> = {
+  items,
+  currencies: currencies.map(([id, name], i) => ({ id, name, order: i, description: `${name}, for spending.`, icon: icon(700 + id) })),
+  achievements,
+  "achievements/categories": categories,
+  "achievements/groups": groups,
+  materials: [
+    { id: 5, name: "Basic Crafting Materials", items: [107, 108], order: 1 },
+    { id: 29, name: "Intermediate Crafting Materials", items: [109, 101], order: 2 },
+  ],
+  specializations: [
+    { id: 301, name: "Virtues", profession: "Guardian", elite: false, icon: icon(301), background: icon(301) },
+    { id: 302, name: "Honor", profession: "Guardian", elite: false, icon: icon(302), background: icon(302) },
+    { id: 303, name: "Firebrand", profession: "Guardian", elite: true, icon: icon(303), background: icon(303) },
+    { id: 304, name: "Berserker", profession: "Warrior", elite: true, icon: icon(304), background: icon(304) },
+    { id: 305, name: "Druid", profession: "Ranger", elite: true, icon: icon(305), background: icon(305) },
+  ],
+  traits: Array.from({ length: 9 }, (_, i) => named(401 + i, `Trait ${i + 1}`)),
+  skills: ["Mantra of Solace", "Mantra of Potence", "Stand Your Ground!", "Bow of Truth", "Mantra of Liberation"].map((name, i) => named(501 + i, name)),
+  professions: professionNames.map((id, i) => ({ id, name: id, icon: icon(601 + i), icon_big: icon(611 + i) })),
+  itemstats: [{ id: 801, name: "Harrier's" }],
+  "commerce/prices": [101, 103, 105, 106, 107, 108, 109].map((id) => ({
+    id, buys: { quantity: 500, unit_price: id * 21 }, sells: { quantity: 300, unit_price: id * 24 },
+  })),
+};
+
+export const publicLists: Record<string, string[]> = {
+  worldbosses: ["admiral_taidha_covington", "claw_of_jormag", "drakkar", "fire_elemental", "great_jungle_wurm", "inquest_golem_mark_ii", "karka_queen", "megadestroyer", "modniir_ulgoth", "shadow_behemoth", "svanir_shaman_chief", "tequatl_the_sunless", "the_shatterer", "triple_trouble_wurm"],
+  mapchests: ["auric_basin_heros_choice_chest", "crystal_oasis_heros_choice_chest", "domain_of_vabbi_heros_choice_chest", "dragons_stand_heros_choice_chest", "elon_riverlands_heros_choice_chest", "tangled_depths_heros_choice_chest", "the_desolation_heros_choice_chest", "verdant_brink_heros_choice_chest"],
+  dailycrafting: ["charged_quartz_crystal", "glob_of_elder_spirit_residue", "lump_of_mithrilium", "spool_of_silk_weaving_thread", "spool_of_thick_elonian_cord"],
+};
+
+const stack = (id: number, count: number, extra = {}) => ({ id, count, ...extra });
+const pad = <T>(slots: T[], size: number) => [...slots, ...Array<null>(size - slots.length).fill(null)];
+
+const gear = [
+  ["Helm", 201], ["Shoulders", 202], ["Coat", 203], ["Gloves", 204], ["Leggings", 205], ["Boots", 206], ["WeaponA1", 207],
+  ["WeaponA2", 208], ["Backpack", 209], ["Amulet", 210], ["Ring1", 211], ["Accessory1", 212], ["Relic", 214],
+].map(([slot, id]) => ({ id, slot, stats: slot === "Relic" ? undefined : { id: 801 }, upgrades: Number(id) <= 206 ? [213] : undefined, binding: "Account", tabs: [1] }));
+
+const build = (name: string, profession: string, elite: number | null, active: boolean, tab: number) => ({
+  tab, is_active: active,
+  build: {
+    name, profession,
+    specializations: [{ id: 301, traits: [401, 402, 403] }, { id: 302, traits: [404, 405, 406] }, { id: elite, traits: elite ? [407, 408, 409] : [null, null, null] }],
+    skills: { heal: 501, utilities: [502, 503, 504], elite: 505 },
+  },
+});
+
+const character = (name: string, race: string, profession: string, level: number, elite: number | null, hours: number, extra = {}) => ({
+  name, race, profession, level, gender: "Female", age: hours * 3600, deaths: Math.round(hours / 3), created: "2015-06-23T10:00:00Z", guild: null,
+  crafting: [{ discipline: "Weaponsmith", rating: 500, active: true }, { discipline: "Artificer", rating: 450, active: true }],
+  build_tabs: [build("Open world", profession, elite, true, 1), build("Raids", profession, elite, false, 2)],
+  equipment: gear, equipment_tabs: [{ tab: 1, name: "Healer", is_active: true, equipment: gear }],
+  bags: [{ id: 114, size: 20, inventory: pad([stack(105, 87), stack(106, 162), stack(101, 40), stack(113, 12), stack(112, 3, { binding: "Account" })], 20) }, null],
+  ...extra,
+});
+
+const today = (time: number) => new Date(Date.now() - (Date.now() % DAY) + time).toISOString();
+const objective = (id: number, title: string, track: string, acclaim: number, current: number, complete: number) => ({
+  id, title, track, acclaim, progress_current: current, progress_complete: complete, claimed: current >= complete,
+});
+
+/** Player data by endpoint, with the permission each one needs. */
+export const accountData: Record<string, { needs?: string; body: () => unknown }> = {
+  "/v2/account": {
+    body: () => ({
+      id: "11111111-2222-3333-4444-555555555555", name: "Sample.1234", age: 15_156_000, world: 1001, created: "2012-08-28T12:00:00Z",
+      last_modified: today(1), access: ["GuildWars2", "HeartOfThorns", "PathOfFire"], commander: true,
+      fractal_level: 100, daily_ap: 5000, monthly_ap: 200, wvw_rank: 1284,
+    }),
+  },
+  "/v2/characters": {
+    needs: "characters",
+    body: () => [
+      character("Aurelia Dawnmere", "Human", "Guardian", 80, 303, 1042, { guild: "GUILD-1" }),
+      character("Krell Ironhide", "Charr", "Warrior", 80, 304, 688),
+      character("Sylvae of the Grove", "Sylvari", "Ranger", 80, 305, 512),
+      character("Tibbz", "Asura", "Engineer", 80, null, 301),
+      character("Runa Frostborn", "Norn", "Necromancer", 62, null, 74),
+    ],
+  },
+  "/v2/account/bank": {
+    needs: "inventories",
+    body: () => pad([stack(101, 250), stack(102, 38), stack(103, 12), stack(104, 250), null, stack(110, 1, { binding: "Account" }), stack(106, 250), stack(105, 30), stack(113, 25)], 60),
+  },
+  "/v2/account/inventory": { needs: "inventories", body: () => [stack(111, 1, { binding: "Account" }), null, null] },
+  "/v2/account/materials": {
+    needs: "inventories",
+    body: () => [{ id: 107, category: 5, count: 1860 }, { id: 108, category: 5, count: 1250 }, { id: 109, category: 29, count: 260 }, { id: 101, category: 29, count: 0 }],
+  },
+  "/v2/account/wallet": { needs: "wallet", body: () => currencies.map(([id, , value]) => ({ id, value })) },
+  "/v2/account/achievements": {
+    needs: "progression",
+    body: () => [
+      { id: 1001, current: 180, max: 186, done: false }, { id: 1002, current: 62, max: 62, done: true }, { id: 1003, current: 21, max: 40, done: false },
+      { id: 1005, current: 58, max: 60, done: false }, { id: 1006, current: 3, max: 7, done: false }, { id: 1007, current: 44, max: 50, done: false },
+      { id: 1008, current: 2, max: 4, done: false, bits: [0, 2] }, { id: 1009, current: 73, max: 100, done: false, repeated: 8 },
+    ],
+  },
+  "/v2/account/mastery/points": { needs: "progression", body: () => ({ totals: [{ region: "Tyria", spent: 98, earned: 98 }, { region: "Maguuma", spent: 140, earned: 160 }], unlocked: [] }) },
+  "/v2/account/wizardsvault/daily": {
+    body: () => ({
+      meta_progress_current: 2, meta_progress_complete: 4, meta_reward_item_id: 1, meta_reward_astral: 20, meta_reward_claimed: false,
+      objectives: [objective(1, "Complete 10 events", "PvE", 10, 10, 10), objective(2, "Gather 15 plants, ores or logs", "PvE", 10, 9, 15), objective(3, "Defeat a world boss", "PvE", 10, 1, 1), objective(4, "Capture 2 camps", "WvW", 10, 0, 2)],
+    }),
+  },
+  "/v2/account/wizardsvault/weekly": {
+    body: () => ({
+      meta_progress_current: 1, meta_progress_complete: 6, meta_reward_item_id: 1, meta_reward_astral: 450, meta_reward_claimed: false,
+      objectives: [objective(5, "Complete 5 fractals", "PvE", 50, 3, 5), objective(6, "Complete a strike mission", "PvE", 50, 1, 1), objective(7, "Win 6 PvP matches", "PvP", 50, 2, 6)],
+    }),
+  },
+  "/v2/account/wizardsvault/special": {
+    body: () => ({ objectives: [objective(8, "Unlock 10 mastery points", "PvE", 150, 6, 10), objective(9, "Reach WvW rank 1,300", "WvW", 150, 1284, 1300)] }),
+  },
+  "/v2/account/mapchests": { needs: "progression", body: () => ["verdant_brink_heros_choice_chest", "auric_basin_heros_choice_chest"] },
+  "/v2/account/worldbosses": { needs: "progression", body: () => ["tequatl_the_sunless", "shadow_behemoth"] },
+  "/v2/account/dailycrafting": { needs: "progression", body: () => ["lump_of_mithrilium"] },
+  "/v2/account/dungeons": { needs: "progression", body: () => ["hodgins", "detha"] },
+  "/v2/account/raids": { needs: "progression", body: () => ["vale_guardian"] },
+};

@@ -1,0 +1,105 @@
+// The parts of the official API's responses that Wayfinder uses.
+
+export interface TokenInfo { id: string; name: string; permissions: string[] }
+
+export interface Account {
+  id: string; name: string; age: number; world: number; created: string;
+  last_modified?: string; access: string[]; commander: boolean;
+  fractal_level?: number; daily_ap?: number; monthly_ap?: number;
+  wvw_rank?: number; wvw?: { rank?: number };
+}
+
+export interface ItemStack {
+  id: number; count: number; charges?: number;
+  binding?: "Account" | "Character"; bound_to?: string;
+  upgrades?: number[]; infusions?: number[]; stats?: { id: number };
+}
+
+export interface EquipmentPiece extends Omit<ItemStack, "count"> { slot?: string; tabs?: number[] }
+
+export interface BuildTab {
+  tab: number; is_active: boolean;
+  build: {
+    name: string; profession: string;
+    specializations: { id: number | null; traits: (number | null)[] | null }[];
+    skills: { heal: number | null; utilities: (number | null)[]; elite: number | null };
+  };
+}
+
+export interface Character {
+  name: string; race: string; gender: string; profession: string; level: number;
+  guild?: string | null; age: number; created: string; deaths: number;
+  crafting?: { discipline: string; rating: number; active: boolean }[];
+  build_tabs?: BuildTab[];
+  equipment?: EquipmentPiece[];
+  equipment_tabs?: { tab: number; name: string; is_active: boolean; equipment: EquipmentPiece[] }[];
+  bags?: ({ id: number; size: number; inventory: (ItemStack | null)[] } | null)[];
+}
+
+export interface MaterialStack { id: number; category: number; count: number; binding?: string }
+export interface WalletEntry { id: number; value: number }
+
+export interface AchievementProgress {
+  id: number; bits?: number[]; current?: number; max?: number;
+  done: boolean; repeated?: number; unlocked?: boolean;
+}
+
+export interface VaultObjective {
+  id: number; title: string; track: string; acclaim: number;
+  progress_current: number; progress_complete: number; claimed: boolean;
+}
+export interface Vault {
+  meta_progress_current?: number; meta_progress_complete?: number;
+  meta_reward_astral?: number; meta_reward_claimed?: boolean;
+  objectives: VaultObjective[];
+}
+
+export interface MasteryPoints { totals: { region: string; spent: number; earned: number }[] }
+
+export interface Item {
+  id: number; name: string; description?: string; type: string; rarity: string;
+  level: number; vendor_value: number; icon?: string; flags: string[]; chat_link: string;
+  details?: { type?: string };
+}
+export interface Currency { id: number; name: string; description: string; order: number; icon: string }
+export interface Achievement {
+  id: number; name: string; description: string; requirement: string; locked_text?: string;
+  type: string; flags: string[]; icon?: string; point_cap?: number;
+  tiers: { count: number; points: number }[];
+  bits?: { type: string; id?: number; text?: string }[];
+}
+export interface AchievementCategory {
+  id: number; name: string; description: string; order: number; icon: string;
+  achievements: (number | { id: number })[];
+}
+export interface AchievementGroup { id: string; name: string; description: string; order: number; categories: number[] }
+export interface MaterialCategory { id: number; name: string; items: number[]; order: number }
+export interface Specialization { id: number; name: string; profession: string; elite: boolean; icon: string; background: string }
+export interface Skill { id: number; name: string; description?: string; icon: string }
+export interface Trait { id: number; name: string; description?: string; icon: string }
+export interface Profession { id: string; name: string; icon: string; icon_big: string }
+export interface Guild { id: string; name: string; tag: string }
+export interface ItemStat { id: number; name: string }
+export interface Skin { id: number; name: string }
+export interface Mini { id: number; name: string }
+export interface Price { id: number; buys: { quantity: number; unit_price: number }; sells: { quantity: number; unit_price: number } }
+
+export interface SnapshotTypes {
+  account: Account;
+  characters: Character[];
+  bank: (ItemStack | null)[];
+  sharedInventory: (ItemStack | null)[];
+  materials: MaterialStack[];
+  wallet: WalletEntry[];
+  achievements: AchievementProgress[];
+  masteryPoints: MasteryPoints;
+  vaultDaily: Vault;
+  vaultWeekly: Vault;
+  vaultSpecial: Vault;
+  mapChests: string[];
+  worldBosses: string[];
+  dailyCrafting: string[];
+  dungeons: string[];
+  raids: string[];
+}
+export type SnapshotKind = keyof SnapshotTypes;
