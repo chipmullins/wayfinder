@@ -21,7 +21,7 @@ export function Progress() {
   const since = query.data?.days[0]?.day;
   return (
     <>
-      <PageTitle note={since && `Wayfinder has been keeping track since ${dayLabel(since, true)}.`}>Progress</PageTitle>
+      <PageTitle note={since && `Mistlog has been keeping track since ${dayLabel(since, true)}.`}>Progress</PageTitle>
       <Sessions />
       <Loaded query={query}>
         {(history) => (
@@ -113,7 +113,7 @@ function History({ history }: { history: ProgressHistory }) {
           }
         />
       )}
-      {missed && <p className="muted">Paler lines cross days with no reading. Wayfinder can only save a day's numbers while it's running.</p>}
+      {missed && <p className="muted">Paler lines cross days with no reading. Mistlog can only save a day's numbers while it's running.</p>}
       <DayTable days={days} />
     </>
   );

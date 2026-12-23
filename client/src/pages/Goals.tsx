@@ -24,7 +24,7 @@ export function Goals() {
   const query = usePlayerData<{ problem: string | null; goals: GoalSummary[] }>("/goals");
   return (
     <>
-      <PageTitle note="Pick a legendary or anything else you can craft. Wayfinder counts what you already own and works out the rest.">Goals</PageTitle>
+      <PageTitle note="Pick a legendary or anything else you can craft. Mistlog counts what you already own and works out the rest.">Goals</PageTitle>
       <Loaded query={query}>
         {({ problem, goals }) => (
           <>
@@ -79,7 +79,7 @@ function Picker() {
               </li>
             ))}</ul>
           </>
-        ) : <p className="muted">{isSearch ? "Nothing craftable by that name." : "Wayfinder is still collecting recipes. This takes a minute or two the first time, so check back shortly."}</p>}
+        ) : <p className="muted">{isSearch ? "Nothing craftable by that name." : "Mistlog is still collecting recipes. This takes a minute or two the first time, so check back shortly."}</p>}
       </Loaded>
     </Card>
   );

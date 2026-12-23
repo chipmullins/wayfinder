@@ -80,10 +80,10 @@ type AlertState = "saving" | "push" | "tab" | "blocked" | "failed";
 
 const ALERT_NOTES: Record<AlertState, string> = {
   saving: "Setting up alerts…",
-  push: "Alerts arrive even when Wayfinder is closed, as long as your browser is running.",
-  tab: "This browser only shows alerts while Wayfinder is open in a tab.",
+  push: "Alerts arrive even when Mistlog is closed, as long as your browser is running.",
+  tab: "This browser only shows alerts while Mistlog is open in a tab.",
   blocked: "Your browser blocks notifications from this site, so alerts only show on this page.",
-  failed: "Couldn't set up alerts for when Wayfinder is closed. They still work while it's open in a tab.",
+  failed: "Couldn't set up alerts for when Mistlog is closed. They still work while it's open in a tab.",
 };
 
 export function ReminderSetting() {

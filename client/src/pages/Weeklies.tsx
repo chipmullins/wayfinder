@@ -17,7 +17,7 @@ export function Weeklies() {
           <div className="grid two">
             <Dungeons dungeons={data.dungeons} />
             <Card title="Weekly Wizard's Vault">
-              {data.vault ? <VaultList vault={data.vault} period="this week's" /> : <p className="muted">No objectives yet. They show up after you log in to the game and Wayfinder syncs.</p>}
+              {data.vault ? <VaultList vault={data.vault} period="this week's" /> : <p className="muted">No objectives yet. They show up after you log in to the game and Mistlog syncs.</p>}
             </Card>
           </div>
         </>
@@ -74,7 +74,7 @@ function Dungeons({ dungeons: { days, list } }: { dungeons: WeekliesData["dungeo
                   {days.map(({ day, today, known }, i) => (
                     <td key={day} className={today ? "today" : ""}>
                       {known ? <><Tick done={path.done[i]!} /><span className="sr-only">{path.done[i] ? "Done" : "Not done"}</span></>
-                        : day < Date.now() && <span className="unknown" title="Wayfinder didn't check this day">–<span className="sr-only">Not checked</span></span>}
+                        : day < Date.now() && <span className="unknown" title="Mistlog didn't check this day">–<span className="sr-only">Not checked</span></span>}
                     </td>
                   ))}
                 </tr>
@@ -83,7 +83,7 @@ function Dungeons({ dungeons: { days, list } }: { dungeons: WeekliesData["dungeo
           ))}
         </table>
       </div>
-      <p className="muted">Days start at the daily reset, 00:00 UTC.{missed && " A dash means Wayfinder didn't check that day. The GW2 API only shows today's paths, so earlier ones can't be filled in."}</p>
+      <p className="muted">Days start at the daily reset, 00:00 UTC.{missed && " A dash means Mistlog didn't check that day. The GW2 API only shows today's paths, so earlier ones can't be filled in."}</p>
     </Card>
   );
 }

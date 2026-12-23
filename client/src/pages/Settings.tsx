@@ -68,7 +68,7 @@ function DeleteAccount() {
   const remove = useMutation({ mutationFn: (password: string) => api("/auth/me", "DELETE", { password }), onSuccess: signedOut });
   return (
     <Card title="Delete account">
-      <p>This removes your Wayfinder account, your API keys and everything synced from them. It can't be undone. Your Guild Wars 2 account isn't affected.</p>
+      <p>This removes your Mistlog account, your API keys and everything synced from them. It can't be undone. Your Guild Wars 2 account isn't affected.</p>
       <form className="form" onSubmit={(e) => { e.preventDefault(); remove.mutate(String(new FormData(e.currentTarget).get("password"))); }}>
         <label>Password<input name="password" type="password" required autoComplete="current-password" /></label>
         {remove.isError && <Notice tone="error">{remove.error.message}</Notice>}

@@ -33,7 +33,7 @@ export function Welcome() {
       </section>
       <main className="split-form">
         <Pills label="Sign up or sign in" value={mode} onChange={(next) => { setMode(next); submit.reset(); }} options={[["signup", "Create account"], ["signin", "Sign in"]]} />
-        <h2>{creating ? "Create your Wayfinder account" : "Welcome back"}</h2>
+        <h2>{creating ? "Create your Mistlog account" : "Welcome back"}</h2>
         <form onSubmit={onSubmit} className="form">
           {creating && <label>Name<input name="displayName" required maxLength={40} autoComplete="nickname" /></label>}
           <label>Email<input name="email" type="email" required autoComplete="email" /></label>

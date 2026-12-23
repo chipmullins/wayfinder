@@ -40,7 +40,7 @@ export function VaultCard({ vault }: { vault: Dailies["vault"] }) {
   const shown = vault[tab];
   return (
     <Card title="Wizard's Vault" aside={<Pills label="Objectives" value={tab} onChange={setTab} options={[["daily", "Daily"], ["weekly", "Weekly"], ["special", "Special"]]} />}>
-      {shown ? <VaultList vault={shown} period={tab === "weekly" ? "this week's" : "today's"} /> : <p className="muted">No objectives yet. They show up after you log in to the game and Wayfinder syncs.</p>}
+      {shown ? <VaultList vault={shown} period={tab === "weekly" ? "this week's" : "today's"} /> : <p className="muted">No objectives yet. They show up after you log in to the game and Mistlog syncs.</p>}
     </Card>
   );
 }

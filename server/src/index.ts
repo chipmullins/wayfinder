@@ -9,7 +9,7 @@ import { db } from "./lib/db.js";
 const server = createApp().listen(config.PORT, (err) => {
   // Express 5 reports a busy port here instead of throwing.
   if (err) throw err;
-  console.log(`Wayfinder is listening on port ${config.PORT}`);
+  console.log(`Mistlog is listening on port ${config.PORT}`);
 });
 const stopSync = startSyncLoop();
 const stopAlerts = startAlertLoop();

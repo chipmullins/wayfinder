@@ -52,6 +52,6 @@ alertRoutes.post("/test", testLimit, async (req, res) => {
   const body = z.object({ endpoint: z.string().max(1000) }).parse(req.body);
   const found = await db.pushDevice.findFirst({ where: { endpoint: body.endpoint, session: { userId: req.user!.id } } });
   if (!found) throw new HttpError(404, "Alerts aren't on in this browser.");
-  await sendTo(found, { title: "Alerts are on", body: "Wayfinder will tell you before your starred events.", tag: "test", url: "/events", expires: Date.now() + 60_000 });
+  await sendTo(found, { title: "Alerts are on", body: "Mistlog will tell you before your starred events.", tag: "test", url: "/events", expires: Date.now() + 60_000 });
   res.json({ ok: true });
 });

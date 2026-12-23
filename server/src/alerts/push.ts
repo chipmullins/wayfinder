@@ -11,6 +11,7 @@ export interface Device { endpoint: string; p256dh: string; auth: string }
  */
 function keyPair() {
   const pair = createECDH("prime256v1");
+  // Keep this label as it is. A different one means new keys, and every browser would have to turn alerts on again.
   pair.setPrivateKey(Buffer.from(hkdfSync("sha256", config.encryptionKey, "", "wayfinder web push v1", 32)));
   return { publicKey: pair.getPublicKey("base64url"), privateKey: pair.getPrivateKey("base64url") };
 }

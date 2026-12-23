@@ -1,5 +1,5 @@
 {
-  "name": "@wayfinder/client",
+  "name": "@mistlog/client",
   "version": "0.1.0",
   "private": true,
   "type": "module",

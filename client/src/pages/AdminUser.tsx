@@ -82,7 +82,7 @@ function Actions({ user }: { user: AdminUser }) {
           run={(password) => api(path, "DELETE", { password })}
           onDone={() => navigate("/admin", { replace: true })}
         >
-          Removes their Wayfinder account, API keys and synced data. This can't be undone.
+          Removes their Mistlog account, API keys and synced data. This can't be undone.
         </Action>
       )}
     </ul>

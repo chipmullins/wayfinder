@@ -13,7 +13,7 @@ async function currentSubscription() {
 }
 
 /**
- * Asks the browser for an address that works while Wayfinder is closed, and tells the server about it.
+ * Asks the browser for an address that works while Mistlog is closed, and tells the server about it.
  * Returns false when this browser can't do that, so alerts need an open tab.
  */
 export async function savePush(leadMinutes: number): Promise<boolean> {

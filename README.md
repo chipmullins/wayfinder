@@ -1,4 +1,4 @@
-# Wayfinder for GW2
+# Mistlog
 
 A Guild Wars 2 companion site. You connect an API key and it pulls your characters, bags, bank, wallet, achievements and dailies into one place, so you don't have to log in just to check which character is holding that one stack of ecto.
 

@@ -118,7 +118,7 @@ function Shell() {
     <div className="page">
       <Wash />
       <header className="top">
-        <Link to="/" aria-label="Wayfinder for GW2, dashboard"><Logo /></Link>
+        <Link to="/" aria-label="Mistlog, dashboard"><Logo /></Link>
         <Search />
         <div className="top-status">
           <ResetClock />
@@ -137,7 +137,7 @@ function Shell() {
           {user.isAdmin && <NavLink to="/admin">Admin</NavLink>}
         </nav>
         <main>
-          {account.keyInvalid && <Notice>The GW2 API turned down the key for {account.name}. If you deleted it, <Link to="/connect">connect a new one</Link>. Otherwise Wayfinder will try it again within the hour.</Notice>}
+          {account.keyInvalid && <Notice>The GW2 API turned down the key for {account.name}. If you deleted it, <Link to="/connect">connect a new one</Link>. Otherwise Mistlog will try it again within the hour.</Notice>}
           <ErrorBoundary key={pathname}><Outlet /></ErrorBoundary>
         </main>
       </div>
@@ -153,7 +153,7 @@ function PublicShell({ user }: { user?: User }) {
     <div className="page">
       <Wash />
       <header className="top">
-        <Link to="/" aria-label="Wayfinder for GW2, home"><Logo /></Link>
+        <Link to="/" aria-label="Mistlog, home"><Logo /></Link>
         <div className="top-status"><ResetClock />{user?.isAdmin && <Link className="button" to="/admin">Admin</Link>}<Link className="button primary" to={user ? "/connect" : "/"}>{user ? "Connect your GW2 account" : "Sign in"}</Link></div>
       </header>
       <div className="columns single"><main><Outlet /></main></div>
@@ -166,7 +166,7 @@ function PublicShell({ user }: { user?: User }) {
 
 export const Footer = () => (
   <footer className="footer">
-    <p>Wayfinder is a free fan project. It isn't affiliated with or endorsed by ArenaNet or NCSOFT. Guild Wars 2, its icons and all game content belong to ArenaNet, LLC.</p>
+    <p>Mistlog is a free fan project. It isn't affiliated with or endorsed by ArenaNet or NCSOFT. Guild Wars 2, its icons and all game content belong to ArenaNet, LLC.</p>
     <p>Event times follow the <a href="https://wiki.guildwars2.com/wiki/Event_timers" target="_blank" rel="noreferrer">Guild Wars 2 Wiki's event timers</a>. Mystic Forge recipes and vendor prices come from the <a href="https://wiki.guildwars2.com/wiki/Main_Page" target="_blank" rel="noreferrer">wiki</a> too.</p>
   </footer>
 );

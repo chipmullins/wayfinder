@@ -41,7 +41,7 @@ export function createMockApi() {
     }
     const permissions = mockKeys[req.headers.authorization?.replace("Bearer ", "") ?? ""];
     if (!permissions) return void res.status(401).json({ text: "Invalid access token" });
-    if (req.path === "/v2/tokeninfo") return void res.json({ id: "TOKEN", name: "Wayfinder", permissions });
+    if (req.path === "/v2/tokeninfo") return void res.json({ id: "TOKEN", name: "Mistlog", permissions });
     const entry = accountData[req.path];
     if (!entry) return void res.status(404).json({ text: "no such endpoint" });
     if (entry.needs && !permissions.includes(entry.needs)) return void res.status(403).json({ text: `requires scope ${entry.needs}` });

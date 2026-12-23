@@ -42,13 +42,13 @@ export function Connect({ first }: { first: boolean }) {
         <Landscape />
         <Logo />
         <h1>Bring your characters in.</h1>
-        <p>An API key lets Wayfinder read your account. It can't change anything, and you can delete it at any time.</p>
+        <p>An API key lets Mistlog read your account. It can't change anything, and you can delete it at any time.</p>
       </section>
       <main className="split-form">
         <h2>Connect your Guild Wars 2 account</h2>
         <ol>
           <li>Open <a href="https://account.arena.net/applications" target="_blank" rel="noreferrer">your ArenaNet applications page</a>.</li>
-          <li>Choose New Key and name it Wayfinder.</li>
+          <li>Choose New Key and name it Mistlog.</li>
           <li>Tick the permissions below, then create the key and paste it here.</li>
         </ol>
         <dl className="permissions">{PERMISSIONS.map(([name, use]) => <div key={name} className={missing.includes(name!) ? "missing" : ""}><dt>{name}</dt><dd>{use}</dd></div>)}</dl>
@@ -62,7 +62,7 @@ export function Connect({ first }: { first: boolean }) {
             </Notice>
           )}
           <button className="button primary" disabled={connect.isPending}>{connect.isPending ? "Reading your account…" : "Connect account"}</button>
-          <small>Wayfinder encrypts your key and only ever sends it to the official GW2 API.</small>
+          <small>Mistlog encrypts your key and only ever sends it to the official GW2 API.</small>
         </form>
         <p className="form-foot"><Link to="/events">Event timer</Link>{first ? <Link to="/settings">Settings and sign out</Link> : <Link to="/">Back to the dashboard</Link>}</p>
       </main>

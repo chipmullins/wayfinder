@@ -17,7 +17,7 @@ export async function api<T>(path: string, method = "GET", body?: unknown): Prom
       body: body === undefined ? undefined : JSON.stringify(body),
     });
   } catch {
-    throw new ApiError(0, "Can't reach Wayfinder. Check your connection and try again.");
+    throw new ApiError(0, "Can't reach Mistlog. Check your connection and try again.");
   }
   const data = await res.json().catch(() => null);
   if (!res.ok) {

@@ -34,7 +34,7 @@ export class ErrorBoundary extends Component<{ children: ReactNode }, { failed: 
 export function PageTitle({ children, note }: { children: ReactNode; note?: ReactNode }) {
   const text = typeof children === "string" ? children : null;
   useEffect(() => {
-    if (text) document.title = `${text} | Wayfinder for GW2`;
+    if (text) document.title = `${text} | Mistlog`;
   }, [text]);
   return (
     <header className="page-title">

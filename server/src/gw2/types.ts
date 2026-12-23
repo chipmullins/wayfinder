@@ -1,4 +1,4 @@
-// The parts of the official API's responses that Wayfinder uses.
+// The parts of the official API's responses that Mistlog uses.
 
 export interface TokenInfo { id: string; name: string; permissions: string[] }
 

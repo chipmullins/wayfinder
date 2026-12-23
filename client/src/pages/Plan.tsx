@@ -49,7 +49,7 @@ export function PlanPage() {
 
   return (
     <>
-      <PageTitle note="Pick how long you have. Wayfinder fits in events, dailies and achievements you're close to finishing.">What should I do now?</PageTitle>
+      <PageTitle note="Pick how long you have. Mistlog fits in events, dailies and achievements you're close to finishing.">What should I do now?</PageTitle>
       <div className="plan-tools">
         <Pills label="Time you have" value={choices.minutes} onChange={(minutes) => choose({ minutes })} options={PLAN_LENGTHS.map((length) => [length, LENGTH_NAMES[length]])} />
         <label className="check"><input type="checkbox" checked={choices.pvp} onChange={(e) => choose({ pvp: e.target.checked })} /> Include PvP</label>
@@ -62,7 +62,7 @@ export function PlanPage() {
       ) : !steps ? <Loading /> : (
         <Card title={`Your plan until ${clock(madeAt + choices.minutes * 60_000)}`} aside={<button className="button small" onClick={startOver}>Start over from now</button>}>
           {steps.length ? <ol className="plan">{steps.map((step) => <PlanStep key={step.id} step={step} now={now} onSkip={() => skip(step.id)} />)}</ol>
-            : <p className="muted">Nothing left that fits. Try a longer session, or star some events and achievements to give Wayfinder more to work with.</p>}
+            : <p className="muted">Nothing left that fits. Try a longer session, or star some events and achievements to give Mistlog more to work with.</p>}
           <p className="muted">Times marked ~ are rough guesses.</p>
         </Card>
       )}

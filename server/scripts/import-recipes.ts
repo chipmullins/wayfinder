@@ -18,7 +18,7 @@ const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
 async function getJson<T>(url: string): Promise<T> {
   for (let attempt = 1; ; attempt++) {
-    const res = await fetch(url, { headers: { "User-Agent": "wayfinder-recipe-import", "X-Schema-Version": SCHEMA_VERSION } }).catch(() => null);
+    const res = await fetch(url, { headers: { "User-Agent": "mistlog-recipe-import", "X-Schema-Version": SCHEMA_VERSION } }).catch(() => null);
     if (res?.ok) return (await res.json()) as T;
     if (attempt === 5) throw new Error(`${url} answered with ${res?.status ?? "nothing"}`);
     await sleep(attempt * 3000);

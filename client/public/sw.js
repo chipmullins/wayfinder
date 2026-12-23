@@ -1,7 +1,7 @@
-// Shows event alerts, including when no Wayfinder tab is open.
+// Shows event alerts, including when no Mistlog tab is open.
 self.addEventListener("push", (event) => {
   const { title, body, tag, url } = event.data.json();
-  event.waitUntil(self.registration.showNotification(title, { body, tag, icon: "/compass.svg", data: { url } }));
+  event.waitUntil(self.registration.showNotification(title, { body, tag, icon: "/logo.svg", data: { url } }));
 });
 
 self.addEventListener("notificationclick", (event) => {
