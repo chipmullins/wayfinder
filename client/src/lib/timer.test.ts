@@ -3,9 +3,21 @@ import { countdown, roughly } from "./format";
 import { comingUp, dueReminders, happeningNow, nextStart, occurrences } from "./timer";
 import type { GameEvent } from "./types";
 
-const event = (id: string, starts: number[], minutes: number): GameEvent => ({ id, name: id, map: "", group: "", starts, minutes, wiki: id });
+const event = (id: string, starts: number[], minutes: number): GameEvent => ({
+  id,
+  name: id,
+  map: "",
+  group: "",
+  starts,
+  minutes,
+  wiki: id,
+});
 const at = (h: number, m = 0, s = 0) => Date.UTC(2026, 11, 22, h, m, s);
-const hourly = event("hourly", Array.from({ length: 24 }, (_, i) => i * 60), 15);
+const hourly = event(
+  "hourly",
+  Array.from({ length: 24 }, (_, i) => i * 60),
+  15,
+);
 const late = event("late", [23 * 60 + 50], 30);
 
 describe("event timer", () => {

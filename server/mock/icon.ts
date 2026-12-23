@@ -11,7 +11,6 @@ function chunk(type: string, data: Buffer) {
   return out;
 }
 
-/** A blob of paint standing in for a game icon. */
 export function sampleIcon(seed: number): Buffer {
   const size = 64;
   const colour = COLOURS[seed % COLOURS.length]!;
@@ -25,7 +24,7 @@ export function sampleIcon(seed: number): Buffer {
       const angle = Math.atan2(dy, dx);
       const edge = 0.68 + 0.12 * Math.sin(angle * (3 + (seed % 4)) + seed) + 0.05 * Math.sin(angle * 11);
       const inside = Math.hypot(dx, dy) < edge;
-      const light = 1.25 - 0.45 * (Math.hypot(dx + 0.3, dy + 0.3));
+      const light = 1.25 - 0.45 * Math.hypot(dx + 0.3, dy + 0.3);
       const paint = inside ? [r * light, g * light, b * light] : [44, 38, 32];
       row.set([...paint.map((v) => Math.max(0, Math.min(255, Math.round(v)))), 255], 1 + x * 4);
     }

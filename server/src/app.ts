@@ -34,7 +34,15 @@ export function createApp() {
     res.set("Cache-Control", "no-store");
     next();
   });
-  api.use(rateLimit({ windowMs: 60_000, limit: 300, standardHeaders: true, legacyHeaders: false, message: { error: "Slow down a little and try again." } }));
+  api.use(
+    rateLimit({
+      windowMs: 60_000,
+      limit: 300,
+      standardHeaders: true,
+      legacyHeaders: false,
+      message: { error: "Slow down a little and try again." },
+    }),
+  );
   api.use(requireSameOrigin, express.json({ limit: "10kb" }), loadSession);
   api.use("/auth", authRoutes());
   api.use("/accounts", accounts);
@@ -55,11 +63,14 @@ export function createApp() {
   app.use((err: unknown, _req: Request, res: Response, next: NextFunction) => {
     if (res.headersSent) return next(err);
     if (err instanceof ZodError) {
-      return void res.status(400).json({ error: err.issues[0]?.message ?? "Check what you entered.", field: err.issues[0]?.path.join(".") });
+      return void res
+        .status(400)
+        .json({ error: err.issues[0]?.message ?? "Check what you entered.", field: err.issues[0]?.path.join(".") });
     }
     if (err instanceof HttpError) return void res.status(err.status).json({ error: err.message });
     const status = (err as { status?: number }).status;
-    if (status && status >= 400 && status < 500) return void res.status(status).json({ error: "That request couldn't be read." });
+    if (status && status >= 400 && status < 500)
+      return void res.status(status).json({ error: "That request couldn't be read." });
     console.error(err);
     res.status(500).json({ error: "Something went wrong on our side." });
   });

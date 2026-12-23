@@ -8,13 +8,18 @@ import { Coins, Icon, ItemIcon, Loaded } from "./ui";
 const FEW = 18;
 
 const signed = (value: number, content: ReactNode) => (
-  <span className={`change ${value > 0 ? "up" : ""}`}>{value > 0 ? "+" : value < 0 ? "−" : ""}{content}</span>
+  <span className={`change ${value > 0 ? "up" : ""}`}>
+    {value > 0 ? "+" : value < 0 ? "−" : ""}
+    {content}
+  </span>
 );
 export const Change = ({ value }: { value: number }) => signed(value, number(Math.abs(value)));
 export const CoinChange = ({ value }: { value: number }) => signed(value, <Coins copper={Math.abs(value)} />);
 
 const shortDay = (time: number) =>
-  new Date(time).toDateString() === new Date(serverNow()).toDateString() ? "Today" : new Date(time).toLocaleDateString([], { month: "short", day: "numeric" });
+  new Date(time).toDateString() === new Date(serverNow()).toDateString()
+    ? "Today"
+    : new Date(time).toLocaleDateString([], { month: "short", day: "numeric" });
 
 /** When it was played. A sync only sees totals, so sometimes all we can give is the window it happened in. */
 export function sessionTime({ startedAt, endedAt, exact }: PlaySession): string {
@@ -28,10 +33,32 @@ export function sessionTime({ startedAt, endedAt, exact }: PlaySession): string 
 export function SessionSummary({ session }: { session: PlaySession }) {
   return (
     <dl className="stats session-stats">
-      <div><dt>Played</dt><dd>{roughly(session.playedSeconds * 1000)}</dd></div>
-      <div><dt>Gold</dt><dd><CoinChange value={session.coins} /></dd></div>
-      {session.points !== 0 && <div><dt>Achievement points</dt><dd><Change value={session.points} /></dd></div>}
-      {session.masteryPoints !== 0 && <div><dt>Mastery points</dt><dd><Change value={session.masteryPoints} /></dd></div>}
+      <div>
+        <dt>Played</dt>
+        <dd>{roughly(session.playedSeconds * 1000)}</dd>
+      </div>
+      <div>
+        <dt>Gold</dt>
+        <dd>
+          <CoinChange value={session.coins} />
+        </dd>
+      </div>
+      {session.points !== 0 && (
+        <div>
+          <dt>Achievement points</dt>
+          <dd>
+            <Change value={session.points} />
+          </dd>
+        </div>
+      )}
+      {session.masteryPoints !== 0 && (
+        <div>
+          <dt>Mastery points</dt>
+          <dd>
+            <Change value={session.masteryPoints} />
+          </dd>
+        </div>
+      )}
     </dl>
   );
 }
@@ -39,7 +66,13 @@ export function SessionSummary({ session }: { session: PlaySession }) {
 export const CurrencyChanges = ({ session }: { session: PlaySession }) =>
   session.currencies.length > 0 && (
     <ul className="gains">
-      {session.currencies.map((c) => <li key={c.id}><Icon src={c.icon} name={c.name} size={24} /><span>{c.name}</span><Change value={c.change} /></li>)}
+      {session.currencies.map((c) => (
+        <li key={c.id}>
+          <Icon src={c.icon} name={c.name} size={24} />
+          <span>{c.name}</span>
+          <Change value={c.change} />
+        </li>
+      ))}
     </ul>
   );
 
@@ -53,12 +86,23 @@ function Items({ title, items }: { title: string; items: ItemChange[] }) {
         {(all ? items : items.slice(0, FEW)).map((item) => (
           <li key={item.id}>
             <ItemIcon item={item} size={28} />
-            <a href={wikiUrl(item.name)} target="_blank" rel="noreferrer" {...hoverCard(() => <ItemCard item={item} />, { tap: true })}>{item.name}</a>
+            <a
+              href={wikiUrl(item.name)}
+              target="_blank"
+              rel="noreferrer"
+              {...hoverCard(() => <ItemCard item={item} />, { tap: true })}
+            >
+              {item.name}
+            </a>
             <Change value={item.change} />
           </li>
         ))}
       </ul>
-      {items.length > FEW && <button className="link" onClick={() => setAll(!all)}>{all ? "Show fewer" : `Show all ${items.length}`}</button>}
+      {items.length > FEW && (
+        <button className="link" onClick={() => setAll(!all)}>
+          {all ? "Show fewer" : `Show all ${items.length}`}
+        </button>
+      )}
     </section>
   );
 }

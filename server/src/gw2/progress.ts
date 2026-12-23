@@ -29,7 +29,9 @@ export interface Gains {
 function countChanges(before: Counts | undefined, after: Counts | undefined): Counts {
   if (!before || !after) return {};
   const ids = new Set([...Object.keys(before), ...Object.keys(after)]);
-  return Object.fromEntries([...ids].map((id) => [id, (after[id] ?? 0) - (before[id] ?? 0)]).filter(([, change]) => change !== 0));
+  return Object.fromEntries(
+    [...ids].map((id) => [id, (after[id] ?? 0) - (before[id] ?? 0)]).filter(([, change]) => change !== 0),
+  );
 }
 
 export function gainsBetween(before: Totals, after: Totals): Gains {
@@ -61,7 +63,9 @@ export async function recordProgress(gw2AccountId: string, snapshots: Snapshots,
     wallet: wallet && Object.fromEntries(wallet.map((entry) => [entry.id, entry.value])),
     // One missing bag would look like everything in it was lost.
     items: fresh(...holdingKinds)
-      ? Object.fromEntries([...findHoldings(snapshots)].map(([id, places]) => [id, [...places.values()].reduce((a, b) => a + b, 0)]))
+      ? Object.fromEntries(
+          [...findHoldings(snapshots)].map(([id, places]) => [id, [...places.values()].reduce((a, b) => a + b, 0)]),
+        )
       : undefined,
   };
 
@@ -126,7 +130,14 @@ async function savePlay(gw2AccountId: string, now: Date, seen: Totals) {
     await db.$transaction([
       db.playSession.updateMany({ where: { gw2AccountId }, data: { before: Prisma.DbNull } }),
       db.playSession.create({
-        data: { gw2AccountId, startedAt: reading.takenAt, endedAt: now, playedSeconds: played, gains: asJson(gainsBetween(last, current)), before: asJson(last) },
+        data: {
+          gw2AccountId,
+          startedAt: reading.takenAt,
+          endedAt: now,
+          playedSeconds: played,
+          gains: asJson(gainsBetween(last, current)),
+          before: asJson(last),
+        },
       }),
       saveReading(current),
     ]);

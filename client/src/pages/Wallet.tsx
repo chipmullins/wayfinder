@@ -11,7 +11,15 @@ export function WalletPage() {
         {({ problem, currencies }) => (
           <>
             {problem && <Notice>{problem}</Notice>}
-            {currencies.length > 0 && <Card><ul className="currencies wide">{currencies.map((c) => <CurrencyRow key={c.id} currency={c} />)}</ul></Card>}
+            {currencies.length > 0 && (
+              <Card>
+                <ul className="currencies wide">
+                  {currencies.map((c) => (
+                    <CurrencyRow key={c.id} currency={c} />
+                  ))}
+                </ul>
+              </Card>
+            )}
           </>
         )}
       </Loaded>

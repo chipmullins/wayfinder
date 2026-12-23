@@ -7,13 +7,29 @@ import { releaseClass } from "../lib/release";
 import type { GameEvent } from "../lib/types";
 
 const Star = ({ filled }: { filled: boolean }) => (
-  <svg width="20" height="20" viewBox="0 0 24 24" fill={filled ? "currentColor" : "none"} stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
+  <svg
+    width="20"
+    height="20"
+    viewBox="0 0 24 24"
+    fill={filled ? "currentColor" : "none"}
+    stroke="currentColor"
+    strokeWidth="1.8"
+    aria-hidden="true"
+  >
     <path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z" />
   </svg>
 );
 
 export const StarButton = ({ on, name, onToggle }: { on: boolean; name: string; onToggle(): void }) => (
-  <button className="star" aria-pressed={on} aria-label={`Track ${name}`} title={on ? "Stop tracking" : "Track"} onClick={onToggle}><Star filled={on} /></button>
+  <button
+    className="star"
+    aria-pressed={on}
+    aria-label={`Track ${name}`}
+    title={on ? "Stop tracking" : "Track"}
+    onClick={onToggle}
+  >
+    <Star filled={on} />
+  </button>
 );
 
 export function TrackEvent({ event }: { event: GameEvent }) {
@@ -37,24 +53,55 @@ export function CopyWaypoint({ event }: { event: GameEvent }) {
     <button
       className="button small"
       title="Paste it in game chat, then click the link to see it on your map"
-      onClick={() => navigator.clipboard.writeText(event.waypoint!).then(() => setState("copied"), () => setState("failed"))}
+      onClick={() =>
+        navigator.clipboard.writeText(event.waypoint!).then(
+          () => setState("copied"),
+          () => setState("failed"),
+        )
+      }
     >
       {state === "copied" ? "Copied" : "Copy waypoint"}
     </button>
   );
 }
 
-export function EventRow({ run, now, done, onOpen, open }: { run: Occurrence; now: number; done?: boolean; onOpen?(): void; open?: boolean }) {
+export function EventRow({
+  run,
+  now,
+  done,
+  onOpen,
+  open,
+}: {
+  run: Occurrence;
+  now: number;
+  done?: boolean;
+  onOpen?(): void;
+  open?: boolean;
+}) {
   const { event, start, end } = run;
   const active = start <= now;
-  const name = <><strong>{event.name}</strong><small>{event.map}{done && <span className="done-tag">Done today</span>}</small></>;
+  const name = (
+    <>
+      <strong>{event.name}</strong>
+      <small>
+        {event.map}
+        {done && <span className="done-tag">Done today</span>}
+      </small>
+    </>
+  );
   return (
     <div className={`event-row ${releaseClass(event.group)} ${active ? "active" : ""} ${done ? "done" : ""}`}>
       <span className="event-time">
         <b>{active ? countdown(end - now) : countdown(start - now)}</b>
         <small>{active ? "left" : clock(start)}</small>
       </span>
-      {onOpen ? <button className="event-name" aria-expanded={open} onClick={onOpen}>{name}</button> : <span className="event-name">{name}</span>}
+      {onOpen ? (
+        <button className="event-name" aria-expanded={open} onClick={onOpen}>
+          {name}
+        </button>
+      ) : (
+        <span className="event-name">{name}</span>
+      )}
       <CopyWaypoint event={event} />
       <TrackEvent event={event} />
     </div>
@@ -110,10 +157,15 @@ export function ReminderSetting() {
     localStorage.setItem(LEAD_KEY, String(minutes));
     setLead(minutes);
     setTest("");
-    if (minutes && "Notification" in window && Notification.permission === "default") await Notification.requestPermission();
+    if (minutes && "Notification" in window && Notification.permission === "default")
+      await Notification.requestPermission();
     await apply(minutes);
   };
-  const sendTest = () => testPush().then(() => setTest("Sent. It should appear in a few seconds."), (err: Error) => setTest(err.message));
+  const sendTest = () =>
+    testPush().then(
+      () => setTest("Sent. It should appear in a few seconds."),
+      (err: Error) => setTest(err.message),
+    );
 
   return (
     <div className="reminder">
@@ -121,10 +173,26 @@ export function ReminderSetting() {
         Alert me about starred events{" "}
         <select value={lead} onChange={(e) => void change(Number(e.target.value))}>
           <option value={0}>Never</option>
-          {[5, 10, 15].map((minutes) => <option key={minutes} value={minutes}>{minutes} minutes before</option>)}
+          {[5, 10, 15].map((minutes) => (
+            <option key={minutes} value={minutes}>
+              {minutes} minutes before
+            </option>
+          ))}
         </select>
       </label>
-      {lead > 0 && <small role="status">{test || ALERT_NOTES[state]}{state === "push" && !test && <> <button className="link" onClick={() => void sendTest()}>Send a test</button></>}</small>}
+      {lead > 0 && (
+        <small role="status">
+          {test || ALERT_NOTES[state]}
+          {state === "push" && !test && (
+            <>
+              {" "}
+              <button className="link" onClick={() => void sendTest()}>
+                Send a test
+              </button>
+            </>
+          )}
+        </small>
+      )}
     </div>
   );
 }
@@ -137,7 +205,10 @@ export function Reminders() {
 
   // Signing in again, or a new server key, needs the browser to register again.
   useEffect(() => {
-    if (readLead()) void syncAlerts(readLead()).catch(() => { pushing = false; });
+    if (readLead())
+      void syncAlerts(readLead()).catch(() => {
+        pushing = false;
+      });
   }, []);
 
   useEffect(() => {
@@ -149,7 +220,7 @@ export function Reminders() {
       // After the computer wakes up, skip what was missed long ago.
       const since = Math.max(checkedUntil.current, now - 120_000);
       checkedUntil.current = now;
-      setShown((old) => old.some((run) => run.end < now) ? old.filter((run) => run.end >= now) : old);
+      setShown((old) => (old.some((run) => run.end < now) ? old.filter((run) => run.end >= now) : old));
       if (!lead) return;
       const due = dueReminders(tracked, since, now, lead);
       if (!due.length) return;
@@ -157,7 +228,10 @@ export function Reminders() {
       if (!pushing && "Notification" in window && Notification.permission === "granted") {
         for (const { event, start } of due) {
           try {
-            new Notification(event.name, { body: `${event.map}, starts at ${clock(start)}`, tag: `${event.id}-${start}` });
+            new Notification(event.name, {
+              body: `${event.map}, starts at ${clock(start)}`,
+              tag: `${event.id}-${start}`,
+            });
           } catch {
             // Phones only allow notifications from service workers. The on-page reminder still shows.
           }
@@ -171,9 +245,16 @@ export function Reminders() {
     <div className="toasts" role="status">
       {shown.map((run) => (
         <div key={`${run.event.id}-${run.start}`} className="toast">
-          <span><strong>{run.event.name}</strong><small>{run.event.map}, starts at {clock(run.start)}</small></span>
+          <span>
+            <strong>{run.event.name}</strong>
+            <small>
+              {run.event.map}, starts at {clock(run.start)}
+            </small>
+          </span>
           <CopyWaypoint event={run.event} />
-          <button className="link" onClick={() => setShown((old) => old.filter((other) => other !== run))}>Dismiss</button>
+          <button className="link" onClick={() => setShown((old) => old.filter((other) => other !== run))}>
+            Dismiss
+          </button>
         </div>
       ))}
     </div>

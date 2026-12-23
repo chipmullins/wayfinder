@@ -28,8 +28,10 @@ export function since(time: string, now: number): string {
 }
 
 export const clock = (time: number) => new Date(time).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
-export const date = (value: string) => new Date(value).toLocaleDateString([], { year: "numeric", month: "short", day: "numeric" });
-export const dateTime = (value: string) => new Date(value).toLocaleString([], { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" });
+export const date = (value: string) =>
+  new Date(value).toLocaleDateString([], { year: "numeric", month: "short", day: "numeric" });
+export const dateTime = (value: string) =>
+  new Date(value).toLocaleString([], { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" });
 export const hours = (seconds: number) => `${number(Math.floor(seconds / 3600))} h`;
 export const percent = (value: number, max: number) => (max > 0 ? Math.min(100, Math.round((value / max) * 100)) : 0);
 

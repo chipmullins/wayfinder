@@ -4,7 +4,13 @@ import type { SnapshotKind, Vault } from "../gw2/types.js";
 import { lastDailyReset, lastWeeklyReset, nextDailyReset, nextWeeklyReset } from "../lib/time.js";
 
 export const dailyKinds: SnapshotKind[] = [
-  "account", "vaultDaily", "vaultWeekly", "vaultSpecial", "mapChests", "worldBosses", "dailyCrafting",
+  "account",
+  "vaultDaily",
+  "vaultWeekly",
+  "vaultSpecial",
+  "mapChests",
+  "worldBosses",
+  "dailyCrafting",
 ];
 
 const SMALL_WORDS = new Set(["of", "the", "and", "to", "in"]);
@@ -32,8 +38,13 @@ export function vaultView(vault: Vault | undefined, current: boolean) {
     bonus: vault.meta_reward_astral ?? null,
     bonusClaimed: vault.meta_reward_claimed ?? false,
     objectives: vault.objectives.map((o) => ({
-      id: o.id, title: o.title, track: o.track, acclaim: o.acclaim,
-      current: Math.min(o.progress_current, o.progress_complete), max: o.progress_complete, claimed: o.claimed,
+      id: o.id,
+      title: o.title,
+      track: o.track,
+      acclaim: o.acclaim,
+      current: Math.min(o.progress_current, o.progress_complete),
+      max: o.progress_complete,
+      claimed: o.claimed,
     })),
   };
 }

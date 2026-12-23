@@ -5,7 +5,12 @@ const HEIGHT = 220;
 const PAD = { top: 14, right: 14, bottom: 26, left: 58 };
 
 export const dayLabel = (day: string | number, year = false) =>
-  new Date(typeof day === "number" ? day : dayTime(day)).toLocaleDateString([], { month: "short", day: "numeric", year: year ? "numeric" : undefined, timeZone: "UTC" });
+  new Date(typeof day === "number" ? day : dayTime(day)).toLocaleDateString([], {
+    month: "short",
+    day: "numeric",
+    year: year ? "numeric" : undefined,
+    timeZone: "UTC",
+  });
 
 const axisNumber = (value: number) =>
   Math.abs(value) >= 10_000
@@ -69,33 +74,67 @@ export function LineChart({ label, points, tone, unit = 1, format, formatChange 
     <div className={`chart ${tone}`} ref={box}>
       {width > 0 && (
         <svg
-          width={width} height={HEIGHT} tabIndex={0} role="img"
+          width={width}
+          height={HEIGHT}
+          tabIndex={0}
+          role="img"
           aria-label={`${label}, ${dayLabel(points[0]!.day)} to ${dayLabel(points.at(-1)!.day)}. Use the arrow keys to read each day.`}
-          onPointerMove={nearest} onPointerDown={nearest} onPointerLeave={() => setPicked(null)}
-          onKeyDown={step} onFocus={(e) => e.currentTarget.matches(":focus-visible") && setPicked(points.length - 1)} onBlur={() => setPicked(null)}
+          onPointerMove={nearest}
+          onPointerDown={nearest}
+          onPointerLeave={() => setPicked(null)}
+          onKeyDown={step}
+          onFocus={(e) => e.currentTarget.matches(":focus-visible") && setPicked(points.length - 1)}
+          onBlur={() => setPicked(null)}
         >
           {scale.map((value) => (
             <g key={value}>
               <line className="chart-grid" x1={PAD.left} x2={width - PAD.right} y1={y(value)} y2={y(value)} />
-              <text x={PAD.left - 8} y={y(value)} dy="0.32em" textAnchor="end">{axisNumber(value)}</text>
+              <text x={PAD.left - 8} y={y(value)} dy="0.32em" textAnchor="end">
+                {axisNumber(value)}
+              </text>
             </g>
           ))}
           {dayTicks(first, last, Math.max(2, Math.floor(inner / 90))).map((time) => (
-            <text key={time} x={x(time)} y={HEIGHT - 6} textAnchor={time === last && last !== first ? "end" : "middle"}>{dayLabel(time)}</text>
+            <text key={time} x={x(time)} y={HEIGHT - 6} textAnchor={time === last && last !== first ? "end" : "middle"}>
+              {dayLabel(time)}
+            </text>
           ))}
-          {segments(points).map((part) => <path key={part.points[0]!.day} className={`chart-line ${part.missed ? "missed" : ""}`} d={line(part.points)} />)}
-          {chosen && <line className="chart-cursor" x1={x(dayTime(chosen.day))} x2={x(dayTime(chosen.day))} y1={PAD.top} y2={floor} />}
+          {segments(points).map((part) => (
+            <path
+              key={part.points[0]!.day}
+              className={`chart-line ${part.missed ? "missed" : ""}`}
+              d={line(part.points)}
+            />
+          ))}
+          {chosen && (
+            <line
+              className="chart-cursor"
+              x1={x(dayTime(chosen.day))}
+              x2={x(dayTime(chosen.day))}
+              y1={PAD.top}
+              y2={floor}
+            />
+          )}
           {[points.at(-1)!, ...(chosen ? [chosen] : [])].map((point, i) => (
             <circle key={i} className="chart-dot" cx={x(dayTime(point.day))} cy={y(point.value / unit)} r="5" />
           ))}
         </svg>
       )}
-      <div className="chart-tip" role="status" hidden={!chosen} style={chosen ? { left: Math.max(80, Math.min(width - 80, x(dayTime(chosen.day)))) } : undefined}>
+      <div
+        className="chart-tip"
+        role="status"
+        hidden={!chosen}
+        style={chosen ? { left: Math.max(80, Math.min(width - 80, x(dayTime(chosen.day)))) } : undefined}
+      >
         {chosen && (
           <>
             <strong>{format(chosen.value)}</strong>
             <span>{dayLabel(chosen.day, true)}</span>
-            {previous && <span>{formatChange(chosen.value - previous.value)} since {dayLabel(previous.day)}</span>}
+            {previous && (
+              <span>
+                {formatChange(chosen.value - previous.value)} since {dayLabel(previous.day)}
+              </span>
+            )}
           </>
         )}
       </div>

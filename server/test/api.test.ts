@@ -54,7 +54,9 @@ describe("accounts and sessions", () => {
     await a.post("/api/auth/signin").send({ email: "ada@example.com", password: "correct horse battery" }).expect(200);
   });
   it("stores neither the password nor the session token", async () => {
-    const res = await agent().post("/api/auth/signup").send({ email: "a@example.com", displayName: "A", password: "correct horse battery" });
+    const res = await agent()
+      .post("/api/auth/signup")
+      .send({ email: "a@example.com", displayName: "A", password: "correct horse battery" });
     const cookie = String(res.headers["set-cookie"]);
     expect(cookie).toMatch(/HttpOnly/);
     expect(cookie).toMatch(/SameSite=Lax/);
@@ -64,9 +66,15 @@ describe("accounts and sessions", () => {
     expect((await db.user.findFirstOrThrow()).passwordHash).toMatch(/^\$argon2id\$/);
   });
   it("rejects weak passwords and used emails", async () => {
-    await agent().post("/api/auth/signup").send({ email: "a@example.com", displayName: "A", password: "short" }).expect(400);
+    await agent()
+      .post("/api/auth/signup")
+      .send({ email: "a@example.com", displayName: "A", password: "short" })
+      .expect(400);
     await player();
-    await agent().post("/api/auth/signup").send({ email: "ada@example.com", displayName: "B", password: "correct horse battery" }).expect(409);
+    await agent()
+      .post("/api/auth/signup")
+      .send({ email: "ada@example.com", displayName: "B", password: "correct horse battery" })
+      .expect(409);
   });
   it("blocks changes from other sites", async () => {
     const a = await player();
@@ -82,7 +90,10 @@ describe("accounts and sessions", () => {
     const a = await player();
     const b = agent();
     await b.post("/api/auth/signin").send({ email: "ada@example.com", password: "correct horse battery" }).expect(200);
-    await a.post("/api/auth/password").send({ currentPassword: "correct horse battery", newPassword: "a whole new phrase" }).expect(200);
+    await a
+      .post("/api/auth/password")
+      .send({ currentPassword: "correct horse battery", newPassword: "a whole new phrase" })
+      .expect(200);
     expect((await a.get("/api/auth/me")).body.user).not.toBeNull();
     expect((await b.get("/api/auth/me")).body.user).toBeNull();
   });
@@ -117,7 +128,19 @@ describe("connecting a GW2 account", () => {
   it("keeps players out of each other's data", async () => {
     const { id } = await connected();
     const other = await player("eve@example.com");
-    for (const page of ["overview", "characters", "storage", "wallet", "dailies", "weeklies", "achievements", "items/101", "search?q=ore", "value", "trading-post"]) {
+    for (const page of [
+      "overview",
+      "characters",
+      "storage",
+      "wallet",
+      "dailies",
+      "weeklies",
+      "achievements",
+      "items/101",
+      "search?q=ore",
+      "value",
+      "trading-post",
+    ]) {
       await other.get(`/api/accounts/${id}/${page}`).expect(404);
     }
     await other.post(`/api/accounts/${id}/sync`).expect(404);
@@ -139,20 +162,33 @@ describe("player data", () => {
   });
   it("shows a character's gear, build and bags", async () => {
     const { a, id } = await connected();
-    const { body } = await a.get(`/api/accounts/${id}/characters/${encodeURIComponent("Aurelia Dawnmere")}`).expect(200);
+    const { body } = await a
+      .get(`/api/accounts/${id}/characters/${encodeURIComponent("Aurelia Dawnmere")}`)
+      .expect(200);
     expect(body.character.guild).toBe("[DAWN] Dawnwatch");
-    expect(body.character.equipment[0].items[0]).toMatchObject({ slot: "Helm", stats: "Harrier's", upgrades: [{ name: "Superior Rune of the Monk", worn: 6 }] });
+    expect(body.character.equipment[0].items[0]).toMatchObject({
+      slot: "Helm",
+      stats: "Harrier's",
+      upgrades: [{ name: "Superior Rune of the Monk", worn: 6 }],
+    });
     expect(body.character.equipment[0].items[0].details).toMatchObject({
-      attributes: [{ name: "Defense", value: "127" }, { name: "Healing Power", value: "+63" }, { name: "Power", value: "+45" }, { name: "Concentration", value: "+45" }],
+      attributes: [
+        { name: "Defense", value: "127" },
+        { name: "Healing Power", value: "+63" },
+        { name: "Power", value: "+45" },
+        { name: "Concentration", value: "+45" },
+      ],
       notes: ["Heavy armor", "Account bound"],
     });
     const ring = body.character.equipment[0].items.find((i: { slot: string }) => i.slot === "Ring");
-    expect(ring.upgrades).toMatchObject([{ name: "+9 Agony Infusion", count: 3, details: { effects: ["+9 Agony Resistance"], attributes: [] } }]);
+    expect(ring.upgrades).toMatchObject([
+      { name: "+9 Agony Infusion", count: 3, details: { effects: ["+9 Agony Resistance"], attributes: [] } },
+    ]);
     // Trait 401 is picked in this build and shortens the recharge. Trait 499 isn't, so its line stays out.
     expect(body.character.builds[0].skills[0]).toMatchObject({ kind: "Heal skill" });
-    expect(body.character.builds[0].skills[0].facts.map((f: { text: string; value: string }) => `${f.text}: ${f.value}`)).toEqual([
-      "Recharge: 24s", "Number of Targets: 5", "3× Might: 10s", "Damage (2 hits): 1.5× power",
-    ]);
+    expect(
+      body.character.builds[0].skills[0].facts.map((f: { text: string; value: string }) => `${f.text}: ${f.value}`),
+    ).toEqual(["Recharge: 24s", "Number of Targets: 5", "3× Might: 10s", "Damage (2 hits): 1.5× power"]);
     expect(body.character.builds[0].specializations[2]).toMatchObject({ name: "Firebrand", elite: true });
     expect(body.character.bags[0].slots).toHaveLength(20);
     await a.get(`/api/accounts/${id}/characters/Nobody`).expect(404);
@@ -173,20 +209,33 @@ describe("player data", () => {
     expect(wallet.currencies[0]).toMatchObject({ name: "Coin", isCoin: true, amount: 12_843_312 });
     const daily = (await a.get(`/api/accounts/${id}/dailies`)).body;
     expect(daily.vault.daily).toMatchObject({ current: true, done: 1, needed: 4 });
-    expect(daily.worldBosses.filter((b: { done: boolean }) => b.done).map((b: { name: string }) => b.name)).toEqual(["Shadow Behemoth", "Tequatl the Sunless"]);
+    expect(daily.worldBosses.filter((b: { done: boolean }) => b.done).map((b: { name: string }) => b.name)).toEqual([
+      "Shadow Behemoth",
+      "Tequatl the Sunless",
+    ]);
     const all = (await a.get(`/api/accounts/${id}/achievements`)).body;
     expect(all.groups[0].categories[0]).toMatchObject({ name: "Explorer", done: 1, total: 4 });
     const category = (await a.get(`/api/accounts/${id}/achievements/categories/11`)).body;
-    expect(category.achievements.map((x: { status: string }) => x.status)).toEqual(["progress", "done", "progress", "locked"]);
+    expect(category.achievements.map((x: { status: string }) => x.status)).toEqual([
+      "progress",
+      "done",
+      "progress",
+      "locked",
+    ]);
     const collections = (await a.get(`/api/accounts/${id}/achievements/categories/13`)).body;
     expect(collections.achievements[1].steps.at(-1)).toEqual({ text: "Moldy Bread", done: false });
   });
   it("shows raid clears and today's dungeon paths", async () => {
     const { a, id } = await connected();
     const { body } = await a.get(`/api/accounts/${id}/weeklies`).expect(200);
-    expect(body.raids[0]).toMatchObject({ name: "Spirit Vale", encounters: [{ name: "Vale Guardian", done: true }, { name: "Spirit Woods", done: false }, {}, {}] });
+    expect(body.raids[0]).toMatchObject({
+      name: "Spirit Vale",
+      encounters: [{ name: "Vale Guardian", done: true }, { name: "Spirit Woods", done: false }, {}, {}],
+    });
     const today = body.dungeons.days.findIndex((d: { today: boolean }) => d.today);
-    expect(body.dungeons.days.map((d: { known: boolean }) => d.known)).toEqual(Array.from({ length: 7 }, (_, i) => i === today));
+    expect(body.dungeons.days.map((d: { known: boolean }) => d.known)).toEqual(
+      Array.from({ length: 7 }, (_, i) => i === today),
+    );
     const [story, hodgins] = body.dungeons.list[0].paths;
     expect(story).toMatchObject({ name: "Story", done: Array(7).fill(false) });
     expect(hodgins.done[today]).toBe(true);
@@ -196,7 +245,10 @@ describe("player data", () => {
     const account = await db.gw2Account.findUniqueOrThrow({ where: { id } });
     await db.dungeonDay.deleteMany();
     const body = accountData["/v2/account"]!.body;
-    accountData["/v2/account"]!.body = () => ({ ...(body() as object), last_modified: new Date(Date.now() - 8 * 86_400_000).toISOString() });
+    accountData["/v2/account"]!.body = () => ({
+      ...(body() as object),
+      last_modified: new Date(Date.now() - 8 * 86_400_000).toISOString(),
+    });
     try {
       await syncAccount(account);
     } finally {
@@ -223,7 +275,9 @@ describe("player data", () => {
     expect(part("Buy orders").now).toBe(150 * 2121 + 10 * 2000);
     expect(part("Items you're selling").now).toBe(34_650 + 486_000);
     expect(part("Aurelia Dawnmere").now).toBeGreaterThan(0);
-    expect(body.total.now).toBe(body.parts.reduce((sum: number, p: { worth: { now: number } }) => sum + p.worth.now, 0));
+    expect(body.total.now).toBe(
+      body.parts.reduce((sum: number, p: { worth: { now: number } }) => sum + p.worth.now, 0),
+    );
     expect(body.total.listed).toBeGreaterThan(body.total.now);
   });
   it("suggests what to sell, salvage and keep", async () => {
@@ -235,20 +289,31 @@ describe("player data", () => {
     expect(names("salvage")).toEqual(expect.arrayContaining(["Dawnlit Greatsword", "Mistwoven Mantle"]));
     expect(names("keep")).toEqual(expect.arrayContaining(["Gift of Exploration", "Omnomberry Bar", "Mithril Ore"]));
     // 1,860 ore, less the stack that's kept
-    expect(suggestions.sell.rows.find((r: { item: { name: string } }) => r.item.name === "Mithril Ore").count).toBe(1610);
+    expect(suggestions.sell.rows.find((r: { item: { name: string } }) => r.item.name === "Mithril Ore").count).toBe(
+      1610,
+    );
   });
   it("shows orders, pickups and finished trades", async () => {
     const { a, id } = await connected();
     const { body } = await a.get(`/api/accounts/${id}/trading-post`).expect(200);
-    expect(body.delivery).toMatchObject({ coins: 184_250, items: [{ name: "Vial of Powerful Blood", count: 20 }, { count: 5 }] });
+    expect(body.delivery).toMatchObject({
+      coins: 184_250,
+      items: [{ name: "Vial of Powerful Blood", count: 20 }, { count: 5 }],
+    });
     // Two orders for ecto at the same price show as one.
-    expect(body.buying.orders.map((o: { quantity: number; beaten: boolean }) => [o.quantity, o.beaten])).toEqual([[150, false], [10, true]]);
+    expect(body.buying.orders.map((o: { quantity: number; beaten: boolean }) => [o.quantity, o.beaten])).toEqual([
+      [150, false],
+      [10, true],
+    ]);
     expect(body.selling.orders.map((o: { beaten: boolean }) => o.beaten)).toEqual([false, true]);
     expect(body.history.map((h: { side: string }) => h.side)).toEqual(["sold", "bought", "bought", "sold"]);
   });
   it("still values the account without the tradingpost permission", async () => {
     const { a, id } = await connected(LIMITED_KEY);
-    expect((await a.get(`/api/accounts/${id}/trading-post`)).body).toMatchObject({ synced: false, problem: expect.stringContaining('"tradingpost"') });
+    expect((await a.get(`/api/accounts/${id}/trading-post`)).body).toMatchObject({
+      synced: false,
+      problem: expect.stringContaining('"tradingpost"'),
+    });
     expect((await a.get(`/api/accounts/${id}/value`)).body.total.now).toBe(12_843_312);
   });
   it("reads every page of a long list", async () => {
@@ -279,7 +344,10 @@ describe("player data", () => {
   });
   it("unticks yesterday's bosses after the reset", async () => {
     const { a, id } = await connected();
-    await db.snapshot.updateMany({ where: { gw2AccountId: id }, data: { fetchedAt: new Date(Date.now() - 86_400_000) } });
+    await db.snapshot.updateMany({
+      where: { gw2AccountId: id },
+      data: { fetchedAt: new Date(Date.now() - 86_400_000) },
+    });
     const { body } = await a.get(`/api/accounts/${id}/dailies`);
     expect(body.worldBosses.some((b: { done: boolean }) => b.done)).toBe(false);
     expect(body.vault.daily.current).toBe(false);
@@ -293,7 +361,8 @@ describe("player data", () => {
   });
   it("refreshes prices after 5 minutes, but not for items that can't be traded", async () => {
     await tradingPostPrices([107, 110]);
-    const age = (ms: number) => db.gameData.updateMany({ where: { kind: "commerce/prices" }, data: { fetchedAt: new Date(Date.now() - ms) } });
+    const age = (ms: number) =>
+      db.gameData.updateMany({ where: { kind: "commerce/prices" }, data: { fetchedAt: new Date(Date.now() - ms) } });
     mock.requests.length = 0;
     await age(4 * 60_000);
     await tradingPostPrices([107, 110]);
@@ -342,6 +411,8 @@ describe("icons", () => {
   });
   it("refuses anything that isn't an icon address", async () => {
     await request(app).get("/icons/..%2F..%2Fetc/passwd").expect(404);
-    await request(app).get(`/icons/${"0".repeat(40)}/x.png`).expect(404);
+    await request(app)
+      .get(`/icons/${"0".repeat(40)}/x.png`)
+      .expect(404);
   });
 });

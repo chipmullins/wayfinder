@@ -25,7 +25,9 @@ export class ErrorBoundary extends Component<{ children: ReactNode }, { failed: 
     return (
       <div className="card empty">
         <Notice tone="error">This page ran into a problem.</Notice>
-        <button className="button" onClick={() => location.reload()}>Reload</button>
+        <button className="button" onClick={() => location.reload()}>
+          Reload
+        </button>
       </div>
     );
   }
@@ -45,15 +47,32 @@ export function PageTitle({ children, note }: { children: ReactNode; note?: Reac
   );
 }
 
-export const Card = ({ title, aside, children, className = "" }: { title?: ReactNode; aside?: ReactNode; children: ReactNode; className?: string }) => (
+export const Card = ({
+  title,
+  aside,
+  children,
+  className = "",
+}: {
+  title?: ReactNode;
+  aside?: ReactNode;
+  children: ReactNode;
+  className?: string;
+}) => (
   <section className={`card ${className}`}>
-    {(title || aside) && <div className="card-head">{title && <h2>{title}</h2>}{aside}</div>}
+    {(title || aside) && (
+      <div className="card-head">
+        {title && <h2>{title}</h2>}
+        {aside}
+      </div>
+    )}
     {children}
   </section>
 );
 
 export const Notice = ({ children, tone = "warn" }: { children: ReactNode; tone?: "warn" | "error" }) => (
-  <p className={`notice ${tone}`} role={tone === "error" ? "alert" : "status"}>{children}</p>
+  <p className={`notice ${tone}`} role={tone === "error" ? "alert" : "status"}>
+    {children}
+  </p>
 );
 
 export function Loaded<T>({ query, children }: { query: UseQueryResult<T>; children: (data: T) => ReactNode }) {
@@ -62,7 +81,9 @@ export function Loaded<T>({ query, children }: { query: UseQueryResult<T>; child
     return (
       <div className="card empty">
         <Notice tone="error">{query.error.message}</Notice>
-        <button className="button" onClick={() => void query.refetch()}>Try again</button>
+        <button className="button" onClick={() => void query.refetch()}>
+          Try again
+        </button>
       </div>
     );
   }
@@ -71,18 +92,39 @@ export function Loaded<T>({ query, children }: { query: UseQueryResult<T>; child
 
 export const Bar = ({ value, max, label, tone = "" }: { value: number; max: number; label: string; tone?: string }) => (
   <div className="progress">
-    <div className={`bar ${tone}`} role="progressbar" aria-label={label} aria-valuenow={value} aria-valuemin={0} aria-valuemax={max}>
+    <div
+      className={`bar ${tone}`}
+      role="progressbar"
+      aria-label={label}
+      aria-valuenow={value}
+      aria-valuemin={0}
+      aria-valuemax={max}
+    >
       <span style={{ width: `${percent(value, max)}%` }} />
     </div>
-    <span className="progress-count">{number(value)}/{number(max)}</span>
+    <span className="progress-count">
+      {number(value)}/{number(max)}
+    </span>
   </div>
 );
 
-export function Pills<T extends string | number>({ label, options, value, onChange }: { label: string; options: [NoInfer<T>, ReactNode][]; value: T; onChange(value: NoInfer<T>): void }) {
+export function Pills<T extends string | number>({
+  label,
+  options,
+  value,
+  onChange,
+}: {
+  label: string;
+  options: [NoInfer<T>, ReactNode][];
+  value: T;
+  onChange(value: NoInfer<T>): void;
+}) {
   return (
     <div className="pills" role="group" aria-label={label}>
       {options.map(([key, text]) => (
-        <button key={key} aria-pressed={key === value} onClick={() => onChange(key)}>{text}</button>
+        <button key={key} aria-pressed={key === value} onClick={() => onChange(key)}>
+          {text}
+        </button>
       ))}
     </div>
   );
@@ -94,17 +136,31 @@ export function Icon({ src, name, size = 40 }: { src: string | null; name: strin
   return src && !failed ? (
     <img className="icon" src={src} alt="" width={size} height={size} loading="lazy" onError={() => setFailed(true)} />
   ) : (
-    <span className="icon letter" style={{ width: size, height: size }} aria-hidden="true">{name.charAt(0)}</span>
+    <span className="icon letter" style={{ width: size, height: size }} aria-hidden="true">
+      {name.charAt(0)}
+    </span>
   );
 }
 
 export const rarityClass = (rarity: string) => `rarity-${rarity.toLowerCase()}`;
 
 export const ItemIcon = ({ item, size = 40 }: { item: Item; size?: number }) => (
-  <span className={`item-frame ${rarityClass(item.rarity)}`}><Icon src={item.icon} name={item.name} size={size} /></span>
+  <span className={`item-frame ${rarityClass(item.rarity)}`}>
+    <Icon src={item.icon} name={item.name} size={size} />
+  </span>
 );
 
-export function Slots({ slots, selected, onSelect, dimmed }: { slots: (Stack | null)[]; selected?: number | null; onSelect(item: Stack): void; dimmed?: (item: Stack) => boolean }) {
+export function Slots({
+  slots,
+  selected,
+  onSelect,
+  dimmed,
+}: {
+  slots: (Stack | null)[];
+  selected?: number | null;
+  onSelect(item: Stack): void;
+  dimmed?: (item: Stack) => boolean;
+}) {
   return (
     <div className="slots">
       {slots.map((slot, i) =>
@@ -130,7 +186,14 @@ export function Slots({ slots, selected, onSelect, dimmed }: { slots: (Stack | n
 
 export const AbilityIcon = ({ ability, size = 40 }: { ability: Ability | null; size?: number }) =>
   ability ? (
-    <a className="ability" href={wikiUrl(ability.name)} target="_blank" rel="noreferrer" {...hoverCard(() => <AbilityCard ability={ability} />, { tap: true })} aria-label={`${ability.name} on the wiki`}>
+    <a
+      className="ability"
+      href={wikiUrl(ability.name)}
+      target="_blank"
+      rel="noreferrer"
+      {...hoverCard(() => <AbilityCard ability={ability} />, { tap: true })}
+      aria-label={`${ability.name} on the wiki`}
+    >
       <Icon src={ability.icon} name={ability.name} size={size} />
     </a>
   ) : (
@@ -138,12 +201,19 @@ export const AbilityIcon = ({ ability, size = 40 }: { ability: Ability | null; s
   );
 
 export function Coins({ copper }: { copper: number }) {
-  const parts: [string, number][] = [["gold", Math.floor(copper / 10_000)], ["silver", Math.floor(copper / 100) % 100], ["copper", copper % 100]];
+  const parts: [string, number][] = [
+    ["gold", Math.floor(copper / 10_000)],
+    ["silver", Math.floor(copper / 100) % 100],
+    ["copper", copper % 100],
+  ];
   const first = parts.findIndex(([, amount]) => amount > 0);
   return (
     <span className="coins">
       {parts.slice(first < 0 ? 2 : first).map(([metal, amount]) => (
-        <span key={metal} className={metal}>{number(amount)}<abbr title={metal}>{metal.charAt(0)}</abbr></span>
+        <span key={metal} className={metal}>
+          {number(amount)}
+          <abbr title={metal}>{metal.charAt(0)}</abbr>
+        </span>
       ))}
     </span>
   );
@@ -151,15 +221,31 @@ export function Coins({ copper }: { copper: number }) {
 
 /** Explains why part of a page is empty, with a link when a new key would fix it. */
 export const Problem = ({ children }: { children: string | null }) =>
-  children && <Notice>{children}{children.includes("permission") && <> <Link to="/connect">Connect a new key</Link> to fix that.</>}</Notice>;
+  children && (
+    <Notice>
+      {children}
+      {children.includes("permission") && (
+        <>
+          {" "}
+          <Link to="/connect">Connect a new key</Link> to fix that.
+        </>
+      )}
+    </Notice>
+  );
 
 export const CurrencyRow = ({ currency }: { currency: Currency }) => (
   <li className="currency" title={currency.description}>
     <Icon src={currency.icon} name={currency.name} size={28} />
-    <span><small>{currency.name}</small><strong>{currency.isCoin ? <Coins copper={currency.amount} /> : number(currency.amount)}</strong></span>
+    <span>
+      <small>{currency.name}</small>
+      <strong>{currency.isCoin ? <Coins copper={currency.amount} /> : number(currency.amount)}</strong>
+    </span>
   </li>
 );
 
 export const WikiLink = ({ title, children = "Wiki" }: { title: string; children?: ReactNode }) => (
-  <a className="wiki" href={wikiUrl(title)} target="_blank" rel="noreferrer">{children}<span className="sr-only"> page for {title}, opens in a new tab</span></a>
+  <a className="wiki" href={wikiUrl(title)} target="_blank" rel="noreferrer">
+    {children}
+    <span className="sr-only"> page for {title}, opens in a new tab</span>
+  </a>
 );

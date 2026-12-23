@@ -1,0 +1,5 @@
+package-lock.json
+server/src/generated/
+server/src/goals/wiki-recipes.json
+server/prisma/migrations/
+server/mock/data.ts

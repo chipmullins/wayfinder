@@ -8,7 +8,6 @@ import { Card, useNow } from "./ui";
 
 type AchievementList = { achievements: Achievement[] };
 
-/** Everything the planner looks at, or null while it loads. */
 export function usePlanData() {
   const events = useEvents();
   const dailies = usePlayerData<Dailies & { problem: string | null }>("/dailies");
@@ -33,17 +32,31 @@ const NONE: ReadonlySet<string> = new Set();
 
 export const stepTime = (step: Step) => (step.event ? clock(step.start) : `~${step.minutes} min`);
 
-/** The first few steps of a half-hour plan, for the dashboard. */
 export function PlanTeaser() {
   const { data } = usePlanData();
   const now = useNow(60_000);
-  const steps = useMemo(() => data && makePlan({ ...data, now, minutes: 30, pvp: false, wvw: false, skipped: NONE }).slice(0, 3), [data, now]);
+  const steps = useMemo(
+    () => data && makePlan({ ...data, now, minutes: 30, pvp: false, wvw: false, skipped: NONE }).slice(0, 3),
+    [data, now],
+  );
   if (!steps) return null;
   return (
     <Card title="Got half an hour?" aside={<Link to="/plan">Plan my time</Link>}>
       {steps.length ? (
-        <ol className="teaser">{steps.map((step) => <li key={step.id}><b>{stepTime(step)}</b><span><strong>{step.title}</strong><small>{step.why}</small></span></li>)}</ol>
-      ) : <p className="muted">Nothing left that fits. Enjoy the view.</p>}
+        <ol className="teaser">
+          {steps.map((step) => (
+            <li key={step.id}>
+              <b>{stepTime(step)}</b>
+              <span>
+                <strong>{step.title}</strong>
+                <small>{step.why}</small>
+              </span>
+            </li>
+          ))}
+        </ol>
+      ) : (
+        <p className="muted">Nothing left that fits. Enjoy the view.</p>
+      )}
     </Card>
   );
 }

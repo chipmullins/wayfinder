@@ -11,17 +11,36 @@ const DAY = 86_400_000;
 
 // The API's ids for dungeon paths, by the names players know them by.
 const PATHS: Record<string, string> = {
-  hodgins: "Hodgins", detha: "Detha", tzark: "Tzark",
-  asura: "Asura", seraph: "Seraph", butler: "Butler",
-  leurent: "Up (Leurent)", vevina: "Forward (Vevina)", aetherpath: "Aetherpath",
-  fergg: "Fergg", rasalov: "Rasolov", koptev: "Koptev",
-  ferrah: "Ferrah", magg: "Magg", rhiannon: "Rhiannon",
-  butcher: "Butcher", plunderer: "Plunderer", zealot: "Zealot",
-  submarine: "Submarine", teleporter: "Teleporter", front_door: "Front Door",
-  jotun: "Jotun", mursaat: "Mursaat", forgotten: "Forgotten", seer: "Seer",
+  hodgins: "Hodgins",
+  detha: "Detha",
+  tzark: "Tzark",
+  asura: "Asura",
+  seraph: "Seraph",
+  butler: "Butler",
+  leurent: "Up (Leurent)",
+  vevina: "Forward (Vevina)",
+  aetherpath: "Aetherpath",
+  fergg: "Fergg",
+  rasalov: "Rasolov",
+  koptev: "Koptev",
+  ferrah: "Ferrah",
+  magg: "Magg",
+  rhiannon: "Rhiannon",
+  butcher: "Butcher",
+  plunderer: "Plunderer",
+  zealot: "Zealot",
+  submarine: "Submarine",
+  teleporter: "Teleporter",
+  front_door: "Front Door",
+  jotun: "Jotun",
+  mursaat: "Mursaat",
+  forgotten: "Forgotten",
+  seer: "Seer",
 };
 const DUNGEONS: Record<string, string> = {
-  caudecus_manor: "Caudecus's Manor", sorrows_embrace: "Sorrow's Embrace", ruined_city_of_arah: "The Ruined City of Arah",
+  caudecus_manor: "Caudecus's Manor",
+  sorrows_embrace: "Sorrow's Embrace",
+  ruined_city_of_arah: "The Ruined City of Arah",
 };
 
 /** This week's days from Monday to Sunday, in UTC because dungeons reset at 00:00 UTC. */
@@ -63,7 +82,11 @@ export async function weeklies(gw2AccountId: string, snapshots: Snapshots) {
           .map((wing) => ({
             id: wing.id,
             name: readable(wing.id),
-            encounters: wing.events.map((event) => ({ id: event.id, name: readable(event.id), done: cleared.has(event.id) })),
+            encounters: wing.events.map((event) => ({
+              id: event.id,
+              name: readable(event.id),
+              done: cleared.has(event.id),
+            })),
           }))
       : null,
     dungeons: {

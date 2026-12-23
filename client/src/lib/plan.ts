@@ -16,7 +16,6 @@ export interface PlanInput {
   events: GameEvent[];
   tracked: string[];
   dailies: Dailies;
-  /** Achievements worth finishing, best first. */
   achievements: Achievement[];
   pvp: boolean;
   wvw: boolean;
@@ -39,8 +38,10 @@ export interface Step {
 type Task = Omit<Step, "start"> & { least?: number };
 
 const isOpen = (objective: Objective) => objective.current < objective.max;
-const notDone = (checks: Check[] | null, id: string | undefined) => Boolean(id && checks?.some((check) => check.id === id && !check.done));
-const isDone = (checks: Check[] | null, id: string | undefined) => Boolean(id && checks?.some((check) => check.id === id && check.done));
+const notDone = (checks: Check[] | null, id: string | undefined) =>
+  Boolean(id && checks?.some((check) => check.id === id && !check.done));
+const isDone = (checks: Check[] | null, id: string | undefined) =>
+  Boolean(id && checks?.some((check) => check.id === id && check.done));
 
 /** Whether an objective is sure to count this event, going by the wording the Wizard's Vault uses. */
 export function countsToward({ title }: Objective, event: GameEvent): boolean {
@@ -69,7 +70,9 @@ function scoreEvent(event: GameEvent, { tracked, dailies }: PlanInput, objective
 function pickEvents(input: PlanInput, objectives: Objective[]): Step[] {
   const end = input.now + input.minutes * MINUTE;
   const candidates = occurrences(input.events, input.now, end)
-    .filter((run) => run.start >= input.now + TRAVEL && run.end <= end + GRACE && !input.skipped.has(`event:${run.event.id}`))
+    .filter(
+      (run) => run.start >= input.now + TRAVEL && run.end <= end + GRACE && !input.skipped.has(`event:${run.event.id}`),
+    )
     .flatMap((run) => {
       const rated = scoreEvent(run.event, input, objectives);
       return rated ? [{ ...run, ...rated }] : [];
@@ -93,7 +96,14 @@ function pickEvents(input: PlanInput, objectives: Objective[]): Step[] {
   return picked
     .sort((a, b) => a.start - b.start)
     .map(({ event, start, end, why }) => ({
-      id: `event:${event.id}`, kind: "event", title: event.name, why, start, minutes: (end - start) / MINUTE, event, wiki: event.wiki,
+      id: `event:${event.id}`,
+      kind: "event",
+      title: event.name,
+      why,
+      start,
+      minutes: (end - start) / MINUTE,
+      event,
+      wiki: event.wiki,
     }));
 }
 
@@ -108,23 +118,33 @@ function otherTasks(input: PlanInput, events: Step[]): Task[] {
   const covered = (o: Objective) => events.some((step) => countsToward(o, step.event!));
   const tasks: Task[] = [];
 
-  const ready = [daily, weekly].flatMap((vault) => (vault?.current ? vault.objectives.filter((o) => !isOpen(o) && !o.claimed) : []));
+  const ready = [daily, weekly].flatMap((vault) =>
+    vault?.current ? vault.objectives.filter((o) => !isOpen(o) && !o.claimed) : [],
+  );
   if (ready.length) {
     const acclaim = ready.reduce((sum, o) => sum + o.acclaim, 0);
     tasks.push({
-      id: "claim", kind: "claim", minutes: 1,
+      id: "claim",
+      kind: "claim",
+      minutes: 1,
       title: `Claim ${ready.length} finished ${ready.length === 1 ? "objective" : "objectives"}`,
       why: `${acclaim} Astral Acclaim is waiting in the Wizard's Vault`,
     });
   }
   const vaultTasks = (vault: typeof daily, period: string, fresh: number, wanted: (o: Objective) => boolean) =>
-    !vault?.current ? [] : vault.objectives
-      .filter((o) => isOpen(o) && allowed(o) && !covered(o) && wanted(o))
-      .sort((a, b) => b.current / b.max - a.current / a.max)
-      .map((o): Task => ({
-        id: `vault:${period}:${o.id}`, kind: "vault", title: o.title, minutes: objectiveMinutes(o, fresh * (o.track === "PvE" ? 1 : 1.5)),
-        why: `${period} Wizard's Vault, ${o.acclaim} Astral Acclaim`, progress: { current: o.current, max: o.max },
-      }));
+    !vault?.current
+      ? []
+      : vault.objectives
+          .filter((o) => isOpen(o) && allowed(o) && !covered(o) && wanted(o))
+          .sort((a, b) => b.current / b.max - a.current / a.max)
+          .map((o): Task => ({
+            id: `vault:${period}:${o.id}`,
+            kind: "vault",
+            title: o.title,
+            minutes: objectiveMinutes(o, fresh * (o.track === "PvE" ? 1 : 1.5)),
+            why: `${period} Wizard's Vault, ${o.acclaim} Astral Acclaim`,
+            progress: { current: o.current, max: o.max },
+          }));
 
   tasks.push(...vaultTasks(daily, "Daily", 10, () => true));
   // Weeklies take far longer, so only suggest the ones that are at least half done.
@@ -132,7 +152,10 @@ function otherTasks(input: PlanInput, events: Step[]): Task[] {
   const crafting = (dailies.dailyCrafting ?? []).filter((check) => !check.done);
   if (crafting.length) {
     tasks.push({
-      id: "crafting", kind: "crafting", minutes: 3, title: "Craft your time-gated materials",
+      id: "crafting",
+      kind: "crafting",
+      minutes: 3,
+      title: "Craft your time-gated materials",
       why: `Once a day each: ${crafting.map((check) => check.name).join(", ")}`,
     });
   }
@@ -140,9 +163,14 @@ function otherTasks(input: PlanInput, events: Step[]): Task[] {
     ...achievements
       .filter((a) => a.status === "progress" && a.max > 0)
       .map((a): Task => ({
-        id: `achievement:${a.id}`, kind: "achievement", title: a.name, minutes: 15, least: 5,
+        id: `achievement:${a.id}`,
+        kind: "achievement",
+        title: a.name,
+        minutes: 15,
+        least: 5,
         why: a.tracked ? "You're tracking this achievement" : `${Math.floor((a.current / a.max) * 100)}% done`,
-        progress: { current: a.current, max: a.max }, wiki: a.name,
+        progress: { current: a.current, max: a.max },
+        wiki: a.name,
       })),
   );
   return tasks.filter((task) => !input.skipped.has(task.id));
@@ -150,14 +178,15 @@ function otherTasks(input: PlanInput, events: Step[]): Task[] {
 
 /** Places events at their fixed times, then fills the gaps with the best tasks that fit. */
 export function makePlan(input: PlanInput): Step[] {
-  const goals = [input.dailies.vault.daily, input.dailies.vault.weekly]
-    .flatMap((vault) => (vault?.current ? vault.objectives.filter(isOpen) : []));
+  const goals = [input.dailies.vault.daily, input.dailies.vault.weekly].flatMap((vault) =>
+    vault?.current ? vault.objectives.filter(isOpen) : [],
+  );
   const events = pickEvents(input, goals);
   const waiting = otherTasks(input, events);
   const steps: Step[] = [];
   let cursor = input.now;
   const fillUntil = (limit: number) => {
-    for (let i = 0; i < waiting.length; ) {
+    for (let i = 0; i < waiting.length;) {
       const task = waiting[i]!;
       const free = Math.floor((limit - cursor) / MINUTE);
       const minutes = Math.min(task.minutes, Math.max(free, task.least ?? task.minutes));

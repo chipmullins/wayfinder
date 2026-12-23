@@ -26,14 +26,16 @@ export function buildBook(apiRecipes: ApiRecipe[], fromWiki: WikiRecipe[]): Reci
   const crafted = apiRecipes.flatMap((recipe): Recipe[] => {
     // Guild storage isn't something we can see, so skip recipes that draw on it.
     if (!recipe.output_item_id || recipe.ingredients.some((i) => i.type !== "Item" && i.type !== "Currency")) return [];
-    return [{
-      source: "craft",
-      output: recipe.output_item_id,
-      count: recipe.output_item_count,
-      ingredients: recipe.ingredients.map((i) => [i.type === "Item" ? "item" : "currency", i.id, i.count]),
-      disciplines: recipe.disciplines,
-      rating: recipe.min_rating,
-    }];
+    return [
+      {
+        source: "craft",
+        output: recipe.output_item_id,
+        count: recipe.output_item_count,
+        ingredients: recipe.ingredients.map((i) => [i.type === "Item" ? "item" : "currency", i.id, i.count]),
+        disciplines: recipe.disciplines,
+        rating: recipe.min_rating,
+      },
+    ];
   });
   return Map.groupBy([...crafted, ...fromWiki], (recipe) => recipe.output);
 }
@@ -50,7 +52,9 @@ export function recipeBook(): Promise<RecipeBook> {
       if (!recipes.length) entry.until = Date.now() + RETRY_EVERY;
       return buildBook(recipes, wikiRecipes as WikiRecipe[]);
     });
-    entry.book.catch(() => { if (loaded === entry) loaded = null; });
+    entry.book.catch(() => {
+      if (loaded === entry) loaded = null;
+    });
     loaded = entry;
   }
   return loaded.book;

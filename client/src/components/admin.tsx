@@ -23,7 +23,11 @@ export function AdminLog({ entries }: { entries: AdminLogEntry[] }) {
           <li key={entry.id}>
             <span>
               {entry.adminName} {before}{" "}
-              {deleted.has(entry.targetId) ? <strong>{entry.targetName}</strong> : <Link to={`/admin/users/${entry.targetId}`}>{entry.targetName}</Link>}
+              {deleted.has(entry.targetId) ? (
+                <strong>{entry.targetName}</strong>
+              ) : (
+                <Link to={`/admin/users/${entry.targetId}`}>{entry.targetName}</Link>
+              )}
               {after && ` ${after}`}
             </span>
             <small>{dateTime(entry.createdAt)}</small>
@@ -35,22 +39,33 @@ export function AdminLog({ entries }: { entries: AdminLogEntry[] }) {
 }
 
 // Days are counted in UTC, so format them that way too.
-const day = (date: string) => new Date(date).toLocaleDateString([], { month: "short", day: "numeric", timeZone: "UTC" });
+const day = (date: string) =>
+  new Date(date).toLocaleDateString([], { month: "short", day: "numeric", timeZone: "UTC" });
 
 export function SignupChart({ signups }: { signups: AdminStats["signups"] }) {
   const most = Math.max(1, ...signups.map((s) => s.count));
   const total = signups.reduce((sum, s) => sum + s.count, 0);
   return (
     <>
-      <div className="columns-chart" role="img" aria-label={`${number(total)} sign-ups in the last ${signups.length} days, at most ${number(most)} in a day`}>
+      <div
+        className="columns-chart"
+        role="img"
+        aria-label={`${number(total)} sign-ups in the last ${signups.length} days, at most ${number(most)} in a day`}
+      >
         {signups.map(({ date, count }) => (
           <div key={date}>
             <i style={{ height: `${(count / most) * 100}%` }} />
-            <span>{day(date)}: <strong>{number(count)}</strong></span>
+            <span>
+              {day(date)}: <strong>{number(count)}</strong>
+            </span>
           </div>
         ))}
       </div>
-      <div className="chart-ends"><small>{day(signups[0]!.date)}</small><small>Busiest day: {number(Math.max(...signups.map((s) => s.count)))}</small><small>Today (UTC)</small></div>
+      <div className="chart-ends">
+        <small>{day(signups[0]!.date)}</small>
+        <small>Busiest day: {number(Math.max(...signups.map((s) => s.count)))}</small>
+        <small>Today (UTC)</small>
+      </div>
     </>
   );
 }

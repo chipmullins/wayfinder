@@ -3,7 +3,18 @@ import { accountData, publicData, publicLists } from "./data.js";
 import { sampleIcon } from "./icon.js";
 
 const key = (n: string) => `${n.repeat(8)}-AAAA-AAAA-AAAA-${"A".repeat(20)}-AAAA-AAAA-AAAA-${"A".repeat(12)}`;
-const ALL = ["account", "builds", "characters", "guilds", "inventories", "progression", "pvp", "tradingpost", "unlocks", "wallet"];
+const ALL = [
+  "account",
+  "builds",
+  "characters",
+  "guilds",
+  "inventories",
+  "progression",
+  "pvp",
+  "tradingpost",
+  "unlocks",
+  "wallet",
+];
 
 export const mockKeys: Record<string, string[]> = {
   [key("A")]: ALL,
@@ -34,7 +45,8 @@ export function createMockApi() {
     if (publicData[kind]) {
       if (!req.query.ids) return void res.json(publicData[kind].map((entry) => entry.id));
       const ids = String(req.query.ids).split(",");
-      if (ids.length > 200) return void res.status(400).json({ text: "id list too long; this endpoint is limited to 200 ids at once" });
+      if (ids.length > 200)
+        return void res.status(400).json({ text: "id list too long; this endpoint is limited to 200 ids at once" });
       const found = publicData[kind].filter((entry) => ids.includes(String(entry.id)));
       if (!found.length) return void res.status(404).json({ text: "all ids provided are invalid" });
       return void res.status(found.length < ids.length ? 206 : 200).json(found);
@@ -44,12 +56,15 @@ export function createMockApi() {
     if (req.path === "/v2/tokeninfo") return void res.json({ id: "TOKEN", name: "Mistlog", permissions });
     const entry = accountData[req.path];
     if (!entry) return void res.status(404).json({ text: "no such endpoint" });
-    if (entry.needs && !permissions.includes(entry.needs)) return void res.status(403).json({ text: `requires scope ${entry.needs}` });
+    if (entry.needs && !permissions.includes(entry.needs))
+      return void res.status(403).json({ text: `requires scope ${entry.needs}` });
     const body = changed.get(req.path) ?? entry.body();
     if (req.query.page === undefined) return void res.json(body);
     const size = Number(req.query.page_size);
     const start = Number(req.query.page) * size;
-    res.set("X-Page-Total", String(Math.ceil((body as unknown[]).length / size) || 1)).json((body as unknown[]).slice(start, start + size));
+    res
+      .set("X-Page-Total", String(Math.ceil((body as unknown[]).length / size) || 1))
+      .json((body as unknown[]).slice(start, start + size));
   });
   return { app, requests, broken, changed };
 }

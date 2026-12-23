@@ -5,7 +5,6 @@ import { eventIds, events } from "../events/schedule.js";
 import { db } from "../lib/db.js";
 import { HttpError } from "../lib/errors.js";
 
-/** The timer works without an account. */
 export const eventRoutes = Router();
 
 eventRoutes.get("/", async (req, res) => {

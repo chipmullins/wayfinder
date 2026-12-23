@@ -28,19 +28,33 @@ export function ResetPassword() {
         {reset.isSuccess ? (
           <>
             <Notice>Your password is changed and other devices are signed out.</Notice>
-            <Link className="button primary" to="/">Go to sign in</Link>
+            <Link className="button primary" to="/">
+              Go to sign in
+            </Link>
           </>
         ) : token ? (
           <form className="form" onSubmit={onSubmit}>
             <label>
               New password
-              <input name="newPassword" type="password" required minLength={10} maxLength={200} autoComplete="new-password" aria-describedby="password-hint" />
+              <input
+                name="newPassword"
+                type="password"
+                required
+                minLength={10}
+                maxLength={200}
+                autoComplete="new-password"
+                aria-describedby="password-hint"
+              />
               <small id="password-hint">At least 10 characters. Don't reuse your Guild Wars 2 password.</small>
             </label>
             {reset.isError && <Notice tone="error">{reset.error.message}</Notice>}
-            <button className="button primary" disabled={reset.isPending}>Save password</button>
+            <button className="button primary" disabled={reset.isPending}>
+              Save password
+            </button>
           </form>
-        ) : <Notice tone="error">This link is incomplete. Copy the whole link and try again.</Notice>}
+        ) : (
+          <Notice tone="error">This link is incomplete. Copy the whole link and try again.</Notice>
+        )}
       </main>
     </div>
   );

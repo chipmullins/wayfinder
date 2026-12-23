@@ -46,18 +46,22 @@ function once<T>(key: string, run: () => Promise<T>): Promise<T> {
 
 async function save(kind: string, entries: { id: string; data: unknown }[]) {
   if (!entries.length) return;
-  const rows = entries.map((e) => Prisma.sql`(${kind}, ${e.id}, ${e.data === null ? null : JSON.stringify(e.data)}::jsonb, now())`);
+  const rows = entries.map(
+    (e) => Prisma.sql`(${kind}, ${e.id}, ${e.data === null ? null : JSON.stringify(e.data)}::jsonb, now())`,
+  );
   await db.$executeRaw`
     INSERT INTO "GameData" ("kind", "id", "data", "fetchedAt") VALUES ${Prisma.join(rows)}
     ON CONFLICT ("kind", "id") DO UPDATE SET "data" = EXCLUDED."data", "fetchedAt" = EXCLUDED."fetchedAt"`;
 }
 
 async function fetchBatch(kind: GameDataKind, ids: string[]) {
-  const found = await gw2Get<{ id: number | string }[]>(`/v2/${kind}`, { params: { ids: ids.join(",") } }).catch((err) => {
-    // 404 means none of these ids exist.
-    if (err instanceof Gw2Error && err.status === 404) return [];
-    throw err;
-  });
+  const found = await gw2Get<{ id: number | string }[]>(`/v2/${kind}`, { params: { ids: ids.join(",") } }).catch(
+    (err) => {
+      // 404 means none of these ids exist.
+      if (err instanceof Gw2Error && err.status === 404) return [];
+      throw err;
+    },
+  );
   const byId = new Map(found.map((entry) => [String(entry.id), entry]));
   const entries = ids.map((id) => ({ id, data: byId.get(id) ?? null }));
   await save(kind, entries);
@@ -65,7 +69,10 @@ async function fetchBatch(kind: GameDataKind, ids: string[]) {
 }
 
 /** Looks ids up in our own database first and only asks the API for what's missing or out of date. */
-export async function lookup<K extends GameDataKind>(kind: K, wanted: Iterable<number | string>): Promise<Map<string, Kinds[K]>> {
+export async function lookup<K extends GameDataKind>(
+  kind: K,
+  wanted: Iterable<number | string>,
+): Promise<Map<string, Kinds[K]>> {
   const ids = [...new Set([...wanted].map(String))].sort();
   const result = new Map<string, Kinds[K]>();
   if (!ids.length) return result;
@@ -94,7 +101,6 @@ export async function lookup<K extends GameDataKind>(kind: K, wanted: Iterable<n
   return result;
 }
 
-/** The list of every id of a kind, such as all world bosses. */
 export async function listIds(kind: string): Promise<string[]> {
   const row = await db.gameData.findUnique({ where: { kind_id: { kind: "ids", id: kind } } });
   if (row?.data && Date.now() - row.fetchedAt.getTime() < DAY) return row.data as string[];
@@ -116,7 +122,8 @@ export async function lookupAll<K extends GameDataKind>(kind: K): Promise<Kinds[
 
 /** Fetches the big shared lists up front, so the first player to sign in doesn't wait for them. */
 export async function warmUp() {
-  for (const kind of ["currencies", "achievements/groups", "achievements/categories", "achievements"] as const) await lookupAll(kind);
+  for (const kind of ["currencies", "achievements/groups", "achievements/categories", "achievements"] as const)
+    await lookupAll(kind);
 }
 
 export async function guild(id: string): Promise<Gw2.Guild | null> {

@@ -3,7 +3,10 @@ import { createContext, useContext } from "react";
 import type { Account, EventSchedule, User } from "./types";
 
 export class ApiError extends Error {
-  constructor(readonly status: number, message: string) {
+  constructor(
+    readonly status: number,
+    message: string,
+  ) {
     super(message);
   }
 }
@@ -37,9 +40,9 @@ export const queryClient = new QueryClient({
   },
 });
 
-export const useMe = () => useQuery({ queryKey: ["me"], queryFn: () => api<{ user: User | null }>("/auth/me"), staleTime: Infinity });
+export const useMe = () =>
+  useQuery({ queryKey: ["me"], queryFn: () => api<{ user: User | null }>("/auth/me"), staleTime: Infinity });
 
-/** Drops everything loaded for the previous player before switching. */
 export function setMe(user: User | null) {
   queryClient.setQueryData(["me"], { user });
   queryClient.removeQueries({ predicate: (query) => query.queryKey[0] !== "me" });
@@ -54,7 +57,12 @@ export const useAccounts = (enabled: boolean) =>
     refetchInterval: 60_000,
   });
 
-interface Selected { user: User; account: Account; accounts: Account[]; select(id: string): void }
+interface Selected {
+  user: User;
+  account: Account;
+  accounts: Account[];
+  select(id: string): void;
+}
 export const SelectedAccount = createContext<Selected | null>(null);
 export function useSelected(): Selected {
   const value = useContext(SelectedAccount);
@@ -74,7 +82,6 @@ export function usePlayerData<T>(path: string) {
 }
 
 let clockOffset = 0;
-/** The time according to the server, in case this computer's clock is off. */
 export const serverNow = () => Date.now() + clockOffset;
 
 export const useEvents = () =>
@@ -92,8 +99,14 @@ export const useEvents = () =>
 
 export async function trackEvent(eventId: string, tracked: boolean) {
   const set = (on: boolean) =>
-    queryClient.setQueryData<EventSchedule>(["events"], (old) =>
-      old && { ...old, tracked: on ? [...new Set([...old.tracked, eventId])] : old.tracked.filter((id) => id !== eventId) });
+    queryClient.setQueryData<EventSchedule>(
+      ["events"],
+      (old) =>
+        old && {
+          ...old,
+          tracked: on ? [...new Set([...old.tracked, eventId])] : old.tracked.filter((id) => id !== eventId),
+        },
+    );
   set(tracked);
   try {
     await api(`/events/${eventId}/tracked`, "PUT", { tracked });

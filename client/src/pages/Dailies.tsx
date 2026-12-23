@@ -12,7 +12,11 @@ export function DailiesPage() {
     <Loaded query={query}>
       {(data) => (
         <>
-          <PageTitle note={`Daily reset in ${roughly(data.resets.daily - now)}. Weekly reset in ${roughly(data.resets.weekly - now)}.`}>Dailies</PageTitle>
+          <PageTitle
+            note={`Daily reset in ${roughly(data.resets.daily - now)}. Weekly reset in ${roughly(data.resets.weekly - now)}.`}
+          >
+            Dailies
+          </PageTitle>
           {data.problem && <Notice>{data.problem}</Notice>}
           <div className="grid two">
             <VaultCard vault={data.vault} />
@@ -22,7 +26,9 @@ export function DailiesPage() {
               <Checklist title="Time-gated crafting" items={data.dailyCrafting} />
             </Card>
           </div>
-          <p className="muted">Raids and dungeon paths are on the <Link to="/weeklies">Weeklies</Link> page.</p>
+          <p className="muted">
+            Raids and dungeon paths are on the <Link to="/weeklies">Weeklies</Link> page.
+          </p>
         </>
       )}
     </Loaded>

@@ -2,8 +2,18 @@ import { createECDH, hkdfSync } from "node:crypto";
 import { sendNotification } from "web-push";
 import { config } from "../config.js";
 
-export interface Alert { title: string; body: string; tag: string; url: string; expires: number }
-export interface Device { endpoint: string; p256dh: string; auth: string }
+export interface Alert {
+  title: string;
+  body: string;
+  tag: string;
+  url: string;
+  expires: number;
+}
+export interface Device {
+  endpoint: string;
+  p256dh: string;
+  auth: string;
+}
 
 /**
  * Push services want every message signed by the same key pair. It's derived from the
@@ -21,7 +31,12 @@ export const publicKey = keys.publicKey;
 // Push services want a way to reach whoever runs the server. A local copy has no public address to give.
 const subject = config.APP_ORIGIN.startsWith("https:") ? config.APP_ORIGIN : "mailto:nobody@example.com";
 
-const PUSH_HOSTS = [/^fcm\.googleapis\.com$/, /\.push\.services\.mozilla\.com$/, /\.notify\.windows\.com$/, /\.push\.apple\.com$/];
+const PUSH_HOSTS = [
+  /^fcm\.googleapis\.com$/,
+  /\.push\.services\.mozilla\.com$/,
+  /\.notify\.windows\.com$/,
+  /\.push\.apple\.com$/,
+];
 
 /** Browsers tell us where to send alerts, so only accept the browser makers' own servers. */
 export function isPushService(endpoint: string): boolean {
@@ -33,13 +48,17 @@ export function isPushService(endpoint: string): boolean {
 /** Returns false when the browser has cancelled its subscription, so it can be forgotten. */
 export async function push(device: Device, alert: Alert): Promise<boolean> {
   try {
-    await sendNotification({ endpoint: device.endpoint, keys: { p256dh: device.p256dh, auth: device.auth } }, JSON.stringify(alert), {
-      vapidDetails: { subject, ...keys },
-      // No use telling someone about an event that's over.
-      TTL: Math.max(0, Math.round((alert.expires - Date.now()) / 1000)),
-      urgency: "high",
-      timeout: 10_000,
-    });
+    await sendNotification(
+      { endpoint: device.endpoint, keys: { p256dh: device.p256dh, auth: device.auth } },
+      JSON.stringify(alert),
+      {
+        vapidDetails: { subject, ...keys },
+        // No use telling someone about an event that's over.
+        TTL: Math.max(0, Math.round((alert.expires - Date.now()) / 1000)),
+        urgency: "high",
+        timeout: 10_000,
+      },
+    );
     return true;
   } catch (err) {
     const status = (err as { statusCode?: number }).statusCode;

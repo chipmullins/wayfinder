@@ -30,7 +30,10 @@ const SYNC_COOLDOWN = 60_000;
 const apiKey = z
   .string()
   .trim()
-  .regex(/^[0-9A-F]{8}(-[0-9A-F]{4}){3}-[0-9A-F]{20}(-[0-9A-F]{4}){3}-[0-9A-F]{12}$/i, "That doesn't look like a GW2 API key.");
+  .regex(
+    /^[0-9A-F]{8}(-[0-9A-F]{4}){3}-[0-9A-F]{20}(-[0-9A-F]{4}){3}-[0-9A-F]{12}$/i,
+    "That doesn't look like a GW2 API key.",
+  );
 
 const summary = (account: Gw2Account) => ({
   id: account.id,
@@ -123,9 +126,7 @@ accounts.post("/:accountId/sync", async (req, res) => {
 });
 
 accounts.get("/:accountId/overview", async (req, res) => {
-  const snapshots = await snapshotsFor(req, [
-    ...dailyKinds, "achievements", "masteryPoints", "characters", "wallet",
-  ]);
+  const snapshots = await snapshotsFor(req, [...dailyKinds, "achievements", "masteryPoints", "characters", "wallet"]);
   const account = snapshots.get("account");
   const tracked = await trackedBy(req.user!.id);
   const [points, near, checklist, currencies, characters] = await Promise.all([
@@ -174,10 +175,15 @@ accounts.get("/:accountId/storage", async (req, res) => {
   const [bank, shared, stacks, categories] = await Promise.all([
     stackViews(snapshots.get("bank") ?? []),
     stackViews(snapshots.get("sharedInventory") ?? []),
-    stackViews((materials ?? []).map(({ id, count, binding }) => ({ id, count, binding: binding as "Account" | undefined }))),
+    stackViews(
+      (materials ?? []).map(({ id, count, binding }) => ({ id, count, binding: binding as "Account" | undefined })),
+    ),
     materials ? lookupAll("materials") : [],
   ]);
-  const inCategory = Map.groupBy(stacks.map((stack, i) => ({ stack: stack!, category: materials![i]!.category })), (m) => m.category);
+  const inCategory = Map.groupBy(
+    stacks.map((stack, i) => ({ stack: stack!, category: materials![i]!.category })),
+    (m) => m.category,
+  );
   const names = new Map(categories.map((category) => [category.id, category]));
   res.json({
     problem: problem(snapshots.error("bank")),
@@ -217,7 +223,12 @@ accounts.get("/:accountId/wallet", async (req, res) => {
 
 accounts.get("/:accountId/value", async (req, res) => {
   const snapshots = await snapshotsFor(req, valueKinds);
-  const errors = [snapshots.error("bank"), snapshots.error("characters"), snapshots.error("wallet"), snapshots.error("tpDelivery")];
+  const errors = [
+    snapshots.error("bank"),
+    snapshots.error("characters"),
+    snapshots.error("wallet"),
+    snapshots.error("tpDelivery"),
+  ];
   res.json({ problem: problem(errors.find(Boolean) ?? null), ...(await accountValue(snapshots)) });
 });
 

@@ -9,7 +9,8 @@ import { HttpError } from "../lib/errors.js";
 
 const MAX_DEVICES = 10;
 
-const base64url = (bytes: number) => z.base64url().refine((v) => Buffer.from(v, "base64url").length === bytes, "That browser's alert keys look wrong.");
+const base64url = (bytes: number) =>
+  z.base64url().refine((v) => Buffer.from(v, "base64url").length === bytes, "That browser's alert keys look wrong.");
 const endpoint = z.string().max(1000).refine(isPushService, "Alerts don't work in this browser.");
 const device = z.object({
   endpoint,
@@ -50,8 +51,16 @@ const testLimit = rateLimit({
 
 alertRoutes.post("/test", testLimit, async (req, res) => {
   const body = z.object({ endpoint: z.string().max(1000) }).parse(req.body);
-  const found = await db.pushDevice.findFirst({ where: { endpoint: body.endpoint, session: { userId: req.user!.id } } });
+  const found = await db.pushDevice.findFirst({
+    where: { endpoint: body.endpoint, session: { userId: req.user!.id } },
+  });
   if (!found) throw new HttpError(404, "Alerts aren't on in this browser.");
-  await sendTo(found, { title: "Alerts are on", body: "Mistlog will tell you before your starred events.", tag: "test", url: "/events", expires: Date.now() + 60_000 });
+  await sendTo(found, {
+    title: "Alerts are on",
+    body: "Mistlog will tell you before your starred events.",
+    tag: "test",
+    url: "/events",
+    expires: Date.now() + 60_000,
+  });
   res.json({ ok: true });
 });

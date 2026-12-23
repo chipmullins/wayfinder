@@ -21,17 +21,23 @@ const signIn = z.object({ email, password: givenPassword });
 const changePassword = z.object({ currentPassword: givenPassword, newPassword });
 const resetPassword = z.object({ token: z.string().min(1).max(100), newPassword });
 
-const publicUser = (user: User) => ({ id: user.id, email: user.email, displayName: user.displayName, isAdmin: user.isAdmin });
-
-const limitAttempts = () => rateLimit({
-  windowMs: 15 * 60_000,
-  limit: 20,
-  skipSuccessfulRequests: true,
-  standardHeaders: true,
-  legacyHeaders: false,
-  keyGenerator: (req) => req.user?.id ?? ipKeyGenerator(req.ip ?? ""),
-  message: { error: "Too many attempts. Try again in a few minutes." },
+const publicUser = (user: User) => ({
+  id: user.id,
+  email: user.email,
+  displayName: user.displayName,
+  isAdmin: user.isAdmin,
 });
+
+const limitAttempts = () =>
+  rateLimit({
+    windowMs: 15 * 60_000,
+    limit: 20,
+    skipSuccessfulRequests: true,
+    standardHeaders: true,
+    legacyHeaders: false,
+    keyGenerator: (req) => req.user?.id ?? ipKeyGenerator(req.ip ?? ""),
+    message: { error: "Too many attempts. Try again in a few minutes." },
+  });
 
 export function authRoutes() {
   const auth = Router();
@@ -96,7 +102,8 @@ export function authRoutes() {
 
   auth.delete("/me", requireUser, attempts, async (req, res) => {
     const { password } = z.object({ password: givenPassword }).parse(req.body);
-    if (!(await checkPassword(req.user!.passwordHash, password))) throw new HttpError(403, "That password isn't right.");
+    if (!(await checkPassword(req.user!.passwordHash, password)))
+      throw new HttpError(403, "That password isn't right.");
     await db.user.delete({ where: { id: req.user!.id } });
     await endSession(req, res);
     res.json({ ok: true });

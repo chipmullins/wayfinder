@@ -1,7 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { change, dayTicks, dayTime, inRange, segments, ticks } from "./chart";
 
-const points = (...days: number[]) => days.map((day) => ({ day: `2026-12-${String(day).padStart(2, "0")}`, value: day }));
+const points = (...days: number[]) =>
+  days.map((day) => ({ day: `2026-12-${String(day).padStart(2, "0")}`, value: day }));
 
 describe("chart maths", () => {
   it("picks round ticks that cover the data", () => {
@@ -17,7 +18,11 @@ describe("chart maths", () => {
     }
   });
   it("marks the stretches with missed days", () => {
-    expect(segments(points(1, 2, 3, 7, 8)).map((s) => [s.points.length, s.missed])).toEqual([[3, false], [2, true], [2, false]]);
+    expect(segments(points(1, 2, 3, 7, 8)).map((s) => [s.points.length, s.missed])).toEqual([
+      [3, false],
+      [2, true],
+      [2, false],
+    ]);
     expect(segments(points(1))).toEqual([]);
   });
   it("labels the last day and never repeats one", () => {

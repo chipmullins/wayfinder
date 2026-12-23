@@ -28,7 +28,11 @@ const noNames: StepNames = () => "";
 async function stepNames(achievements: Iterable<Achievement>): Promise<StepNames> {
   const steps = [...achievements].flatMap((achievement) => achievement.bits ?? []).filter((step) => !step.text);
   const ids = (type: string) => steps.flatMap((step) => (step.type === type && step.id ? [step.id] : []));
-  const [items, skins, minis] = await Promise.all([lookup("items", ids("Item")), lookup("skins", ids("Skin")), lookup("minis", ids("Minipet"))]);
+  const [items, skins, minis] = await Promise.all([
+    lookup("items", ids("Item")),
+    lookup("skins", ids("Skin")),
+    lookup("minis", ids("Minipet")),
+  ]);
   const sources: Record<string, Map<string, { name: string }>> = { Item: items, Skin: skins, Minipet: minis };
   return (step) => sources[step.type]?.get(String(step.id))?.name ?? "";
 }
@@ -84,7 +88,10 @@ export async function achievementPoints(snapshots: Snapshots): Promise<number | 
   const progress = snapshots.get("achievements");
   const account = snapshots.get("account");
   if (!progress || !account) return null;
-  const known = await lookup("achievements", progress.map((entry) => entry.id));
+  const known = await lookup(
+    "achievements",
+    progress.map((entry) => entry.id),
+  );
   // Showing a wrong total is worse than showing none.
   if (progress.length && known.size === 0) return null;
   let total = (account.daily_ap ?? 0) + (account.monthly_ap ?? 0);
@@ -95,15 +102,21 @@ export async function achievementPoints(snapshots: Snapshots): Promise<number | 
   return total;
 }
 
-/** Unfinished achievements, closest to done first. */
-export async function almostDone(snapshots: Snapshots, tracked: Set<number>, limit: number): Promise<AchievementView[]> {
+export async function almostDone(
+  snapshots: Snapshots,
+  tracked: Set<number>,
+  limit: number,
+): Promise<AchievementView[]> {
   const candidates = (snapshots.get("achievements") ?? [])
     .filter((entry) => !entry.done && (entry.current ?? 0) > 0 && (entry.max ?? 0) > 1)
     .map((entry) => ({ entry, share: entry.current! / entry.max! }))
     .filter(({ share }) => share < 1)
     .sort((a, b) => b.share - a.share)
     .slice(0, limit * 5);
-  const known = await lookup("achievements", candidates.map(({ entry }) => entry.id));
+  const known = await lookup(
+    "achievements",
+    candidates.map(({ entry }) => entry.id),
+  );
   return candidates
     .flatMap(({ entry }) => {
       const achievement = known.get(String(entry.id));
@@ -117,7 +130,10 @@ const idsOf = (achievements: (number | { id: number })[]) =>
   achievements.map((entry) => (typeof entry === "number" ? entry : entry.id));
 
 export async function achievementGroups(snapshots: Snapshots) {
-  const [groups, categories] = await Promise.all([lookupAll("achievements/groups"), lookupAll("achievements/categories")]);
+  const [groups, categories] = await Promise.all([
+    lookupAll("achievements/groups"),
+    lookupAll("achievements/categories"),
+  ]);
   const progress = progressMap(snapshots);
   const byId = new Map(categories.map((category) => [category.id, category]));
   return groups

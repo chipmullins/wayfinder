@@ -1,7 +1,6 @@
 import { iconUrl } from "../gw2/icons.js";
 import type { Fact, Item, Skill, Trait } from "../gw2/types.js";
 
-/** What a hover card says about an item, beyond its name and description. */
 export interface ItemDetails {
   attributes: { name: string; value: string }[];
   effects: string[];
@@ -14,7 +13,6 @@ export interface FactView {
   icon: string | null;
   text: string;
   value: string | null;
-  /** What a boon or condition does. */
   note?: string;
 }
 
@@ -44,7 +42,11 @@ function duration(seconds: number): string {
   return minutes < 60 ? `${decimal(minutes, 1)}m` : `${decimal(minutes / 60, 1)}h`;
 }
 
-const lines = (text: string | undefined) => plainText(text).split("\n").map((line) => line.trim()).filter(Boolean);
+const lines = (text: string | undefined) =>
+  plainText(text)
+    .split("\n")
+    .map((line) => line.trim())
+    .filter(Boolean);
 
 function bindingNote(flags: string[], binding?: string, boundTo?: string): string | null {
   if (binding === "Character") return boundTo ? `Soulbound to ${boundTo}` : "Soulbound";
@@ -64,7 +66,11 @@ export function itemDetails(
   const details = item?.details ?? {};
   const infix = details.infix_upgrade;
   const attributes: ItemDetails["attributes"] = [];
-  if (details.max_power) attributes.push({ name: "Weapon strength", value: `${decimal(details.min_power ?? 0)} to ${decimal(details.max_power)}` });
+  if (details.max_power)
+    attributes.push({
+      name: "Weapon strength",
+      value: `${decimal(details.min_power ?? 0)} to ${decimal(details.max_power)}`,
+    });
   if (details.defense) attributes.push({ name: "Defense", value: decimal(details.defense) });
 
   // Sigils and infusions describe the same bonus in words, so listing both would repeat it.
@@ -72,9 +78,11 @@ export function itemDetails(
   const isUpgrade = item?.type === "UpgradeComponent";
   if (chosen) {
     // Postgres doesn't keep the order of JSON keys, so put the main attribute first again.
-    for (const [name, value] of Object.entries(chosen).sort((a, b) => b[1] - a[1])) attributes.push({ name: attributeName(name), value: `+${value}` });
+    for (const [name, value] of Object.entries(chosen).sort((a, b) => b[1] - a[1]))
+      attributes.push({ name: attributeName(name), value: `+${value}` });
   } else if (!isUpgrade || !effects.length) {
-    for (const { attribute, modifier } of infix?.attributes ?? []) attributes.push({ name: attributeName(attribute), value: `+${modifier}` });
+    for (const { attribute, modifier } of infix?.attributes ?? [])
+      attributes.push({ name: attributeName(attribute), value: `+${modifier}` });
   }
 
   const flags = item?.flags ?? [];
@@ -94,28 +102,49 @@ export function itemDetails(
 
 function factView(fact: Fact): FactView | null {
   const text = plainText(fact.text);
-  const view = (label: string, value: string | null = null) => (label ? { icon: iconUrl(fact.icon), text: label, value } : null);
-  const amount = fact.value === undefined ? null : typeof fact.value === "number" ? decimal(fact.value) : String(fact.value);
+  const view = (label: string, value: string | null = null) =>
+    label ? { icon: iconUrl(fact.icon), text: label, value } : null;
+  const amount =
+    fact.value === undefined ? null : typeof fact.value === "number" ? decimal(fact.value) : String(fact.value);
   switch (fact.type) {
     case "Buff":
     case "PrefixedBuff": {
       const status = [fact.prefix?.status, fact.status].filter(Boolean).join(" ") || text;
       const stacks = fact.apply_count && fact.apply_count > 1 ? `${fact.apply_count}× ` : "";
-      return { icon: iconUrl(fact.icon), text: `${stacks}${status}`, value: fact.duration ? duration(fact.duration) : null, note: plainText(fact.description) || undefined };
+      return {
+        icon: iconUrl(fact.icon),
+        text: `${stacks}${status}`,
+        value: fact.duration ? duration(fact.duration) : null,
+        note: plainText(fact.description) || undefined,
+      };
     }
     case "Damage": {
       const hits = fact.hit_count && fact.hit_count > 1 ? ` (${fact.hit_count} hits)` : "";
-      return view(`${text || "Damage"}${hits}`, fact.dmg_multiplier ? `${decimal(fact.dmg_multiplier * (fact.hit_count ?? 1))}× power` : null);
+      return view(
+        `${text || "Damage"}${hits}`,
+        fact.dmg_multiplier ? `${decimal(fact.dmg_multiplier * (fact.hit_count ?? 1))}× power` : null,
+      );
     }
     case "AttributeAdjust":
       // A heal's amount uses this type too, and isn't a bonus to an attribute.
-      return view(text || attributeName(fact.target ?? ""), amount && (Number(fact.value) > 0 && !/^heal/i.test(text) ? `+${amount}` : amount));
+      return view(
+        text || attributeName(fact.target ?? ""),
+        amount && (Number(fact.value) > 0 && !/^heal/i.test(text) ? `+${amount}` : amount),
+      );
     case "BuffConversion":
-      return view(`${attributeName(fact.source ?? "")} to ${attributeName(fact.target ?? "")}`, fact.percent === undefined ? null : `${decimal(fact.percent)}%`);
+      return view(
+        `${attributeName(fact.source ?? "")} to ${attributeName(fact.target ?? "")}`,
+        fact.percent === undefined ? null : `${decimal(fact.percent)}%`,
+      );
     case "ComboField":
       return view(text || "Combo field", fact.field_type ?? null);
     case "ComboFinisher":
-      return view(text || "Combo finisher", [spaced(fact.finisher_type ?? ""), fact.percent && fact.percent < 100 ? `${fact.percent}%` : ""].filter(Boolean).join(", ") || null);
+      return view(
+        text || "Combo finisher",
+        [spaced(fact.finisher_type ?? ""), fact.percent && fact.percent < 100 ? `${fact.percent}%` : ""]
+          .filter(Boolean)
+          .join(", ") || null,
+      );
     case "Recharge":
       return view(text || "Recharge", typeof fact.value === "number" ? duration(fact.value) : null);
     case "Time":
@@ -131,12 +160,18 @@ function factView(fact: Fact): FactView | null {
     case "Unblockable":
       return view(text || "Unblockable");
     default:
-      return view(text, fact.percent !== undefined ? `${decimal(fact.percent)}%` : typeof fact.value === "boolean" ? null : amount);
+      return view(
+        text,
+        fact.percent !== undefined ? `${decimal(fact.percent)}%` : typeof fact.value === "boolean" ? null : amount,
+      );
   }
 }
 
 /** Facts for a skill or trait, with the changes made by the traits picked in the same build. */
-export function facts({ facts: base = [], traited_facts: traited = [] }: Pick<Skill, "facts" | "traited_facts">, traits: Set<number>): FactView[] {
+export function facts(
+  { facts: base = [], traited_facts: traited = [] }: Pick<Skill, "facts" | "traited_facts">,
+  traits: Set<number>,
+): FactView[] {
   const list: Fact[] = [...base];
   for (const fact of traited) {
     if (!traits.has(fact.requires_trait)) continue;
@@ -151,7 +186,8 @@ export function facts({ facts: base = [], traited_facts: traited = [] }: Pick<Sk
     // The API lists a fact once per game mode when they differ, without saying which is which.
     const same = views.get(view.text);
     if (!same) views.set(view.text, view);
-    else if (view.value && !same.value?.split(" / ").includes(view.value)) same.value = same.value ? `${same.value} / ${view.value}` : view.value;
+    else if (view.value && !same.value?.split(" / ").includes(view.value))
+      same.value = same.value ? `${same.value} / ${view.value}` : view.value;
   }
   return [...views.values()];
 }

@@ -36,13 +36,28 @@ export function App() {
   const me = useMe();
   const { pathname } = useLocation();
   if (pathname === "/reset") return <ResetPassword />;
-  if (me.isPending) return <main className="alone"><Loading /></main>;
-  if (me.isError) return <main className="alone"><Notice tone="error">{me.error.message}</Notice><button className="button" onClick={() => void me.refetch()}>Try again</button></main>;
+  if (me.isPending)
+    return (
+      <main className="alone">
+        <Loading />
+      </main>
+    );
+  if (me.isError)
+    return (
+      <main className="alone">
+        <Notice tone="error">{me.error.message}</Notice>
+        <button className="button" onClick={() => void me.refetch()}>
+          Try again
+        </button>
+      </main>
+    );
   const user = me.data.user;
   if (!user) {
     return (
       <Routes>
-        <Route path="/events" element={<PublicShell />}><Route index element={<Events />} /></Route>
+        <Route path="/events" element={<PublicShell />}>
+          <Route index element={<Events />} />
+        </Route>
         <Route path="*" element={<Welcome />} />
       </Routes>
     );
@@ -55,15 +70,34 @@ function SignedIn({ user }: { user: User }) {
   const [selectedId, setSelectedId] = useState(() => localStorage.getItem(SELECTED_KEY));
   const account = accounts.data?.find((a) => a.id === selectedId) ?? accounts.data?.[0];
   const selected = useMemo(
-    () => account && {
-      user, account, accounts: accounts.data!,
-      select: (id: string) => { localStorage.setItem(SELECTED_KEY, id); setSelectedId(id); },
-    },
+    () =>
+      account && {
+        user,
+        account,
+        accounts: accounts.data!,
+        select: (id: string) => {
+          localStorage.setItem(SELECTED_KEY, id);
+          setSelectedId(id);
+        },
+      },
     [user, account, accounts.data],
   );
 
-  if (accounts.isPending) return <main className="alone"><Loading /></main>;
-  if (accounts.isError) return <main className="alone"><Notice tone="error">{accounts.error.message}</Notice><button className="button" onClick={() => void accounts.refetch()}>Try again</button></main>;
+  if (accounts.isPending)
+    return (
+      <main className="alone">
+        <Loading />
+      </main>
+    );
+  if (accounts.isError)
+    return (
+      <main className="alone">
+        <Notice tone="error">{accounts.error.message}</Notice>
+        <button className="button" onClick={() => void accounts.refetch()}>
+          Try again
+        </button>
+      </main>
+    );
   return (
     <SelectedAccount value={selected ?? null}>
       <Routes>
@@ -103,8 +137,18 @@ function SignedIn({ user }: { user: User }) {
 }
 
 const NAV = [
-  ["/", "Dashboard"], ["/plan", "What now?"], ["/goals", "Goals"], ["/events", "Event timer"], ["/dailies", "Dailies"], ["/weeklies", "Weeklies"], ["/characters", "Characters"],
-  ["/achievements", "Achievements"], ["/storage", "Bank & storage"], ["/wallet", "Wallet"], ["/value", "Account value"], ["/trading-post", "Trading Post"],
+  ["/", "Dashboard"],
+  ["/plan", "What now?"],
+  ["/goals", "Goals"],
+  ["/events", "Event timer"],
+  ["/dailies", "Dailies"],
+  ["/weeklies", "Weeklies"],
+  ["/characters", "Characters"],
+  ["/achievements", "Achievements"],
+  ["/storage", "Bank & storage"],
+  ["/wallet", "Wallet"],
+  ["/value", "Account value"],
+  ["/trading-post", "Trading Post"],
   ["/progress", "Progress"],
 ] as const;
 
@@ -118,27 +162,44 @@ function Shell() {
     <div className="page">
       <Wash />
       <header className="top">
-        <Link to="/" aria-label="Mistlog for Guild Wars 2, dashboard"><Logo /></Link>
+        <Link to="/" aria-label="Mistlog for Guild Wars 2, dashboard">
+          <Logo />
+        </Link>
         <Search />
         <div className="top-status">
           <ResetClock />
           <SyncButton account={account} />
           {accounts.length > 1 && (
             <select aria-label="GW2 account" value={account.id} onChange={(e) => select(e.target.value)}>
-              {accounts.map((a) => <option key={a.id} value={a.id}>{a.name}</option>)}
+              {accounts.map((a) => (
+                <option key={a.id} value={a.id}>
+                  {a.name}
+                </option>
+              ))}
             </select>
           )}
         </div>
       </header>
       <div className="columns">
         <nav aria-label="Main">
-          {NAV.map(([to, label]) => <NavLink key={to} to={to} end={to === "/"}>{label}</NavLink>)}
+          {NAV.map(([to, label]) => (
+            <NavLink key={to} to={to} end={to === "/"}>
+              {label}
+            </NavLink>
+          ))}
           <NavLink to="/settings">Settings</NavLink>
           {user.isAdmin && <NavLink to="/admin">Admin</NavLink>}
         </nav>
         <main>
-          {account.keyInvalid && <Notice>The GW2 API turned down the key for {account.name}. If you deleted it, <Link to="/connect">connect a new one</Link>. Otherwise Mistlog will try it again within the hour.</Notice>}
-          <ErrorBoundary key={pathname}><Outlet /></ErrorBoundary>
+          {account.keyInvalid && (
+            <Notice>
+              The GW2 API turned down the key for {account.name}. If you deleted it,{" "}
+              <Link to="/connect">connect a new one</Link>. Otherwise Mistlog will try it again within the hour.
+            </Notice>
+          )}
+          <ErrorBoundary key={pathname}>
+            <Outlet />
+          </ErrorBoundary>
         </main>
       </div>
       <Footer />
@@ -153,10 +214,26 @@ function PublicShell({ user }: { user?: User }) {
     <div className="page">
       <Wash />
       <header className="top">
-        <Link to="/" aria-label="Mistlog for Guild Wars 2, home"><Logo /></Link>
-        <div className="top-status"><ResetClock />{user?.isAdmin && <Link className="button" to="/admin">Admin</Link>}<Link className="button primary" to={user ? "/connect" : "/"}>{user ? "Connect your GW2 account" : "Sign in"}</Link></div>
+        <Link to="/" aria-label="Mistlog for Guild Wars 2, home">
+          <Logo />
+        </Link>
+        <div className="top-status">
+          <ResetClock />
+          {user?.isAdmin && (
+            <Link className="button" to="/admin">
+              Admin
+            </Link>
+          )}
+          <Link className="button primary" to={user ? "/connect" : "/"}>
+            {user ? "Connect your GW2 account" : "Sign in"}
+          </Link>
+        </div>
       </header>
-      <div className="columns single"><main><Outlet /></main></div>
+      <div className="columns single">
+        <main>
+          <Outlet />
+        </main>
+      </div>
       <Footer />
       {user && <Reminders />}
       <HoverCardLayer />
@@ -166,8 +243,21 @@ function PublicShell({ user }: { user?: User }) {
 
 export const Footer = () => (
   <footer className="footer">
-    <p>Mistlog is a free fan project. It isn't affiliated with or endorsed by ArenaNet or NCSOFT. Guild Wars 2, its icons and all game content belong to ArenaNet, LLC.</p>
-    <p>Event times follow the <a href="https://wiki.guildwars2.com/wiki/Event_timers" target="_blank" rel="noreferrer">Guild Wars 2 Wiki's event timers</a>. Mystic Forge recipes and vendor prices come from the <a href="https://wiki.guildwars2.com/wiki/Main_Page" target="_blank" rel="noreferrer">wiki</a> too.</p>
+    <p>
+      Mistlog is a free fan project. It isn't affiliated with or endorsed by ArenaNet or NCSOFT. Guild Wars 2, its icons
+      and all game content belong to ArenaNet, LLC.
+    </p>
+    <p>
+      Event times follow the{" "}
+      <a href="https://wiki.guildwars2.com/wiki/Event_timers" target="_blank" rel="noreferrer">
+        Guild Wars 2 Wiki's event timers
+      </a>
+      . Mystic Forge recipes and vendor prices come from the{" "}
+      <a href="https://wiki.guildwars2.com/wiki/Main_Page" target="_blank" rel="noreferrer">
+        wiki
+      </a>{" "}
+      too.
+    </p>
   </footer>
 );
 
@@ -183,8 +273,17 @@ function SyncButton({ account }: { account: Account }) {
     onSettled: () => queryClient.invalidateQueries({ queryKey: ["accounts"] }),
   });
   return (
-    <button className="status sync" disabled={sync.isPending} title={`Sync ${account.name}`} onClick={() => sync.mutate()}>
-      {sync.isPending ? "Syncing…" : sync.isError ? "Sync failed, try again" : `${account.name}, ${ago(account.lastSyncedAt, serverNow())}`}
+    <button
+      className="status sync"
+      disabled={sync.isPending}
+      title={`Sync ${account.name}`}
+      onClick={() => sync.mutate()}
+    >
+      {sync.isPending
+        ? "Syncing…"
+        : sync.isError
+          ? "Sync failed, try again"
+          : `${account.name}, ${ago(account.lastSyncedAt, serverNow())}`}
     </button>
   );
 }
@@ -198,7 +297,13 @@ function Search() {
   };
   return (
     <form className="search" role="search" onSubmit={submit}>
-      <input name="q" type="search" maxLength={80} aria-label="Search your items and achievements" placeholder="Search your items and achievements" />
+      <input
+        name="q"
+        type="search"
+        maxLength={80}
+        aria-label="Search your items and achievements"
+        placeholder="Search your items and achievements"
+      />
     </form>
   );
 }

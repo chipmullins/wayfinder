@@ -213,7 +213,6 @@ const objective = (id: number, title: string, track: string, acclaim: number, cu
   id, title, track, acclaim, progress_current: current, progress_complete: complete, claimed: current >= complete,
 });
 
-/** Player data by endpoint, with the permission each one needs. */
 export const accountData: Record<string, { needs?: string; body: () => unknown }> = {
   "/v2/account": {
     body: () => ({

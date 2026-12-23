@@ -3,11 +3,14 @@ import type { GameEvent } from "./types";
 const MINUTE = 60_000;
 const DAY = 86_400_000;
 
-export interface Occurrence { event: GameEvent; start: number; end: number }
+export interface Occurrence {
+  event: GameEvent;
+  start: number;
+  end: number;
+}
 
 const utcMidnight = (time: number) => Math.floor(time / DAY) * DAY;
 
-/** Every run of these events that overlaps the window, earliest first. */
 export function occurrences(events: GameEvent[], from: number, to: number): Occurrence[] {
   const found: Occurrence[] = [];
   // Start a day early, since something may have begun before midnight and still be going.
@@ -35,8 +38,9 @@ export function nextStart(event: GameEvent, now: number): number {
   return later ?? midnight + DAY + event.starts[0]! * MINUTE;
 }
 
-/** Runs whose reminder time falls in (since, now]. */
 export function dueReminders(events: GameEvent[], since: number, now: number, leadMinutes: number): Occurrence[] {
   const lead = leadMinutes * MINUTE;
-  return occurrences(events, since + lead, now + lead + 1).filter((run) => run.start > since + lead && run.start <= now + lead);
+  return occurrences(events, since + lead, now + lead + 1).filter(
+    (run) => run.start > since + lead && run.start <= now + lead,
+  );
 }

@@ -25,12 +25,31 @@ export async function stats(now = Date.now()) {
   const seen = (ms: number) => db.user.count({ where: { lastSeenAt: { gt: since(ms) } } });
   const joined = (ms: number) => db.user.count({ where: { createdAt: { gt: since(ms) } } });
   const firstDay = Math.floor(now / DAY) * DAY - (CHART_DAYS - 1) * DAY;
-  const [total, suspended, withAccount, online, day, week, month, newWeek, newMonth, signups, connected, badKeys, failing, size] = await Promise.all([
+  const [
+    total,
+    suspended,
+    withAccount,
+    online,
+    day,
+    week,
+    month,
+    newWeek,
+    newMonth,
+    signups,
+    connected,
+    badKeys,
+    failing,
+    size,
+  ] = await Promise.all([
     db.user.count(),
     db.user.count({ where: { suspendedAt: { not: null } } }),
     db.user.count({ where: { gw2Accounts: { some: {} } } }),
-    seen(ONLINE), seen(DAY), seen(7 * DAY), seen(30 * DAY),
-    joined(7 * DAY), joined(30 * DAY),
+    seen(ONLINE),
+    seen(DAY),
+    seen(7 * DAY),
+    seen(30 * DAY),
+    joined(7 * DAY),
+    joined(30 * DAY),
     db.$queryRaw<{ day: string; count: number }[]>(Prisma.sql`
       SELECT to_char("createdAt", 'YYYY-MM-DD') AS "day", count(*)::int AS "count" FROM "User"
       WHERE "createdAt" >= ${new Date(firstDay)} GROUP BY 1`),
@@ -63,8 +82,16 @@ export async function stats(now = Date.now()) {
   };
 }
 
-export async function listUsers({ q, filter, sort, page }: {
-  q: string; filter: (typeof FILTERS)[number]; sort: (typeof SORTS)[number]; page: number;
+export async function listUsers({
+  q,
+  filter,
+  sort,
+  page,
+}: {
+  q: string;
+  filter: (typeof FILTERS)[number];
+  sort: (typeof SORTS)[number];
+  page: number;
 }) {
   const filters: Record<typeof filter, Prisma.UserWhereInput> = {
     all: {},
@@ -78,7 +105,11 @@ export async function listUsers({ q, filter, sort, page }: {
     ...filters[filter],
     ...(q && { OR: [{ email: contains }, { displayName: contains }, { gw2Accounts: { some: { name: contains } } }] }),
   };
-  const orderBy = { newest: { createdAt: "desc" }, seen: { lastSeenAt: "desc" }, name: { displayName: "asc" } } as const;
+  const orderBy = {
+    newest: { createdAt: "desc" },
+    seen: { lastSeenAt: "desc" },
+    name: { displayName: "asc" },
+  } as const;
   const [total, users] = await Promise.all([
     db.user.count({ where }),
     db.user.findMany({
@@ -101,21 +132,26 @@ export async function userDetail(id: string) {
     db.user.findUnique({
       where: { id },
       include: {
-        gw2Accounts: { select: { id: true, name: true, permissions: true, keyInvalid: true, createdAt: true, lastSyncedAt: true }, orderBy: { createdAt: "asc" } },
+        gw2Accounts: {
+          select: { id: true, name: true, permissions: true, keyInvalid: true, createdAt: true, lastSyncedAt: true },
+          orderBy: { createdAt: "asc" },
+        },
         passwordResets: { where: { expiresAt: { gt: new Date() } }, select: { expiresAt: true } },
         _count: { select: { sessions: { where: { expiresAt: { gt: new Date() } } } } },
       },
     }),
     recentLog({ targetId: id }),
   ]);
-  return user && {
-    ...row(user),
-    suspendedAt: user.suspendedAt,
-    sessions: user._count.sessions,
-    resetLinkExpiresAt: user.passwordResets[0]?.expiresAt ?? null,
-    gw2Accounts: user.gw2Accounts,
-    log,
-  };
+  return (
+    user && {
+      ...row(user),
+      suspendedAt: user.suspendedAt,
+      sessions: user._count.sessions,
+      resetLinkExpiresAt: user.passwordResets[0]?.expiresAt ?? null,
+      gw2Accounts: user.gw2Accounts,
+      log,
+    }
+  );
 }
 
 export const recentLog = (where: Prisma.AdminLogWhereInput = {}) =>

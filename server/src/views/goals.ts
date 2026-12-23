@@ -22,16 +22,29 @@ interface Planned {
 async function planAll(goals: Goal[], snapshots: Snapshots): Promise<Planned[]> {
   const book = await recipeBook();
   const ids = new Set(goals.flatMap((goal) => [...relatedItems(goal.itemId, book)]));
-  const [items, prices, allCurrencies] = await Promise.all([lookup("items", ids), tradingPostPrices(ids), lookupAll("currencies")]);
+  const [items, prices, allCurrencies] = await Promise.all([
+    lookup("items", ids),
+    tradingPostPrices(ids),
+    lookupAll("currencies"),
+  ]);
   const holdings = findHoldings(snapshots);
   const input = {
     book,
-    stock: new Map([...holdings].map(([id, places]) => [id, [...places.values()].reduce((sum, count) => sum + count, 0)])),
+    stock: new Map(
+      [...holdings].map(([id, places]) => [id, [...places.values()].reduce((sum, count) => sum + count, 0)]),
+    ),
     wallet: new Map((snapshots.get("wallet") ?? []).map((entry) => [entry.id, entry.value])),
     prices: new Map([...prices].flatMap(([id, { sell }]) => (sell ? [[id, sell] as const] : []))),
   };
   const currencies = new Map(allCurrencies.map((currency) => [currency.id, currency]));
-  return goals.map((goal) => ({ goal, plan: makePlan(goal.itemId, goal.quantity, { ...input, choices: goal.choices as Choices }), items, prices, currencies, holdings }));
+  return goals.map((goal) => ({
+    goal,
+    plan: makePlan(goal.itemId, goal.quantity, { ...input, choices: goal.choices as Choices }),
+    items,
+    prices,
+    currencies,
+    holdings,
+  }));
 }
 
 const summary = ({ goal, plan, items }: Planned) => ({
@@ -58,7 +71,11 @@ export async function goalDetail(goal: Goal, snapshots: Snapshots) {
   // The same few items turn up again and again in a recipe tree, so send each one once.
   const used = new Map<number, ReturnType<typeof itemOf> & { places: { place: string; count: number }[] }>();
   const use = (id: number) => {
-    if (!used.has(id)) used.set(id, { ...itemOf(id), places: [...(holdings.get(id) ?? [])].map(([place, count]) => ({ place, count })) });
+    if (!used.has(id))
+      used.set(id, {
+        ...itemOf(id),
+        places: [...(holdings.get(id) ?? [])].map(([place, count]) => ({ place, count })),
+      });
     return id;
   };
 
@@ -67,12 +84,24 @@ export async function goalDetail(goal: Goal, snapshots: Snapshots) {
     method: recipe?.source ?? "buy",
     count: recipe?.count ?? 1,
     // Only vendors get their price listed. A recipe's parts are in the plan itself.
-    price: recipe?.source === "vendor"
-      ? recipe.ingredients.map(([kind, id, count]) => ({ name: kind === "item" ? itemOf(id).name : currencyOf(id).name, count, isCoin: kind === "currency" && id === COIN }))
-      : null,
+    price:
+      recipe?.source === "vendor"
+        ? recipe.ingredients.map(([kind, id, count]) => ({
+            name: kind === "item" ? itemOf(id).name : currencyOf(id).name,
+            count,
+            isCoin: kind === "currency" && id === COIN,
+          }))
+        : null,
   });
 
-  interface StepView extends Omit<Step, "parts" | "options"> { name: string | null; icon: string | null; isCoin: boolean; each: number | null; options?: ReturnType<typeof optionView>[]; parts: StepView[] }
+  interface StepView extends Omit<Step, "parts" | "options"> {
+    name: string | null;
+    icon: string | null;
+    isCoin: boolean;
+    each: number | null;
+    options?: ReturnType<typeof optionView>[];
+    parts: StepView[];
+  }
   const stepView = ({ parts, options, ...step }: Step): StepView => {
     const currency = step.kind === "currency" ? currencyOf(step.id) : null;
     if (!currency) use(step.id);
@@ -91,7 +120,6 @@ export async function goalDetail(goal: Goal, snapshots: Snapshots) {
     ...summary(planned),
     coin,
     vendorCoin: plan.vendorCoin,
-    /** What buying the finished item would cost instead. */
     buyInstead: prices.get(goal.itemId)?.sell ? prices.get(goal.itemId)!.sell! * goal.quantity : null,
     plan: stepView(plan.root),
     shopping: plan.shopping.map(({ id, count, each }) => ({ id: use(id), count, each })),

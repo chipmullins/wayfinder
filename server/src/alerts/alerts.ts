@@ -11,7 +11,6 @@ const CATCH_UP = 2 * MINUTE;
 
 export const LEADS = [5, 10, 15] as const;
 
-/** Runs that start in (after, until]. */
 export function startsBetween(list: GameEvent[], after: number, until: number) {
   const found: { event: GameEvent; start: number }[] = [];
   for (let day = lastDailyReset(after); day <= until; day += DAY) {
@@ -50,14 +49,19 @@ export async function sendDue(since: number, now: number) {
     const devices = await db.pushDevice.findMany({
       where: {
         leadMinutes: lead,
-        session: { expiresAt: { gt: new Date(now) }, user: { trackedEvents: { some: { eventId: { in: due.map((run) => run.event.id) } } } } },
+        session: {
+          expiresAt: { gt: new Date(now) },
+          user: { trackedEvents: { some: { eventId: { in: due.map((run) => run.event.id) } } } },
+        },
       },
       include: { session: { select: { user: { select: { trackedEvents: true } } } } },
     });
     await Promise.all(
       devices.flatMap((device) => {
         const starred = new Set(device.session.user.trackedEvents.map((row) => row.eventId));
-        return due.filter((run) => starred.has(run.event.id)).map((run) => sendTo(device, alertFor(run.event, run.start, lead)));
+        return due
+          .filter((run) => starred.has(run.event.id))
+          .map((run) => sendTo(device, alertFor(run.event, run.start, lead)));
       }),
     );
   }

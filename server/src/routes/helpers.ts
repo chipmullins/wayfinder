@@ -19,5 +19,7 @@ export async function ownAccount(req: Request): Promise<Gw2Account> {
 export function problem(error: string | null): string | null {
   if (!error) return null;
   const permission = error.match(/^permission:(.*)/)?.[1];
-  return permission ? `Your API key is missing the "${permission}" permission.` : `Showing older data. The GW2 API said: ${error}`;
+  return permission
+    ? `Your API key is missing the "${permission}" permission.`
+    : `Showing older data. The GW2 API said: ${error}`;
 }

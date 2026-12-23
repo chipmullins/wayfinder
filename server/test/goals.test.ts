@@ -8,8 +8,17 @@ import { buildBook, loadRecipes, type Ingredient, type WikiRecipe } from "../src
 import wikiRecipes from "../src/goals/wiki-recipes.json" with { type: "json" };
 import { db } from "../src/lib/db.js";
 
-const recipe = (output: number, ingredients: Ingredient[], count = 1, source: WikiRecipe["source"] = "forge"): WikiRecipe => ({ source, output, count, ingredients });
-const plan = (recipes: WikiRecipe[], given: Partial<Record<"stock" | "wallet" | "prices", [number, number][]>> = {}, extra: { quantity?: number; choices?: PlanInput["choices"] } = {}) =>
+const recipe = (
+  output: number,
+  ingredients: Ingredient[],
+  count = 1,
+  source: WikiRecipe["source"] = "forge",
+): WikiRecipe => ({ source, output, count, ingredients });
+const plan = (
+  recipes: WikiRecipe[],
+  given: Partial<Record<"stock" | "wallet" | "prices", [number, number][]>> = {},
+  extra: { quantity?: number; choices?: PlanInput["choices"] } = {},
+) =>
   makePlan(1, extra.quantity ?? 1, {
     book: buildBook([], recipes),
     stock: new Map(given.stock),
@@ -21,13 +30,40 @@ const part = (step: Step, id: number) => step.parts.find((p) => p.kind === "item
 
 describe("planning", () => {
   it("only asks for what's missing", () => {
-    const { shopping, cost, progress } = plan([recipe(1, [["item", 2, 10], ["item", 3, 4]])], { stock: [[2, 6], [3, 9]], prices: [[2, 50], [3, 5]] });
+    const { shopping, cost, progress } = plan(
+      [
+        recipe(1, [
+          ["item", 2, 10],
+          ["item", 3, 4],
+        ]),
+      ],
+      {
+        stock: [
+          [2, 6],
+          [3, 9],
+        ],
+        prices: [
+          [2, 50],
+          [3, 5],
+        ],
+      },
+    );
     expect(shopping).toEqual([{ id: 2, count: 4, each: 50 }]);
     expect(cost).toBe(200);
     expect(progress).toBeCloseTo(0.8);
   });
   it("doesn't count the same material twice", () => {
-    const { shopping } = plan([recipe(1, [["item", 2, 1], ["item", 3, 1]]), recipe(2, [["item", 9, 10]]), recipe(3, [["item", 9, 10]])], { stock: [[9, 12]], prices: [[9, 7]] });
+    const { shopping } = plan(
+      [
+        recipe(1, [
+          ["item", 2, 1],
+          ["item", 3, 1],
+        ]),
+        recipe(2, [["item", 9, 10]]),
+        recipe(3, [["item", 9, 10]]),
+      ],
+      { stock: [[9, 12]], prices: [[9, 7]] },
+    );
     expect(shopping).toEqual([{ id: 9, count: 8, each: 7 }]);
   });
   it("skips the parts of something you already have", () => {
@@ -39,8 +75,21 @@ describe("planning", () => {
     expect(plan([recipe(1, [["item", 2, 3]])], { stock: [[1, 1]], prices: [[2, 5]] }).cost).toBe(15);
   });
   it("picks the cheaper of buying and making", () => {
-    const recipes = [recipe(1, [["item", 2, 1], ["item", 4, 1]]), recipe(2, [["item", 3, 2]]), recipe(4, [["item", 3, 2]])];
-    const { root } = plan(recipes, { prices: [[2, 100], [3, 10], [4, 15]] });
+    const recipes = [
+      recipe(1, [
+        ["item", 2, 1],
+        ["item", 4, 1],
+      ]),
+      recipe(2, [["item", 3, 2]]),
+      recipe(4, [["item", 3, 2]]),
+    ];
+    const { root } = plan(recipes, {
+      prices: [
+        [2, 100],
+        [3, 10],
+        [4, 15],
+      ],
+    });
     expect(part(root, 2).method).toBe("forge");
     expect(part(root, 4).method).toBe("buy");
   });
@@ -50,13 +99,22 @@ describe("planning", () => {
   });
   it("lets the player choose another way", () => {
     const recipes = [recipe(1, [["item", 2, 1]]), recipe(2, [["item", 3, 2]])];
-    const given = { prices: [[2, 100], [3, 10]] as [number, number][] };
+    const given = {
+      prices: [
+        [2, 100],
+        [3, 10],
+      ] as [number, number][],
+    };
     expect(part(plan(recipes, given).root, 2).options!.map((o) => o.key)).toHaveLength(2);
     expect(plan(recipes, given, { choices: { 2: "buy" } }).cost).toBe(100);
     expect(plan(recipes, given, { choices: { 2: "no longer exists" } }).cost).toBe(20);
   });
   it("suggests the vendor whose currency the player has", () => {
-    const recipes = [recipe(1, [["item", 2, 10]]), recipe(2, [["currency", 3, 3]], 3, "vendor"), recipe(2, [["currency", 2, 2100]], 1, "vendor")];
+    const recipes = [
+      recipe(1, [["item", 2, 10]]),
+      recipe(2, [["currency", 3, 3]], 3, "vendor"),
+      recipe(2, [["currency", 2, 2100]], 1, "vendor"),
+    ];
     expect(plan(recipes).currencies).toEqual([{ id: 3, need: 12, have: 0 }]);
     expect(plan(recipes, { wallet: [[2, 50_000]] }).currencies).toEqual([{ id: 2, need: 21_000, have: 21_000 }]);
   });
@@ -69,12 +127,26 @@ describe("planning", () => {
     expect(part(root, 2)).toMatchObject({ times: 249, average: 0.31 });
   });
   it("uses what's left over from a batch", () => {
-    const { shopping, root } = plan([recipe(1, [["item", 2, 3], ["item", 3, 1]]), recipe(2, [["item", 9, 1]], 5), recipe(3, [["item", 2, 2]])], { prices: [[9, 10]] });
+    const { shopping, root } = plan(
+      [
+        recipe(1, [
+          ["item", 2, 3],
+          ["item", 3, 1],
+        ]),
+        recipe(2, [["item", 9, 1]], 5),
+        recipe(3, [["item", 2, 2]]),
+      ],
+      { prices: [[9, 10]] },
+    );
     expect(shopping).toEqual([{ id: 9, count: 1, each: 10 }]);
     expect(part(part(root, 3), 2)).toMatchObject({ have: 0, spare: 2, missing: 0 });
   });
   it("gets out of recipes that go round in circles", () => {
-    const { earn } = plan([recipe(1, [["item", 2, 1]]), recipe(2, [["item", 3, 1]], 1, "vendor"), recipe(3, [["item", 2, 1]], 1, "vendor")]);
+    const { earn } = plan([
+      recipe(1, [["item", 2, 1]]),
+      recipe(2, [["item", 3, 1]], 1, "vendor"),
+      recipe(3, [["item", 2, 1]], 1, "vendor"),
+    ]);
     expect(earn).toEqual([{ id: 3, count: 1 }]);
   });
   it("plans for more than one", () => {
@@ -90,11 +162,18 @@ describe("recipes from the wiki", () => {
     expect(relatedItems(30704, book)).toContain(19675);
   });
   it("uses the average for Mystic Clovers", () => {
-    expect(book.get(19675)!.filter((r) => r.source === "forge").every((r) => r.count < 1)).toBe(true);
+    expect(
+      book
+        .get(19675)!
+        .filter((r) => r.source === "forge")
+        .every((r) => r.count < 1),
+    ).toBe(true);
   });
   it("has no broken entries", () => {
     for (const { count, ingredients, output } of wikiRecipes as WikiRecipe[]) {
-      expect(output > 0 && count > 0 && ingredients.length > 0 && ingredients.every(([, id, n]) => id > 0 && n > 0)).toBe(true);
+      expect(
+        output > 0 && count > 0 && ingredients.length > 0 && ingredients.every(([, id, n]) => id > 0 && n > 0),
+      ).toBe(true);
     }
   });
 });
@@ -134,7 +213,12 @@ describe("goals over the API", () => {
     // 77 clovers needed and 38 in the bank, 500 ecto needed and 450 around, enough of both currencies.
     expect(goal.earn).toEqual([{ id: 102, count: 39 }]);
     expect(goal.shopping.find((s: { id: number }) => s.id === 101).count).toBe(50);
-    expect(goal.currencies.map((c: { name: string; have: number }) => [c.name, c.have])).toEqual(expect.arrayContaining([["Spirit Shard", 200], ["Unbound Magic", 20_000]]));
+    expect(goal.currencies.map((c: { name: string; have: number }) => [c.name, c.have])).toEqual(
+      expect.arrayContaining([
+        ["Spirit Shard", 200],
+        ["Unbound Magic", 20_000],
+      ]),
+    );
     expect(goal.items.find((i: { id: number }) => i.id === 101).places[0]).toEqual({ place: "Bank", count: 250 });
 
     await a.patch(`${base}/${id}`).send({ quantity: 2 }).expect(200);

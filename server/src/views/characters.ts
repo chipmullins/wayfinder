@@ -6,13 +6,20 @@ import { itemView, stackView } from "./items.js";
 
 const present = <T>(value: T | null | undefined): value is T => value != null;
 
-const specializationIds = (tabs: BuildTab[]) => tabs.flatMap((tab) => tab.build.specializations.map((s) => s.id)).filter(present);
+const specializationIds = (tabs: BuildTab[]) =>
+  tabs.flatMap((tab) => tab.build.specializations.map((s) => s.id)).filter(present);
 
 export async function characterList(characters: Character[]) {
   const active = (character: Character) => (character.build_tabs ?? []).filter((tab) => tab.is_active);
   const [professions, specializations] = await Promise.all([
-    lookup("professions", characters.map((c) => c.profession)),
-    lookup("specializations", characters.flatMap((c) => specializationIds(active(c)))),
+    lookup(
+      "professions",
+      characters.map((c) => c.profession),
+    ),
+    lookup(
+      "specializations",
+      characters.flatMap((c) => specializationIds(active(c))),
+    ),
   ]);
   return characters
     .map((character) => {
@@ -33,15 +40,40 @@ export async function characterList(characters: Character[]) {
 }
 
 const SLOT_ORDER = [
-  "Helm", "Shoulders", "Coat", "Gloves", "Leggings", "Boots",
-  "WeaponA1", "WeaponA2", "WeaponB1", "WeaponB2",
-  "Backpack", "Accessory1", "Accessory2", "Amulet", "Ring1", "Ring2", "Relic",
-  "HelmAquatic", "WeaponAquaticA", "WeaponAquaticB",
+  "Helm",
+  "Shoulders",
+  "Coat",
+  "Gloves",
+  "Leggings",
+  "Boots",
+  "WeaponA1",
+  "WeaponA2",
+  "WeaponB1",
+  "WeaponB2",
+  "Backpack",
+  "Accessory1",
+  "Accessory2",
+  "Amulet",
+  "Ring1",
+  "Ring2",
+  "Relic",
+  "HelmAquatic",
+  "WeaponAquaticA",
+  "WeaponAquaticB",
 ];
 const SLOT_NAMES: Record<string, string> = {
-  WeaponA1: "Main hand", WeaponA2: "Off hand", WeaponB1: "Main hand, set 2", WeaponB2: "Off hand, set 2",
-  Backpack: "Back", Accessory1: "Accessory", Accessory2: "Accessory 2", Ring1: "Ring", Ring2: "Ring 2",
-  HelmAquatic: "Breather", WeaponAquaticA: "Aquatic weapon", WeaponAquaticB: "Aquatic weapon 2",
+  WeaponA1: "Main hand",
+  WeaponA2: "Off hand",
+  WeaponB1: "Main hand, set 2",
+  WeaponB2: "Off hand, set 2",
+  Backpack: "Back",
+  Accessory1: "Accessory",
+  Accessory2: "Accessory 2",
+  Ring1: "Ring",
+  Ring2: "Ring 2",
+  HelmAquatic: "Breather",
+  WeaponAquaticA: "Aquatic weapon",
+  WeaponAquaticB: "Aquatic weapon 2",
 };
 const slotRank = (slot = "") => {
   const rank = SLOT_ORDER.indexOf(slot);
@@ -50,13 +82,23 @@ const slotRank = (slot = "") => {
 
 const gearInOrder = (gear: EquipmentPiece[]) => [...gear].sort((a, b) => slotRank(a.slot) - slotRank(b.slot));
 
-const counted = (ids: number[]) => ids.reduce((counts, id) => counts.set(id, (counts.get(id) ?? 0) + 1), new Map<number, number>());
+const counted = (ids: number[]) =>
+  ids.reduce((counts, id) => counts.set(id, (counts.get(id) ?? 0) + 1), new Map<number, number>());
 
 /** The breather's rune only works underwater, so it doesn't count towards the set. */
 const wornRunes = (gear: EquipmentPiece[], items: Map<string, Item>) =>
-  counted(gear.filter((piece) => piece.slot !== "HelmAquatic").flatMap((piece) => piece.upgrades ?? []).filter((id) => items.get(String(id))?.details?.bonuses));
+  counted(
+    gear
+      .filter((piece) => piece.slot !== "HelmAquatic")
+      .flatMap((piece) => piece.upgrades ?? [])
+      .filter((id) => items.get(String(id))?.details?.bonuses),
+  );
 
-const ability = ({ name, description, icon }: { name: string; description?: string; icon: string }) => ({ name, description: plainText(description), icon: iconUrl(icon) });
+const ability = ({ name, description, icon }: { name: string; description?: string; icon: string }) => ({
+  name,
+  description: plainText(description),
+  icon: iconUrl(icon),
+});
 
 export async function characterDetail(character: Character) {
   const gearTabs = character.equipment_tabs?.length
@@ -70,13 +112,18 @@ export async function characterDetail(character: Character) {
     ...pieces.flatMap((piece) => [piece.id, ...(piece.upgrades ?? []), ...(piece.infusions ?? [])]),
     ...bags.flatMap((bag) => [bag.id, ...bag.inventory.filter(present).map((slot) => slot.id)]),
   ];
-  const skillIds = builds.flatMap(({ build }) => [build.skills.heal, ...build.skills.utilities, build.skills.elite]).filter(present);
+  const skillIds = builds
+    .flatMap(({ build }) => [build.skills.heal, ...build.skills.utilities, build.skills.elite])
+    .filter(present);
   const traitIds = builds.flatMap(({ build }) => build.specializations.flatMap((s) => s.traits ?? [])).filter(present);
 
   const [summary, items, stats, skills, traits, specializations, represented] = await Promise.all([
     characterList([character]),
     lookup("items", itemIds),
-    lookup("itemstats", pieces.flatMap((piece) => piece.stats?.id ?? [])),
+    lookup(
+      "itemstats",
+      pieces.flatMap((piece) => piece.stats?.id ?? []),
+    ),
     lookup("skills", skillIds),
     lookup("traits", traitIds),
     lookup("specializations", specializationIds(builds)),
@@ -84,7 +131,11 @@ export async function characterDetail(character: Character) {
   ]);
 
   const gearView = (piece: EquipmentPiece, runes: Map<number, number>) => ({
-    ...itemView(piece.id, items.get(String(piece.id)), { chosen: piece.stats?.attributes, binding: piece.binding, boundTo: piece.bound_to }),
+    ...itemView(piece.id, items.get(String(piece.id)), {
+      chosen: piece.stats?.attributes,
+      binding: piece.binding,
+      boundTo: piece.bound_to,
+    }),
     slot: SLOT_NAMES[piece.slot ?? ""] ?? spaced(piece.slot ?? "Gear"),
     stats: stats.get(String(piece.stats?.id))?.name || null,
     upgrades: [...counted([...(piece.upgrades ?? []), ...(piece.infusions ?? [])])].map(([id, count]) => ({
@@ -125,12 +176,14 @@ export async function characterDetail(character: Character) {
         specializations: build.specializations.flatMap(({ id, traits: chosen }) => {
           const spec = specializations.get(String(id));
           if (!spec) return [];
-          return [{
-            name: spec.name,
-            elite: spec.elite,
-            icon: iconUrl(spec.icon),
-            traits: (chosen ?? []).map(trait),
-          }];
+          return [
+            {
+              name: spec.name,
+              elite: spec.elite,
+              icon: iconUrl(spec.icon),
+              traits: (chosen ?? []).map(trait),
+            },
+          ];
         }),
       };
     }),

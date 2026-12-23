@@ -8,7 +8,10 @@ export type Method = "have" | "buy" | "earn" | Recipe["source"];
 export type Choices = Record<string, string>;
 
 /** One way to get an item. A null recipe is the Trading Post. */
-export interface Option { key: string; recipe: Recipe | null }
+export interface Option {
+  key: string;
+  recipe: Recipe | null;
+}
 
 export interface Step {
   kind: "item" | "currency";
@@ -34,9 +37,7 @@ export interface Step {
 
 export interface PlanInput {
   book: RecipeBook;
-  /** Items the account has, by id. */
   stock: Map<number, number>;
-  /** Currencies the account has, by id. */
   wallet: Map<number, number>;
   /** Lowest listings in copper. Leave out anything you can't buy. */
   prices: Map<number, number>;
@@ -56,9 +57,14 @@ export interface Plan {
 }
 
 /** What one costs: copper, plus how many other things you'd have to earn or spend for it. */
-interface Estimate { coin: number; extras: number }
+interface Estimate {
+  coin: number;
+  extras: number;
+}
 
-interface Way extends Option { estimate: Estimate }
+interface Way extends Option {
+  estimate: Estimate;
+}
 
 /** Costs that are only coin come first. Then recipes come before vendors, since the best vendor prices tend to be limited to a few per week. */
 const byPreference = (a: Way, b: Way) =>
@@ -67,7 +73,8 @@ const byPreference = (a: Way, b: Way) =>
   a.estimate.extras - b.estimate.extras ||
   a.estimate.coin - b.estimate.coin;
 
-const keyOf = (recipe: Recipe) => `${recipe.source}:${recipe.count}:${recipe.ingredients.map(([kind, id, count]) => `${kind.charAt(0)}${id}x${count}`).join()}`;
+const keyOf = (recipe: Recipe) =>
+  `${recipe.source}:${recipe.count}:${recipe.ingredients.map(([kind, id, count]) => `${kind.charAt(0)}${id}x${count}`).join()}`;
 
 /** Vendor prices are all worth showing. For crafting and the Mystic Forge, the cheapest recipe will do. */
 function worthOffering(ways: Way[]): Way[] {
@@ -79,7 +86,11 @@ function worthOffering(ways: Way[]): Way[] {
   });
 }
 
-export function makePlan(itemId: number, quantity: number, { book, stock, wallet, prices, choices = {} }: PlanInput): Plan {
+export function makePlan(
+  itemId: number,
+  quantity: number,
+  { book, stock, wallet, prices, choices = {} }: PlanInput,
+): Plan {
   const items = new Map(stock);
   const purse = new Map(wallet);
   const leftovers = new Map<number, number>();
@@ -125,12 +136,26 @@ export function makePlan(itemId: number, quantity: number, { book, stock, wallet
   /** Whether the wallet covers a vendor's price, so the plan can lean on currencies the player has plenty of. */
   function canPay(recipe: Recipe, amount: number): boolean {
     const times = Math.ceil(amount / recipe.count);
-    return recipe.source === "vendor" && recipe.ingredients.every(([kind, id, count]) => kind === "currency" && (id === COIN || (purse.get(id) ?? 0) >= count * times));
+    return (
+      recipe.source === "vendor" &&
+      recipe.ingredients.every(
+        ([kind, id, count]) => kind === "currency" && (id === COIN || (purse.get(id) ?? 0) >= count * times),
+      )
+    );
   }
 
   function currency(id: number, need: number): Step {
     const have = id === COIN ? 0 : take(purse, id, need);
-    return { kind: "currency", id, need, have, spare: 0, missing: need - have, method: have >= need ? "have" : "earn", parts: [] };
+    return {
+      kind: "currency",
+      id,
+      need,
+      have,
+      spare: 0,
+      missing: need - have,
+      method: have >= need ? "have" : "earn",
+      parts: [],
+    };
   }
 
   function item(id: number, need: number, above: number[]): Step {
@@ -143,11 +168,14 @@ export function makePlan(itemId: number, quantity: number, { book, stock, wallet
     if (!missing) return step;
 
     const path = [...above, id];
-    const ways = waysTo(id).filter(({ recipe }) => !recipe?.ingredients.some(([kind, part]) => kind === "item" && path.includes(part)));
+    const ways = waysTo(id).filter(
+      ({ recipe }) => !recipe?.ingredients.some(([kind, part]) => kind === "item" && path.includes(part)),
+    );
     // Buying the goal itself wouldn't leave much to plan.
     const offered = worthOffering(isGoal && ways.some((way) => way.recipe) ? ways.filter((way) => way.recipe) : ways);
     const [first] = offered;
-    const affordable = first?.recipe?.source === "vendor" ? offered.find(({ recipe }) => recipe && canPay(recipe, missing)) : undefined;
+    const affordable =
+      first?.recipe?.source === "vendor" ? offered.find(({ recipe }) => recipe && canPay(recipe, missing)) : undefined;
     const way = offered.find((option) => option.key === choices[id]) ?? affordable ?? first;
     if (offered.length > 1) {
       step.options = offered.map(({ key, recipe }) => ({ key, recipe }));
@@ -167,7 +195,9 @@ export function makePlan(itemId: number, quantity: number, { book, stock, wallet
       average: isGamble ? recipe.count : undefined,
       disciplines: recipe.disciplines,
       rating: recipe.rating,
-      parts: recipe.ingredients.map(([kind, part, count]) => (kind === "item" ? item(part, count * times, path) : currency(part, count * times))),
+      parts: recipe.ingredients.map(([kind, part, count]) =>
+        kind === "item" ? item(part, count * times, path) : currency(part, count * times),
+      ),
     };
   }
 
@@ -190,7 +220,9 @@ export function makePlan(itemId: number, quantity: number, { book, stock, wallet
     step.parts.forEach(collect);
   })(root);
 
-  const list = [...shopping].map(([id, count]) => ({ id, count, each: prices.get(id)! })).sort((a, b) => b.count * b.each - a.count * a.each);
+  const list = [...shopping]
+    .map(([id, count]) => ({ id, count, each: prices.get(id)! }))
+    .sort((a, b) => b.count * b.each - a.count * a.each);
   return {
     root,
     progress: progressOf(root),
@@ -210,7 +242,6 @@ function progressOf(step: Step): number {
   return have + (1 - have) * (parts.reduce((sum, part) => sum + progressOf(part), 0) / parts.length);
 }
 
-/** Every item that could come up while planning this one. */
 export function relatedItems(itemId: number, book: RecipeBook): Set<number> {
   const found = new Set([itemId]);
   for (const id of found) {

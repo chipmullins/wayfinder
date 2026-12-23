@@ -29,21 +29,54 @@ export function Welcome() {
         <Logo />
         <h1>Your whole Guild Wars 2 account, on one page.</h1>
         <p>See your characters, gear, bags, bank, wallet and achievements, and what's left to do today.</p>
-        <Link className="button" to="/events">Open the event timer</Link>
+        <Link className="button" to="/events">
+          Open the event timer
+        </Link>
       </section>
       <main className="split-form">
-        <Pills label="Sign up or sign in" value={mode} onChange={(next) => { setMode(next); submit.reset(); }} options={[["signup", "Create account"], ["signin", "Sign in"]]} />
+        <Pills
+          label="Sign up or sign in"
+          value={mode}
+          onChange={(next) => {
+            setMode(next);
+            submit.reset();
+          }}
+          options={[
+            ["signup", "Create account"],
+            ["signin", "Sign in"],
+          ]}
+        />
         <h2>{creating ? "Create your Mistlog account" : "Welcome back"}</h2>
         <form onSubmit={onSubmit} className="form">
-          {creating && <label>Name<input name="displayName" required maxLength={40} autoComplete="nickname" /></label>}
-          <label>Email<input name="email" type="email" required autoComplete="email" /></label>
+          {creating && (
+            <label>
+              Name
+              <input name="displayName" required maxLength={40} autoComplete="nickname" />
+            </label>
+          )}
+          <label>
+            Email
+            <input name="email" type="email" required autoComplete="email" />
+          </label>
           <label>
             Password
-            <input name="password" type="password" required minLength={creating ? 10 : 1} maxLength={200} autoComplete={creating ? "new-password" : "current-password"} aria-describedby={creating ? "password-hint" : undefined} />
-            {creating && <small id="password-hint">At least 10 characters. Don't reuse your Guild Wars 2 password.</small>}
+            <input
+              name="password"
+              type="password"
+              required
+              minLength={creating ? 10 : 1}
+              maxLength={200}
+              autoComplete={creating ? "new-password" : "current-password"}
+              aria-describedby={creating ? "password-hint" : undefined}
+            />
+            {creating && (
+              <small id="password-hint">At least 10 characters. Don't reuse your Guild Wars 2 password.</small>
+            )}
           </label>
           {submit.isError && <Notice tone="error">{submit.error.message}</Notice>}
-          <button className="button primary" disabled={submit.isPending}>{submit.isPending ? "One moment…" : creating ? "Create account" : "Sign in"}</button>
+          <button className="button primary" disabled={submit.isPending}>
+            {submit.isPending ? "One moment…" : creating ? "Create account" : "Sign in"}
+          </button>
           {!creating && <small>Forgot your password? Ask whoever runs this site for a reset link.</small>}
         </form>
         <Footer />

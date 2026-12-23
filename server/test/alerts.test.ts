@@ -31,7 +31,11 @@ const ENDPOINT = "https://fcm.googleapis.com/fcm/send/abc";
 const at = (h: number, m = 0, s = 0) => Date.now() - (Date.now() % 86_400_000) + ((h * 60 + m) * 60 + s) * 1000;
 const browser = (endpoint = ENDPOINT, leadMinutes = 10) => {
   const pair = createECDH("prime256v1");
-  return { endpoint, leadMinutes, keys: { p256dh: pair.generateKeys("base64url"), auth: randomBytes(16).toString("base64url") } };
+  return {
+    endpoint,
+    leadMinutes,
+    keys: { p256dh: pair.generateKeys("base64url"), auth: randomBytes(16).toString("base64url") },
+  };
 };
 
 let app: ReturnType<typeof createApp>;
@@ -65,7 +69,9 @@ describe("event alerts", () => {
     await sendDue(at(2, 49, 50), at(2, 50));
     await sendDue(at(2, 50), at(2, 50, 10));
     await sendDue(at(2, 54, 50), at(2, 55));
-    expect(sent.map((s) => s.payload)).toMatchObject([{ title: "Tequatl the Sunless", body: "Starts in 10 minutes. Sparkfly Fen" }]);
+    expect(sent.map((s) => s.payload)).toMatchObject([
+      { title: "Tequatl the Sunless", body: "Starts in 10 minutes. Sparkfly Fen" },
+    ]);
   });
   it("stops after signing out", async () => {
     const a = await player("ada@example.com");
@@ -98,12 +104,32 @@ describe("event alerts", () => {
     expect(await db.pushDevice.count()).toBe(0);
   });
   it("only sends to the browser makers' servers", async () => {
-    for (const url of ["https://fcm.googleapis.com/x", "https://updates.push.services.mozilla.com/wpush/v2/x", "https://db5p.notify.windows.com/w/?token=x", "https://web.push.apple.com/x"]) expect(isPushService(url)).toBe(true);
-    for (const url of ["http://fcm.googleapis.com/x", "https://fcm.googleapis.com.evil.example/x", "https://evil.example/fcm.googleapis.com", "https://localhost/x", "https://fcm.googleapis.com:22/x", "nope"]) expect(isPushService(url)).toBe(false);
+    for (const url of [
+      "https://fcm.googleapis.com/x",
+      "https://updates.push.services.mozilla.com/wpush/v2/x",
+      "https://db5p.notify.windows.com/w/?token=x",
+      "https://web.push.apple.com/x",
+    ])
+      expect(isPushService(url)).toBe(true);
+    for (const url of [
+      "http://fcm.googleapis.com/x",
+      "https://fcm.googleapis.com.evil.example/x",
+      "https://evil.example/fcm.googleapis.com",
+      "https://localhost/x",
+      "https://fcm.googleapis.com:22/x",
+      "nope",
+    ])
+      expect(isPushService(url)).toBe(false);
     const a = await player("ada@example.com");
     await a.put("/api/alerts/device").send(browser("https://127.0.0.1/x")).expect(400);
-    await a.put("/api/alerts/device").send({ ...browser(), leadMinutes: 7 }).expect(400);
-    await a.put("/api/alerts/device").send({ ...browser(), keys: { p256dh: "AAAA", auth: "AAAA" } }).expect(400);
+    await a
+      .put("/api/alerts/device")
+      .send({ ...browser(), leadMinutes: 7 })
+      .expect(400);
+    await a
+      .put("/api/alerts/device")
+      .send({ ...browser(), keys: { p256dh: "AAAA", auth: "AAAA" } })
+      .expect(400);
     await request(app).get("/api/alerts/key").expect(401);
   });
 });

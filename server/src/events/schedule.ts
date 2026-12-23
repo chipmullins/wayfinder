@@ -11,7 +11,6 @@ export interface GameEvent {
   starts: number[];
   minutes: number;
   waypoint?: string;
-  /** Wiki page title. */
   wiki: string;
   /** Ids the official API uses when it reports today's boss kills and map chests. */
   worldBoss?: string;
@@ -38,6 +37,7 @@ const JW = "Janthir Wilds";
 const VOE = "Visions of Eternity";
 const PUBLIC = "Public instances";
 
+// prettier-ignore
 export const events: GameEvent[] = [
   { id: "taidha", name: "Admiral Taidha Covington", map: "Bloodtide Coast", group: BOSSES, starts: every(H3, at(0)), minutes: 15, waypoint: "[&BKgBAAA=]", wiki: "Kill Admiral Taidha Covington", worldBoss: "admiral_taidha_covington" },
   { id: "svanir", name: "Svanir Shaman Chief", map: "Wayfarer Foothills", group: BOSSES, starts: every(H2, at(0, 15)), minutes: 15, waypoint: "[&BMIDAAA=]", wiki: "Svanir Shaman Chief", worldBoss: "svanir_shaman_chief" },

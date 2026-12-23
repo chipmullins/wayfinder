@@ -22,7 +22,10 @@ function agent() {
 }
 async function player(name: string) {
   const a = agent();
-  const { body } = await a.post("/api/auth/signup").send({ email: `${name}@example.com`, displayName: name, password: PASSWORD }).expect(201);
+  const { body } = await a
+    .post("/api/auth/signup")
+    .send({ email: `${name}@example.com`, displayName: name, password: PASSWORD })
+    .expect(201);
   return { a, id: body.user.id as string };
 }
 async function admin(name = "boss") {
@@ -30,7 +33,10 @@ async function admin(name = "boss") {
   await db.user.update({ where: { id: user.id }, data: { isAdmin: true } });
   return user;
 }
-const signIn = (name: string, password = PASSWORD) => agent().post("/api/auth/signin").send({ email: `${name}@example.com`, password });
+const signIn = (name: string, password = PASSWORD) =>
+  agent()
+    .post("/api/auth/signin")
+    .send({ email: `${name}@example.com`, password });
 const signedIn = async (a: ReturnType<typeof agent>) => (await a.get("/api/auth/me")).body.user !== null;
 
 describe("admin access", () => {
@@ -45,7 +51,10 @@ describe("admin access", () => {
     await a.delete(`/api/admin/users/${id}`).send({ password: PASSWORD }).expect(403);
   });
   it("can't be claimed at sign-up", async () => {
-    const { body } = await agent().post("/api/auth/signup").send({ email: "a@example.com", displayName: "A", password: PASSWORD, isAdmin: true }).expect(201);
+    const { body } = await agent()
+      .post("/api/auth/signup")
+      .send({ email: "a@example.com", displayName: "A", password: PASSWORD, isAdmin: true })
+      .expect(201);
     expect(body.user.isAdmin).toBe(false);
   });
   it("ends as soon as the role is removed", async () => {
@@ -56,7 +65,8 @@ describe("admin access", () => {
   });
   it("is granted from the command line", async () => {
     await player("ada");
-    const run = (...args: string[]) => promisify(execFile)("npx", ["tsx", "src/admin.ts", ...args], { shell: process.platform === "win32" });
+    const run = (...args: string[]) =>
+      promisify(execFile)("npx", ["tsx", "src/admin.ts", ...args], { shell: process.platform === "win32" });
     expect((await run("grant", "Ada@example.com")).stdout).toContain("is now an admin");
     expect((await db.user.findFirstOrThrow()).isAdmin).toBe(true);
     expect((await run("reset-link", "ada@example.com")).stdout).toContain("/reset#");
@@ -83,11 +93,24 @@ describe("stats and lists", () => {
     const { a, id } = await admin();
     await db.gw2Account.create({
       data: {
-        userId: id, gw2Id: "G", name: "Boss.1234", encryptedKey: "secret", permissions: [],
-        snapshots: { create: [{ kind: "wallet", error: "API not active" }, { kind: "bank", error: "permission:inventories" }] },
+        userId: id,
+        gw2Id: "G",
+        name: "Boss.1234",
+        encryptedKey: "secret",
+        permissions: [],
+        snapshots: {
+          create: [
+            { kind: "wallet", error: "API not active" },
+            { kind: "bank", error: "permission:inventories" },
+          ],
+        },
       },
     });
-    expect((await a.get("/api/admin/stats")).body.sync).toEqual({ connected: 1, badKeys: 0, failing: [{ kind: "wallet", error: "API not active", accounts: 1 }] });
+    expect((await a.get("/api/admin/stats")).body.sync).toEqual({
+      connected: 1,
+      badKeys: 0,
+      failing: [{ kind: "wallet", error: "API not active", accounts: 1 }],
+    });
     const list = await a.get("/api/admin/users?q=boss.12").expect(200);
     expect(list.body.users[0].gw2Accounts).toEqual(["Boss.1234"]);
     const detail = await a.get(`/api/admin/users/${id}`).expect(200);
@@ -95,7 +118,13 @@ describe("stats and lists", () => {
   });
   it("searches, filters and pages", async () => {
     const { a } = await admin();
-    await db.user.createMany({ data: Array.from({ length: 30 }, (_, i) => ({ email: `p${i}@example.com`, displayName: `Player ${i}`, passwordHash: "x" })) });
+    await db.user.createMany({
+      data: Array.from({ length: 30 }, (_, i) => ({
+        email: `p${i}@example.com`,
+        displayName: `Player ${i}`,
+        passwordHash: "x",
+      })),
+    });
     const list = async (query: string) => (await a.get(`/api/admin/users?${query}`).expect(200)).body;
     const first = await list("sort=name");
     expect(first).toMatchObject({ total: 31, pages: 2 });
@@ -113,11 +142,15 @@ describe("managing users", () => {
     const boss = await admin();
     const ada = await player("ada");
     await boss.a.post(`/api/admin/users/${ada.id}/reset-link`).send({ password: "wrong" }).expect(403);
-    const make = async () => (await boss.a.post(`/api/admin/users/${ada.id}/reset-link`).send({ password: PASSWORD }).expect(200)).body.url.split("#")[1] as string;
+    const make = async () =>
+      (
+        await boss.a.post(`/api/admin/users/${ada.id}/reset-link`).send({ password: PASSWORD }).expect(200)
+      ).body.url.split("#")[1] as string;
     const replaced = await make();
     const token = await make();
     expect((await db.passwordReset.findFirstOrThrow()).id).not.toBe(token);
-    const use = (t: string, newPassword = "a whole new phrase") => agent().post("/api/auth/reset").send({ token: t, newPassword });
+    const use = (t: string, newPassword = "a whole new phrase") =>
+      agent().post("/api/auth/reset").send({ token: t, newPassword });
     await use(replaced).expect(400);
     await use(token, "short").expect(400);
     expect(await signedIn(ada.a)).toBe(true);
@@ -132,7 +165,10 @@ describe("managing users", () => {
     const ada = await player("ada");
     const { body } = await boss.a.post(`/api/admin/users/${ada.id}/reset-link`).send({ password: PASSWORD });
     await db.passwordReset.updateMany({ data: { expiresAt: new Date(Date.now() - 1000) } });
-    await agent().post("/api/auth/reset").send({ token: body.url.split("#")[1], newPassword: "a whole new phrase" }).expect(400);
+    await agent()
+      .post("/api/auth/reset")
+      .send({ token: body.url.split("#")[1], newPassword: "a whole new phrase" })
+      .expect(400);
     await signIn("ada").expect(200);
   });
   it("suspends and unsuspends", async () => {
@@ -158,7 +194,9 @@ describe("managing users", () => {
     await boss.a.delete(`/api/admin/users/${ada.id}`).send({ password: PASSWORD }).expect(200);
     expect(await db.user.count()).toBe(1);
     await boss.a.get(`/api/admin/users/${ada.id}`).expect(404);
-    expect((await boss.a.get("/api/admin/log")).body.log).toMatchObject([{ action: "delete", adminName: "boss", targetName: "ada" }]);
+    expect((await boss.a.get("/api/admin/log")).body.log).toMatchObject([
+      { action: "delete", adminName: "boss", targetName: "ada" },
+    ]);
   });
   it("protects admins from themselves and each other", async () => {
     const boss = await admin();

@@ -22,7 +22,9 @@ export const goals = Router({ mergeParams: true });
 async function ownGoal(req: Request) {
   const account = await ownAccount(req);
   const goalId = z.uuid().safeParse(req.params.goalId);
-  const goal = goalId.success ? await db.goal.findFirst({ where: { id: goalId.data, gw2AccountId: account.id } }) : null;
+  const goal = goalId.success
+    ? await db.goal.findFirst({ where: { id: goalId.data, gw2AccountId: account.id } })
+    : null;
   if (!goal) throw new HttpError(404, "Goal not found.");
   return goal;
 }
@@ -40,8 +42,10 @@ goals.get("/", async (req, res) => {
 goals.post("/", async (req, res) => {
   const body = z.object({ itemId: id, quantity: quantity.default(1) }).parse(req.body);
   const account = await ownAccount(req);
-  if (!(await recipeBook()).has(body.itemId)) throw new HttpError(400, "There's no recipe for that item, so it can't be planned.");
-  if ((await db.goal.count({ where: { gw2AccountId: account.id } })) >= MAX_GOALS) throw new HttpError(400, `You can have up to ${MAX_GOALS} goals.`);
+  if (!(await recipeBook()).has(body.itemId))
+    throw new HttpError(400, "There's no recipe for that item, so it can't be planned.");
+  if ((await db.goal.count({ where: { gw2AccountId: account.id } })) >= MAX_GOALS)
+    throw new HttpError(400, `You can have up to ${MAX_GOALS} goals.`);
   const goal = await db.goal.upsert({
     where: { gw2AccountId_itemId: { gw2AccountId: account.id, itemId: body.itemId } },
     create: { gw2AccountId: account.id, ...body },
@@ -50,7 +54,6 @@ goals.post("/", async (req, res) => {
   res.status(201).json({ id: goal.id });
 });
 
-/** Without a search this lists the legendaries. */
 goals.get("/items", async (req, res) => {
   await ownAccount(req);
   const query = z.string().trim().max(80).default("").parse(req.query.q);
@@ -58,13 +61,19 @@ goals.get("/items", async (req, res) => {
   // % and _ mean something to LIKE, so escape them.
   const pattern = `%${query.replace(/[\\%_]/g, "\\$&")}%`;
   const isGear = Prisma.sql`"data"->>'type' = ANY(${SHELVES})`;
-  const filter = query.length < 2 ? Prisma.sql`"data"->>'rarity' = 'Legendary' AND ${isGear}` : Prisma.sql`"data"->>'name' ILIKE ${pattern}`;
+  const filter =
+    query.length < 2
+      ? Prisma.sql`"data"->>'rarity' = 'Legendary' AND ${isGear}`
+      : Prisma.sql`"data"->>'name' ILIKE ${pattern}`;
   const rows = await db.$queryRaw<{ data: Item }[]>(Prisma.sql`
     SELECT "data" FROM "GameData"
     WHERE "kind" = 'items' AND "id" = ANY(${ids}) AND ${filter}
     ORDER BY ("data"->>'rarity' = 'Legendary') DESC, length("data"->>'name'), "data"->>'name', "id"
     LIMIT ${query.length < 2 ? 300 : MAX_RESULTS}`);
-  if (query.length < 2) rows.sort((a, b) => SHELVES.indexOf(a.data.type) - SHELVES.indexOf(b.data.type) || a.data.name.localeCompare(b.data.name));
+  if (query.length < 2)
+    rows.sort(
+      (a, b) => SHELVES.indexOf(a.data.type) - SHELVES.indexOf(b.data.type) || a.data.name.localeCompare(b.data.name),
+    );
   res.json({ items: rows.map(({ data }) => itemView(data.id, data)) });
 });
 

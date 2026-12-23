@@ -34,7 +34,10 @@ afterEach(() => void vi.useRealTimers());
 async function connected(key = FULL_KEY) {
   const a = request.agent(createApp());
   a.set("Origin", "http://localhost:5173");
-  await a.post("/api/auth/signup").send({ email: "ada@example.com", displayName: "Ada", password: "correct horse battery" }).expect(201);
+  await a
+    .post("/api/auth/signup")
+    .send({ email: "ada@example.com", displayName: "Ada", password: "correct horse battery" })
+    .expect(201);
   const res = await a.post("/api/accounts").send({ key }).expect(201);
   const id = res.body.account.id as string;
   const get = async (page: string) => (await a.get(`/api/accounts/${id}/${page}`).expect(200)).body;
@@ -47,8 +50,14 @@ const sample = <T>(path: string) => accountData[path]!.body() as T;
 function play({ played = 0, copper = 0, ectos = 0 }) {
   const account = sample<Account>("/v2/account");
   mock.changed.set("/v2/account", { ...account, age: account.age + played });
-  mock.changed.set("/v2/account/wallet", sample<WalletEntry[]>("/v2/account/wallet").map((w) => (w.id === 1 ? { ...w, value: w.value + copper } : w)));
-  mock.changed.set("/v2/account/bank", sample<(ItemStack | null)[]>("/v2/account/bank").map((s) => (s?.id === 101 ? { ...s, count: s.count + ectos } : s)));
+  mock.changed.set(
+    "/v2/account/wallet",
+    sample<WalletEntry[]>("/v2/account/wallet").map((w) => (w.id === 1 ? { ...w, value: w.value + copper } : w)),
+  );
+  mock.changed.set(
+    "/v2/account/bank",
+    sample<(ItemStack | null)[]>("/v2/account/bank").map((s) => (s?.id === 101 ? { ...s, count: s.count + ectos } : s)),
+  );
 }
 
 async function syncAt(id: string, time: number) {
@@ -101,7 +110,9 @@ describe("play sessions", () => {
     play({ played: 600, copper: -50, ectos: 7 });
     await syncAt(id, START + 10 * MINUTE);
     const { sessions } = await get("sessions");
-    expect(sessions).toMatchObject([{ playedSeconds: 600, coins: -50, itemsGained: 1, exact: true, startedAt: new Date(START).toISOString() }]);
+    expect(sessions).toMatchObject([
+      { playedSeconds: 600, coins: -50, itemsGained: 1, exact: true, startedAt: new Date(START).toISOString() },
+    ]);
     expect((await get(`sessions/${sessions[0].id}`)).items).toMatchObject([{ name: "Glob of Ectoplasm", change: 7 }]);
   });
   it("counts loot the API reports after logging out", async () => {
@@ -110,7 +121,9 @@ describe("play sessions", () => {
     await syncAt(id, START + 5 * MINUTE);
     play({ played: 300, ectos: 3 });
     await syncAt(id, START + 10 * MINUTE);
-    expect((await get("sessions")).sessions).toMatchObject([{ itemsGained: 1, endedAt: new Date(START + 5 * MINUTE).toISOString() }]);
+    expect((await get("sessions")).sessions).toMatchObject([
+      { itemsGained: 1, endedAt: new Date(START + 5 * MINUTE).toISOString() },
+    ]);
   });
   it("carries on when nothing was watching but the player never stopped", async () => {
     const { id, get } = await connected();
@@ -150,12 +163,21 @@ describe("play sessions", () => {
     await syncAt(id, START + 5 * MINUTE);
     const session = (await get("sessions")).sessions[0].id;
     const other = request.agent(createApp()).set("Origin", "http://localhost:5173");
-    await other.post("/api/auth/signup").send({ email: "eve@example.com", displayName: "Eve", password: "correct horse battery" }).expect(201);
-    for (const page of ["progress", "progress/currencies/1", "sessions", `sessions/${session}`]) await other.get(`/api/accounts/${id}/${page}`).expect(404);
+    await other
+      .post("/api/auth/signup")
+      .send({ email: "eve@example.com", displayName: "Eve", password: "correct horse battery" })
+      .expect(201);
+    for (const page of ["progress", "progress/currencies/1", "sessions", `sessions/${session}`])
+      await other.get(`/api/accounts/${id}/${page}`).expect(404);
     await a.get(`/api/accounts/${id}/sessions/nope`).expect(404);
   });
 });
 
 it("ignores parts that are missing on either side", () => {
-  expect(gainsBetween({ points: 5, items: { 1: 2 } }, { wallet: { 1: 9 }, items: { 2: 1 } })).toEqual({ points: 0, masteryPoints: 0, wallet: {}, items: { 1: -2, 2: 1 } });
+  expect(gainsBetween({ points: 5, items: { 1: 2 } }, { wallet: { 1: 9 }, items: { 2: 1 } })).toEqual({
+    points: 0,
+    masteryPoints: 0,
+    wallet: {},
+    items: { 1: -2, 2: 1 },
+  });
 });

@@ -1,4 +1,7 @@
-export interface Point { day: string; value: number }
+export interface Point {
+  day: string;
+  value: number;
+}
 
 const DAY = 86_400_000;
 
@@ -20,7 +23,6 @@ export function ticks(low: number, high: number, count = 4): number[] {
   return Array.from({ length: last - first + 1 }, (_, i) => Number(((first + i) * step).toPrecision(12)));
 }
 
-/** Up to `count` days, evenly spread and including the last. */
 export function dayTicks(first: number, last: number, count: number): number[] {
   const days = Math.round((last - first) / DAY);
   const step = Math.max(1, Math.ceil(days / Math.max(1, count - 1)));
@@ -29,7 +31,6 @@ export function dayTicks(first: number, last: number, count: number): number[] {
   return out;
 }
 
-/** Splits a line where days were missed, so the chart can show which parts are a guess. */
 export function segments(points: Point[]): { points: Point[]; missed: boolean }[] {
   const out: { points: Point[]; missed: boolean }[] = [];
   for (let i = 1; i < points.length; i++) {
@@ -42,7 +43,6 @@ export function segments(points: Point[]): { points: Point[]; missed: boolean }[
   return out;
 }
 
-/** The last `days` game days, or everything. */
 export const inRange = <T extends { day: string }>(rows: T[], days: number, now: number): T[] =>
   days ? rows.filter((row) => dayTime(row.day) > now - days * DAY) : rows;
 

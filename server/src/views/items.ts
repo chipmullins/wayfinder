@@ -39,7 +39,11 @@ export function itemView(id: number, item: Item | undefined, extra?: Parameters<
 
 export function stackView(stack: ItemStack, items: Map<string, Item>): StackView {
   return {
-    ...itemView(stack.id, items.get(String(stack.id)), { chosen: stack.stats?.attributes, binding: stack.binding, boundTo: stack.bound_to }),
+    ...itemView(stack.id, items.get(String(stack.id)), {
+      chosen: stack.stats?.attributes,
+      binding: stack.binding,
+      boundTo: stack.bound_to,
+    }),
     count: stack.count,
     charges: stack.charges,
     binding: stack.binding,
@@ -48,13 +52,15 @@ export function stackView(stack: ItemStack, items: Map<string, Item>): StackView
 }
 
 export async function stackViews(slots: (ItemStack | null)[]): Promise<(StackView | null)[]> {
-  const items = await lookup("items", slots.flatMap((slot) => (slot ? [slot.id] : [])));
+  const items = await lookup(
+    "items",
+    slots.flatMap((slot) => (slot ? [slot.id] : [])),
+  );
   return slots.map((slot) => slot && stackView(slot, items));
 }
 
 export const holdingKinds: SnapshotKind[] = ["bank", "sharedInventory", "materials", "characters"];
 
-/** Everywhere the account keeps each item: id → place → count. */
 export function findHoldings(snapshots: Snapshots): Map<number, Map<string, number>> {
   const holdings = new Map<number, Map<string, number>>();
   const add = (id: number, place: string, count: number) => {

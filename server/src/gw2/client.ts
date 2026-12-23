@@ -14,7 +14,10 @@ export class Gw2Error extends Error {
   }
 
   get isBadKey() {
-    return (this.status === 401 || this.status === 403 || this.status === 400) && /invalid (access token|key)/i.test(this.message);
+    return (
+      (this.status === 401 || this.status === 403 || this.status === 400) &&
+      /invalid (access token|key)/i.test(this.message)
+    );
   }
 }
 
@@ -52,7 +55,10 @@ class RateLimiter {
 
 const limiter = new RateLimiter();
 
-interface Options { key?: string; params?: Record<string, string> }
+interface Options {
+  key?: string;
+  params?: Record<string, string>;
+}
 
 export async function gw2Get<T>(path: string, options: Options = {}): Promise<T> {
   return (await (await request(path, options)).json()) as T;
@@ -63,10 +69,13 @@ const MAX_PAGES = 10;
 
 /** Reads a list the API splits into pages, up to 2,000 entries. */
 export async function gw2GetPages<T>(path: string, options: Options = {}): Promise<T[]> {
-  const page = (n: number) => request(path, { ...options, params: { ...options.params, page: String(n), page_size: String(PAGE_SIZE) } });
+  const page = (n: number) =>
+    request(path, { ...options, params: { ...options.params, page: String(n), page_size: String(PAGE_SIZE) } });
   const first = await page(0);
   const pages = Math.min(MAX_PAGES, Number(first.headers.get("x-page-total")) || 1);
-  const rest = await Promise.all(Array.from({ length: pages - 1 }, async (_, i) => (await (await page(i + 1)).json()) as T[]));
+  const rest = await Promise.all(
+    Array.from({ length: pages - 1 }, async (_, i) => (await (await page(i + 1)).json()) as T[]),
+  );
   return [(await first.json()) as T[], ...rest].flat();
 }
 

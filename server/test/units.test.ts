@@ -51,7 +51,12 @@ describe("resets", () => {
 });
 
 describe("achievement points", () => {
-  const base = { tiers: [{ count: 5, points: 1 }, { count: 10, points: 4 }] } as Achievement;
+  const base = {
+    tiers: [
+      { count: 5, points: 1 },
+      { count: 10, points: 4 },
+    ],
+  } as Achievement;
   it("counts reached tiers", () => {
     expect(earnedPoints(base, undefined)).toBe(0);
     expect(earnedPoints(base, { id: 1, current: 5, done: false })).toBe(1);
@@ -71,7 +76,9 @@ describe("text", () => {
     expect(readable("dragons_stand_heros_choice_chest")).toBe("Dragon's Stand");
   });
   it("only accepts ArenaNet's icon addresses", () => {
-    expect(iconUrl(`https://render.guildwars2.com/file/${"A".repeat(40)}/12.png`)).toBe(`/icons/${"A".repeat(40)}/12.png`);
+    expect(iconUrl(`https://render.guildwars2.com/file/${"A".repeat(40)}/12.png`)).toBe(
+      `/icons/${"A".repeat(40)}/12.png`,
+    );
     expect(iconUrl("https://example.com/x.png")).toBeNull();
   });
 });
@@ -105,10 +112,14 @@ describe("event schedule", () => {
 describe("hover details", () => {
   it("joins values that differ by game mode, and drops repeats", () => {
     const blind = (duration: number) => ({ type: "Buff", status: "Blinded", duration, apply_count: 1 });
-    expect(facts({ facts: [blind(2), blind(3), blind(2)] }, new Set())).toMatchObject([{ text: "Blinded", value: "2s / 3s" }]);
+    expect(facts({ facts: [blind(2), blind(3), blind(2)] }, new Set())).toMatchObject([
+      { text: "Blinded", value: "2s / 3s" },
+    ]);
   });
   it("copes with facts that have nothing to show", () => {
-    expect(facts({ facts: [{ type: "BuffArray" }, { type: "StunBreak", text: "StunBreak", value: true }] }, new Set())).toMatchObject([{ text: "Breaks stun", value: null }]);
+    expect(
+      facts({ facts: [{ type: "BuffArray" }, { type: "StunBreak", text: "StunBreak", value: true }] }, new Set()),
+    ).toMatchObject([{ text: "Breaks stun", value: null }]);
   });
   it("copes with items the API doesn't know", () => {
     expect(itemDetails(undefined)).toEqual({ attributes: [], effects: [], bonuses: [], notes: [] });

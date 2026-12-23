@@ -31,7 +31,10 @@ function useDone(): Set<string> {
     queryFn: () => api<Dailies>(`/accounts/${account!.id}/dailies`),
     enabled: Boolean(account),
   });
-  return useMemo(() => new Set([...(data?.worldBosses ?? []), ...(data?.mapChests ?? [])].filter((c) => c.done).map((c) => c.id)), [data]);
+  return useMemo(
+    () => new Set([...(data?.worldBosses ?? []), ...(data?.mapChests ?? [])].filter((c) => c.done).map((c) => c.id)),
+    [data],
+  );
 }
 
 function Timer({ schedule }: { schedule: EventSchedule }) {
@@ -58,7 +61,13 @@ function Timer({ schedule }: { schedule: EventSchedule }) {
     const key = `${run.event.id}-${run.start}`;
     return (
       <li key={key}>
-        <EventRow run={run} now={now} done={isDone(run.event)} open={open === key} onOpen={() => setOpen(open === key ? null : key)} />
+        <EventRow
+          run={run}
+          now={now}
+          done={isDone(run.event)}
+          open={open === key}
+          onOpen={() => setOpen(open === key ? null : key)}
+        />
         {open === key && <Details event={run.event} now={now} />}
       </li>
     );
@@ -67,24 +76,57 @@ function Timer({ schedule }: { schedule: EventSchedule }) {
   return (
     <>
       <div className="event-tools">
-        <Pills label="View" value={view} onChange={setView} options={[["timeline", "Timeline"], ["list", "List"]]} />
-        <label>Show{" "}
+        <Pills
+          label="View"
+          value={view}
+          onChange={setView}
+          options={[
+            ["timeline", "Timeline"],
+            ["list", "List"],
+          ]}
+        />
+        <label>
+          Show{" "}
           <select value={group} onChange={(e) => setGroup(e.target.value)}>
-            <option>{ALL}</option>{signedIn && <option>{TRACKED}</option>}{groups.map((name) => <option key={name}>{name}</option>)}
+            <option>{ALL}</option>
+            {signedIn && <option>{TRACKED}</option>}
+            {groups.map((name) => (
+              <option key={name}>{name}</option>
+            ))}
           </select>
         </label>
-        <input type="search" aria-label="Find an event or map" placeholder="Find an event or map" value={query} onChange={(e) => setQuery(e.target.value)} />
-        {finished.size > 0 && <label className="check"><input type="checkbox" checked={hideDone} onChange={(e) => setHideDone(e.target.checked)} /> Hide done today</label>}
+        <input
+          type="search"
+          aria-label="Find an event or map"
+          placeholder="Find an event or map"
+          value={query}
+          onChange={(e) => setQuery(e.target.value)}
+        />
+        {finished.size > 0 && (
+          <label className="check">
+            <input type="checkbox" checked={hideDone} onChange={(e) => setHideDone(e.target.checked)} /> Hide done today
+          </label>
+        )}
         {signedIn && <ReminderSetting />}
       </div>
       {!events.length ? (
-        <Card><p className="muted">{group === TRACKED && !needle ? "You aren't tracking any events. Star one to add it here." : "No events match."}</p></Card>
+        <Card>
+          <p className="muted">
+            {group === TRACKED && !needle
+              ? "You aren't tracking any events. Star one to add it here."
+              : "No events match."}
+          </p>
+        </Card>
       ) : view === "timeline" ? (
         <Timeline events={events} now={now} isDone={isDone} />
       ) : (
         <div className="grid two">
-          <Card title="Happening now"><ul className="event-list">{happeningNow(events, now).map(row)}</ul></Card>
-          <Card title="Coming up in the next 2 hours"><ul className="event-list">{comingUp(events, now, 2 * HOUR).map(row)}</ul></Card>
+          <Card title="Happening now">
+            <ul className="event-list">{happeningNow(events, now).map(row)}</ul>
+          </Card>
+          <Card title="Coming up in the next 2 hours">
+            <ul className="event-list">{comingUp(events, now, 2 * HOUR).map(row)}</ul>
+          </Card>
         </div>
       )}
     </>
@@ -110,7 +152,9 @@ function Timeline({ events, now, isDone }: { events: GameEvent[]; now: number; i
   const span = PAST + AHEAD;
   const at = (time: number) => ((time - from) / span) * 100;
   const quarter = HOUR / 4;
-  const ticks = Array.from({ length: 10 }, (_, i) => (Math.floor(from / quarter) + 1 + i) * quarter).filter((time) => at(time) < 95);
+  const ticks = Array.from({ length: 10 }, (_, i) => (Math.floor(from / quarter) + 1 + i) * quarter).filter(
+    (time) => at(time) < 95,
+  );
   // Leaves room for the current time, which has its own label.
   const nearNow = (time: number) => Math.abs(at(time) - at(now)) < 7;
 
@@ -119,17 +163,32 @@ function Timeline({ events, now, isDone }: { events: GameEvent[]; now: number; i
     <>
       <div className="timeline card">
         <div className="timeline-inner">
-          <div className="ticks" aria-hidden="true">{ticks.map((time) => <span key={time} style={{ left: `${at(time)}%` }}>{!nearNow(time) && clock(time)}</span>)}</div>
-          <div className="now-line" aria-hidden="true"><i /><b>{clock(now)}</b></div>
+          <div className="ticks" aria-hidden="true">
+            {ticks.map((time) => (
+              <span key={time} style={{ left: `${at(time)}%` }}>
+                {!nearNow(time) && clock(time)}
+              </span>
+            ))}
+          </div>
+          <div className="now-line" aria-hidden="true">
+            <i />
+            <b>{clock(now)}</b>
+          </div>
           {[...lanes].map(([name, members]) => (
             <section key={name} className={`lane-group ${releaseClass(name)}`} aria-label={name}>
               <h2>{name}</h2>
-              {pack(occurrences(members, from, from + span).filter((run) => at(run.start) < 98.5 && at(run.end) > 1.5)).map((lane, i) => (
+              {pack(
+                occurrences(members, from, from + span).filter((run) => at(run.start) < 98.5 && at(run.end) > 1.5),
+              ).map((lane, i) => (
                 <div className="lane" key={i}>
                   {lane.map((run) => {
                     const left = Math.max(0, at(run.start));
                     const active = run.start <= now && run.end > now;
-                    const when = active ? `${countdown(run.end - now)} left` : run.start > now ? `in ${countdown(run.start - now)}` : "ended";
+                    const when = active
+                      ? `${countdown(run.end - now)} left`
+                      : run.start > now
+                        ? `in ${countdown(run.start - now)}`
+                        : "ended";
                     return (
                       <button
                         key={`${run.event.id}-${run.start}`}
@@ -140,7 +199,10 @@ function Timeline({ events, now, isDone }: { events: GameEvent[]; now: number; i
                           <>
                             <strong>{run.event.name}</strong>
                             <p>{run.event.map}</p>
-                            <p>{clock(run.start)} to {clock(run.end)}, {when}{isDone(run.event) && ". Done today"}</p>
+                            <p>
+                              {clock(run.start)} to {clock(run.end)}, {when}
+                              {isDone(run.event) && ". Done today"}
+                            </p>
                           </>
                         ))}
                         onClick={() => setChosen(run.event)}
@@ -157,16 +219,24 @@ function Timeline({ events, now, isDone }: { events: GameEvent[]; now: number; i
       </div>
       {chosen && (
         <div className="card chosen" role="region" aria-label={chosen.name}>
-          <div><h2>{chosen.name}</h2><p>{chosen.map}. Next start in {countdown(nextStart(chosen, now) - now)}, at {clock(nextStart(chosen, now))}.</p></div>
-          <CopyWaypoint event={chosen} /><TrackEvent event={chosen} /><WikiLink title={chosen.wiki} />
-          <button className="link" onClick={() => setChosen(null)}>Close</button>
+          <div>
+            <h2>{chosen.name}</h2>
+            <p>
+              {chosen.map}. Next start in {countdown(nextStart(chosen, now) - now)}, at {clock(nextStart(chosen, now))}.
+            </p>
+          </div>
+          <CopyWaypoint event={chosen} />
+          <TrackEvent event={chosen} />
+          <WikiLink title={chosen.wiki} />
+          <button className="link" onClick={() => setChosen(null)}>
+            Close
+          </button>
         </div>
       )}
     </>
   );
 }
 
-/** Fits runs into as few rows as possible without overlaps. */
 function pack(runs: Occurrence[]): Occurrence[][] {
   const lanes: Occurrence[][] = [];
   for (const run of runs) {

@@ -17,7 +17,10 @@ const RETRY_DAILY_EVERY = 60 * 60_000;
 // They get a second one shortly before the reset, so the day's numbers are as complete as they can be.
 const BEFORE_RESET = 30 * 60_000;
 
-const sources: Record<SnapshotKind, { path: string; needs: string[]; params?: Record<string, string>; paged?: boolean }> = {
+const sources: Record<
+  SnapshotKind,
+  { path: string; needs: string[]; params?: Record<string, string>; paged?: boolean }
+> = {
   account: { path: "/v2/account", needs: [] },
   characters: { path: "/v2/characters", needs: ["characters"], params: { ids: "all" } },
   bank: { path: "/v2/account/bank", needs: ["inventories"] },
@@ -43,7 +46,6 @@ const sources: Record<SnapshotKind, { path: string; needs: string[]; params?: Re
 
 const running = new Map<string, Promise<void>>();
 
-/** Refreshes everything we store for one GW2 account. Calls made during a sync join it. */
 export function syncAccount(account: Gw2Account): Promise<void> {
   const existing = running.get(account.id);
   if (existing) return existing;
@@ -70,7 +72,9 @@ async function run(account: Gw2Account) {
   if (!keyInvalid) {
     const kinds = Object.keys(sources) as SnapshotKind[];
     await Promise.all(kinds.map((kind) => syncKind(account.id, kind, key, permissions)));
-    await recordDungeonDay(account.id).catch((err) => console.error(`Couldn't record dungeon paths for ${account.id}:`, err.message));
+    await recordDungeonDay(account.id).catch((err) =>
+      console.error(`Couldn't record dungeon paths for ${account.id}:`, err.message),
+    );
     await recordProgress(account.id, await readSnapshots(account.id, kinds), startedAt).catch((err) =>
       console.error(`Couldn't record progress for ${account.id}:`, err.message),
     );
@@ -90,7 +94,9 @@ async function syncKind(gw2AccountId: string, kind: SnapshotKind, key: string, p
     update = { error: `permission:${missing.join()}` };
   } else {
     try {
-      const data = paged ? await gw2GetPages<Prisma.InputJsonValue>(path, { key, params }) : await gw2Get<Prisma.InputJsonValue>(path, { key, params });
+      const data = paged
+        ? await gw2GetPages<Prisma.InputJsonValue>(path, { key, params })
+        : await gw2Get<Prisma.InputJsonValue>(path, { key, params });
       update = { data, fetchedAt: new Date(), error: null };
     } catch (err) {
       // Keep the last good copy and note why it's getting old.
