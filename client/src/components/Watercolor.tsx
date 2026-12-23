@@ -93,7 +93,7 @@ export const Logo = () => (
       <path d="M32 2 39 20 32 36 25 20Z" fill="#e0a458" />
       <path d="M32 2 39 20 32 36Z" fill="#a8690f" />
     </svg>
-    <span>Mistlog</span>
+    <span>Mistlog <small>for Guild Wars 2</small></span>
   </span>
 );
 

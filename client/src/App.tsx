@@ -118,7 +118,7 @@ function Shell() {
     <div className="page">
       <Wash />
       <header className="top">
-        <Link to="/" aria-label="Mistlog, dashboard"><Logo /></Link>
+        <Link to="/" aria-label="Mistlog for Guild Wars 2, dashboard"><Logo /></Link>
         <Search />
         <div className="top-status">
           <ResetClock />
@@ -153,7 +153,7 @@ function PublicShell({ user }: { user?: User }) {
     <div className="page">
       <Wash />
       <header className="top">
-        <Link to="/" aria-label="Mistlog, home"><Logo /></Link>
+        <Link to="/" aria-label="Mistlog for Guild Wars 2, home"><Logo /></Link>
         <div className="top-status"><ResetClock />{user?.isAdmin && <Link className="button" to="/admin">Admin</Link>}<Link className="button primary" to={user ? "/connect" : "/"}>{user ? "Connect your GW2 account" : "Sign in"}</Link></div>
       </header>
       <div className="columns single"><main><Outlet /></main></div>
