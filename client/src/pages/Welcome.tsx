@@ -9,7 +9,7 @@ import { api, setMe } from "../lib/api";
 import type { User } from "../lib/types";
 
 export function Welcome() {
-  const [mode, setMode] = useState<"signup" | "signin">("signup");
+  const [mode, setMode] = useState<"signup" | "signin">("signin");
   const navigate = useNavigate();
   const submit = useMutation({
     mutationFn: (form: Record<string, FormDataEntryValue>) => api<{ user: User }>(`/auth/${mode}`, "POST", form),
@@ -35,18 +35,18 @@ export function Welcome() {
       </section>
       <main className="split-form">
         <Pills
-          label="Sign up or sign in"
+          label="Sign in or sign up"
           value={mode}
           onChange={(next) => {
             setMode(next);
             submit.reset();
           }}
           options={[
-            ["signup", "Create account"],
             ["signin", "Sign in"],
+            ["signup", "Create account"],
           ]}
         />
-        <h2>{creating ? "Create your Mistlog account" : "Welcome back"}</h2>
+        <h2>{creating ? "Create your Mistlog account" : "Sign in to Mistlog"}</h2>
         <form onSubmit={onSubmit} className="form">
           {creating && (
             <label>
