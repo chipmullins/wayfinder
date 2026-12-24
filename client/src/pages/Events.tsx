@@ -1,6 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { useContext, useMemo, useState } from "react";
-import { CopyWaypoint, EventRow, ReminderSetting, TrackEvent } from "../components/events";
+import { ReminderSetting } from "../components/alerts";
+import { CopyWaypoint, EventRow, TrackEvent } from "../components/events";
 import { hoverCard } from "../components/HoverCard";
 import { Card, Loaded, PageTitle, Pills, WikiLink, useNow } from "../components/ui";
 import { SelectedAccount, api, useEvents, useMe } from "../lib/api";

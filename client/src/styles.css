@@ -1264,7 +1264,8 @@ select {
   align-items: center;
   gap: 0.7rem 1.1rem;
 }
-.event-tools .check {
+.event-tools .check,
+.card > .reminder .check {
   display: inline-flex;
   gap: 0.4rem;
   align-items: center;
@@ -1836,6 +1837,57 @@ button.event-name:hover strong {
 .beaten {
   color: var(--red);
   font-weight: 700;
+}
+.trade-worth .link {
+  padding: 0.2rem 0 0 0.8rem;
+}
+.reached {
+  color: var(--green);
+  font-weight: 700;
+}
+.lookup {
+  max-height: 26rem;
+  overflow-y: auto;
+}
+.card > .reminder {
+  margin-bottom: 0.6rem;
+}
+.watch,
+.watch form {
+  display: grid;
+  gap: 0.6rem;
+  justify-items: start;
+}
+.watch p {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+}
+.coin-input {
+  display: flex;
+  gap: 0.5rem;
+}
+.coin-input label {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+  font-weight: 700;
+}
+.coin-input input {
+  width: 3.6rem;
+  padding: 0 0.4rem;
+}
+.coin-input .gold input {
+  width: 5.2rem;
+}
+.coin-input abbr {
+  text-decoration: none;
+}
+.watch-buttons {
+  display: flex;
+  gap: 0.6rem;
 }
 .card > .muted + ul,
 .card > .worth-parts + .muted {

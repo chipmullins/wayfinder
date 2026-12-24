@@ -1,5 +1,8 @@
 import { api } from "./api";
 
+/** What a browser can get alerts about besides starred events. The server has the same list. */
+export type Topic = "trades" | "prices";
+
 export const canPush = () => "serviceWorker" in navigator && "PushManager" in window && "Notification" in window;
 
 const bytes = (base64url: string) =>
@@ -16,7 +19,7 @@ async function currentSubscription() {
  * Asks the browser for an address that works while Mistlog is closed, and tells the server about it.
  * Returns false when this browser can't do that, so alerts need an open tab.
  */
-export async function savePush(leadMinutes: number): Promise<boolean> {
+export async function savePush(leadMinutes: number | null, topics: Topic[]): Promise<boolean> {
   if (!canPush() || Notification.permission !== "granted") return false;
   const { publicKey } = await api<{ publicKey: string }>("/alerts/key");
   const key = bytes(publicKey);
@@ -30,7 +33,7 @@ export async function savePush(leadMinutes: number): Promise<boolean> {
   }
   subscription ??= await pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: key });
   const { endpoint, keys } = subscription.toJSON();
-  await api("/alerts/device", "PUT", { endpoint, keys, leadMinutes });
+  await api("/alerts/device", "PUT", { endpoint, keys, leadMinutes, topics });
   return true;
 }
 

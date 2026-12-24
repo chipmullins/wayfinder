@@ -1,8 +1,8 @@
 import { useEffect, useRef, useState } from "react";
 import { serverNow, trackEvent, useEvents, useMe } from "../lib/api";
 import { clock, countdown } from "../lib/format";
-import { removePush, savePush, testPush } from "../lib/push";
 import { dueReminders, type Occurrence } from "../lib/timer";
+import { isPushing, readLead, useAlertRegistration } from "./alerts";
 import { releaseClass } from "../lib/release";
 import type { GameEvent } from "../lib/types";
 
@@ -108,108 +108,12 @@ export function EventRow({
   );
 }
 
-const LEAD_KEY = "wayfinder.reminder";
-export const readLead = () => Number(localStorage.getItem(LEAD_KEY) ?? 0);
-
-/** Set while this browser gets its alerts from the server, so the page doesn't send them a second time. */
-let pushing = false;
-
-async function syncAlerts(lead: number): Promise<boolean> {
-  if (lead) pushing = await savePush(lead);
-  else {
-    await removePush();
-    pushing = false;
-  }
-  return pushing;
-}
-
-type AlertState = "saving" | "push" | "tab" | "blocked" | "failed";
-
-const ALERT_NOTES: Record<AlertState, string> = {
-  saving: "Setting up alerts…",
-  push: "Alerts arrive even when Mistlog is closed, as long as your browser is running.",
-  tab: "This browser only shows alerts while Mistlog is open in a tab.",
-  blocked: "Your browser blocks notifications from this site, so alerts only show on this page.",
-  failed: "Couldn't set up alerts for when Mistlog is closed. They still work while it's open in a tab.",
-};
-
-export function ReminderSetting() {
-  const [lead, setLead] = useState(readLead);
-  const [state, setState] = useState<AlertState>("saving");
-  const [test, setTest] = useState("");
-
-  const apply = async (minutes: number) => {
-    setState("saving");
-    try {
-      const pushed = await syncAlerts(minutes);
-      const blocked = "Notification" in window && Notification.permission === "denied";
-      setState(pushed ? "push" : blocked ? "blocked" : "tab");
-    } catch {
-      pushing = false;
-      setState("failed");
-    }
-  };
-  useEffect(() => {
-    if (readLead()) void apply(readLead());
-  }, []);
-
-  const change = async (minutes: number) => {
-    localStorage.setItem(LEAD_KEY, String(minutes));
-    setLead(minutes);
-    setTest("");
-    if (minutes && "Notification" in window && Notification.permission === "default")
-      await Notification.requestPermission();
-    await apply(minutes);
-  };
-  const sendTest = () =>
-    testPush().then(
-      () => setTest("Sent. It should appear in a few seconds."),
-      (err: Error) => setTest(err.message),
-    );
-
-  return (
-    <div className="reminder">
-      <label>
-        Alert me about starred events{" "}
-        <select value={lead} onChange={(e) => void change(Number(e.target.value))}>
-          <option value={0}>Never</option>
-          {[5, 10, 15].map((minutes) => (
-            <option key={minutes} value={minutes}>
-              {minutes} minutes before
-            </option>
-          ))}
-        </select>
-      </label>
-      {lead > 0 && (
-        <small role="status">
-          {test || ALERT_NOTES[state]}
-          {state === "push" && !test && (
-            <>
-              {" "}
-              <button className="link" onClick={() => void sendTest()}>
-                Send a test
-              </button>
-            </>
-          )}
-        </small>
-      )}
-    </div>
-  );
-}
-
 /** Sits in the page shell so reminders arrive on every page. */
 export function Reminders() {
   const { data } = useEvents();
   const [shown, setShown] = useState<Occurrence[]>([]);
   const checkedUntil = useRef(serverNow());
-
-  // Signing in again, or a new server key, needs the browser to register again.
-  useEffect(() => {
-    if (readLead())
-      void syncAlerts(readLead()).catch(() => {
-        pushing = false;
-      });
-  }, []);
+  useAlertRegistration();
 
   useEffect(() => {
     if (!data) return;
@@ -225,7 +129,7 @@ export function Reminders() {
       const due = dueReminders(tracked, since, now, lead);
       if (!due.length) return;
       setShown((old) => [...old, ...due]);
-      if (!pushing && "Notification" in window && Notification.permission === "granted") {
+      if (!isPushing() && "Notification" in window && Notification.permission === "granted") {
         for (const { event, start } of due) {
           try {
             new Notification(event.name, {

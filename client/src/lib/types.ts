@@ -354,3 +354,17 @@ export interface GoalDetail extends GoalSummary {
   earn: { id: number; count: number }[];
   items: GoalItem[];
 }
+
+export interface Price {
+  buy: number | null;
+  sell: number | null;
+}
+/** Waits for the lowest listing to drop to a price ("buy") or for the highest offer to reach it ("sell"). */
+export interface PriceWatch {
+  id: string;
+  item: Item;
+  side: "buy" | "sell";
+  price: number;
+  current: number | null;
+  reachedAt: string | null;
+}

@@ -1,8 +1,10 @@
 import { startAlertLoop } from "./alerts/alerts.js";
+import { startTradingLoops } from "./alerts/watches.js";
 import { createApp } from "./app.js";
 import { config } from "./config.js";
 import { loadRecipes } from "./goals/recipes.js";
 import { warmUp } from "./gw2/gamedata.js";
+import { loadTradeable } from "./gw2/prices.js";
 import { startSyncLoop } from "./gw2/sync.js";
 import { db } from "./lib/db.js";
 
@@ -13,14 +15,17 @@ const server = createApp().listen(config.PORT, (err) => {
 });
 const stopSync = startSyncLoop();
 const stopAlerts = startAlertLoop();
+const stopTrading = startTradingLoops();
 warmUp()
   .then(loadRecipes)
+  .then(loadTradeable)
   .catch((err) => console.warn("Couldn't load game data:", err.message));
 
 for (const signal of ["SIGINT", "SIGTERM"] as const) {
   process.once(signal, () => {
     stopSync();
     stopAlerts();
+    stopTrading();
     server.close(() => void db.$disconnect().then(() => process.exit(0)));
   });
 }

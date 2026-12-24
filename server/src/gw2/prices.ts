@@ -1,4 +1,4 @@
-import { lookup } from "./gamedata.js";
+import { listIds, lookup } from "./gamedata.js";
 
 export interface TradingPostPrice {
   /** Highest buy offer: what you get by selling right away. */
@@ -16,6 +16,15 @@ export async function tradingPostPrices(ids: Iterable<number>): Promise<Map<numb
       { buy: buys.unit_price || null, sell: sells.unit_price || null },
     ]),
   );
+}
+
+export const tradeableIds = () => listIds("commerce/prices");
+
+/** Searching goes by name, so everything on the Trading Post has to be in the database. The first time takes a few minutes. */
+export async function loadTradeable(): Promise<void> {
+  const ids = await tradeableIds();
+  // A few requests at a time, so players' own requests don't have to queue behind all of them.
+  for (let i = 0; i < ids.length; i += 800) await lookup("items", ids.slice(i, i + 800));
 }
 
 /** What a sale of this total pays out: 5% goes on listing and 10% on selling, and each fee is at least 1 copper. */

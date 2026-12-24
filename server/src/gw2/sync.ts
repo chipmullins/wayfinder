@@ -1,3 +1,4 @@
+import { sendTradeAlerts } from "../alerts/trades.js";
 import type { Gw2Account } from "../generated/prisma/client.js";
 import { Prisma } from "../generated/prisma/client.js";
 import { decrypt } from "../lib/crypto.js";
@@ -45,6 +46,7 @@ const sources: Record<
 };
 
 const running = new Map<string, Promise<void>>();
+const checkingTrades = new Map<string, Promise<void>>();
 
 export function syncAccount(account: Gw2Account): Promise<void> {
   const existing = running.get(account.id);
@@ -59,6 +61,7 @@ export const isSyncing = (accountId: string) => running.has(accountId);
 async function run(account: Gw2Account) {
   const startedAt = Date.now();
   const key = decrypt(account.encryptedKey, account.userId);
+  await checkingTrades.get(account.id)?.catch(() => undefined);
 
   let permissions = account.permissions;
   let keyInvalid = false;
@@ -71,7 +74,9 @@ async function run(account: Gw2Account) {
 
   if (!keyInvalid) {
     const kinds = Object.keys(sources) as SnapshotKind[];
+    const before = await readSnapshots(account.id, finishedTrades);
     await Promise.all(kinds.map((kind) => syncKind(account.id, kind, key, permissions)));
+    await sendTradeAlerts(account.userId, before, await readSnapshots(account.id, finishedTrades));
     await recordDungeonDay(account.id).catch((err) =>
       console.error(`Couldn't record dungeon paths for ${account.id}:`, err.message),
     );
@@ -84,6 +89,27 @@ async function run(account: Gw2Account) {
     where: { id: account.id },
     data: { lastSyncedAt: new Date(), permissions, keyInvalid },
   });
+}
+
+const finishedTrades: SnapshotKind[] = ["tpSold", "tpBought"];
+const openTrades: SnapshotKind[] = ["tpSelling", "tpBuying", "tpDelivery"];
+
+/** Looks only at the Trading Post, which is cheap enough to do often. A full sync does the same and more. */
+export async function syncTrades(account: Gw2Account): Promise<void> {
+  if (running.has(account.id) || checkingTrades.has(account.id)) return;
+  const sync = (kinds: SnapshotKind[]) => {
+    const key = decrypt(account.encryptedKey, account.userId);
+    return Promise.all(kinds.map((kind) => syncKind(account.id, kind, key, account.permissions)));
+  };
+  const job = async () => {
+    const before = await readSnapshots(account.id, finishedTrades);
+    await sync(finishedTrades);
+    const found = await sendTradeAlerts(account.userId, before, await readSnapshots(account.id, finishedTrades));
+    if (found) await sync(openTrades);
+  };
+  const started = job().finally(() => checkingTrades.delete(account.id));
+  checkingTrades.set(account.id, started);
+  return started;
 }
 
 async function syncKind(gw2AccountId: string, kind: SnapshotKind, key: string, permissions: string[]) {
