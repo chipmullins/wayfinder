@@ -1,3 +1,4 @@
+import { useEffect } from "react";
 import { Link } from "react-router-dom";
 import { Footer } from "../App";
 import { Logo } from "../components/Logo";
@@ -5,8 +6,12 @@ import { Card, PageTitle } from "../components/ui";
 
 const Support = () => <a href="mailto:support@glofly.app?subject=Mistlog%20privacy">support@glofly.app</a>;
 
-/** Keep this in step with the database and the App Store's privacy answers. */
+/** Keep this in step with the database and the privacy answers in the App Store and Google Play. */
 export function Privacy() {
+  // The page is drawn after the browser has looked for the part an address like /privacy#delete points to.
+  useEffect(() => {
+    document.getElementById(window.location.hash.slice(1))?.scrollIntoView();
+  }, []);
   return (
     <div className="page">
       <header className="top">
@@ -79,8 +84,9 @@ export function Privacy() {
                 <strong>Amazon Web Services</strong> hosts the server and database, in the United States.
               </li>
               <li>
-                <strong>Expo and Apple</strong> deliver alerts to the iPhone app, so the text of an alert passes through
-                them. The app also checks with Expo for updates.
+                <strong>Expo, Apple and Google</strong> deliver alerts to the app, through Apple on an iPhone and
+                through Google's Firebase on Android, so the text of an alert passes through them. The app also checks
+                with Expo for updates.
               </li>
               <li>
                 <strong>Your browser's maker</strong>, such as Google, Mozilla, Microsoft or Apple, delivers alerts to
@@ -94,7 +100,7 @@ export function Privacy() {
             </p>
           </Card>
           <Card title="Deleting your data">
-            <p>
+            <p id="delete">
               Open Settings on the website or in the app and choose Delete account. That removes your account, your API
               keys and everything synced from them right away. To remove just one Guild Wars 2 account, choose
               Disconnect next to it. You can also delete the key itself on{" "}
@@ -109,7 +115,8 @@ export function Privacy() {
               database keep older copies until newer backups replace them.
             </p>
             <p>
-              Can't sign in, or want a copy of your data or something corrected? Write to <Support />.
+              Can't sign in and want your Mistlog account deleted, or want a copy of your data or something corrected?
+              Write to <Support />.
             </p>
           </Card>
           <Card title="Children">
