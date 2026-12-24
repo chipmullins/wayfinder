@@ -26,6 +26,8 @@ model User {
   trackedAchievements TrackedAchievement[]
   priceWatches        PriceWatch[]
   sentAlerts          SentAlert[]
+  pageViews           PageView[]
+  dismissals          Dismissal[]
 }
 
 /// The id is a SHA-256 of the cookie token, so a leaked table can't be used to sign in.
@@ -164,6 +166,62 @@ model Goal {
   account Gw2Account @relation(fields: [gw2AccountId], references: [id], onDelete: Cascade)
 
   @@unique([gw2AccountId, itemId])
+}
+
+/// One look at one page, for the admin analytics. The client makes the ids and reports the time as it goes.
+/// Pages are fixed names, never addresses, so character names and searches can't end up here.
+model PageView {
+  id       String   @id @db.Uuid
+  visitId  String   @db.Uuid
+  userId   String?  @db.Uuid
+  page     String
+  platform String
+  device   String
+  browser  String?
+  version  String?
+  /// The site a visit came from, without the rest of the address.
+  referrer String?
+  at       DateTime @default(now())
+  lastAt   DateTime @default(now())
+  /// How long the page was visible.
+  seconds  Int      @default(0)
+
+  user User? @relation(fields: [userId], references: [id], onDelete: SetNull)
+
+  @@index([at])
+  @@index([lastAt])
+  @@index([visitId])
+  @@index([userId, at])
+}
+
+/// A message from the admins, shown at the top of every page until it ends.
+model Announcement {
+  id            String    @id @default(uuid()) @db.Uuid
+  createdAt     DateTime  @default(now())
+  kind          String
+  title         String
+  body          String
+  /// When the maintenance starts. Everyone sees it in their own time zone.
+  happensAt     DateTime?
+  /// Null means it stays until an admin ends it.
+  endsAt        DateTime?
+  adminName     String
+  /// How many browsers and phones it was also sent to as an alert. Null means it wasn't.
+  alertedDevices Int?
+
+  dismissals Dismissal[]
+
+  @@index([endsAt])
+}
+
+model Dismissal {
+  userId         String @db.Uuid
+  announcementId String @db.Uuid
+
+  user         User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  announcement Announcement @relation(fields: [announcementId], references: [id], onDelete: Cascade)
+
+  @@id([userId, announcementId])
 }
 
 /// Items, skills, achievements and other game data that rarely changes.

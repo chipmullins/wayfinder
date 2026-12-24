@@ -10,6 +10,8 @@ const ACTIONS: Record<string, [string, string]> = {
   "make-admin": ["made", "an admin"],
   "remove-admin": ["removed the admin role from", ""],
   delete: ["deleted", ""],
+  announce: ["posted", ""],
+  "end-announcement": ["ended", ""],
 };
 
 export function AdminLog({ entries }: { entries: AdminLogEntry[] }) {
@@ -23,7 +25,9 @@ export function AdminLog({ entries }: { entries: AdminLogEntry[] }) {
           <li key={entry.id}>
             <span>
               {entry.adminName} {before}{" "}
-              {deleted.has(entry.targetId) ? (
+              {entry.action === "announce" || entry.action === "end-announcement" ? (
+                <Link to="/admin/announcements">{entry.targetName}</Link>
+              ) : deleted.has(entry.targetId) ? (
                 <strong>{entry.targetName}</strong>
               ) : (
                 <Link to={`/admin/users/${entry.targetId}`}>{entry.targetName}</Link>

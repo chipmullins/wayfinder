@@ -8,6 +8,7 @@ import { warmUp } from "./gw2/gamedata.js";
 import { loadTradeable } from "./gw2/prices.js";
 import { startSyncLoop } from "./gw2/sync.js";
 import { db } from "./lib/db.js";
+import { startUsageCleanup } from "./usage/cleanup.js";
 import { worldMap } from "./views/map.js";
 
 const server = createApp().listen(config.PORT, (err) => {
@@ -19,6 +20,7 @@ const stopSync = startSyncLoop();
 const stopAlerts = startAlertLoop();
 const stopTrading = startTradingLoops();
 const stopReminders = startReminderLoop();
+const stopCleanup = startUsageCleanup();
 warmUp()
   .then(loadRecipes)
   .then(loadTradeable)
@@ -31,6 +33,7 @@ for (const signal of ["SIGINT", "SIGTERM"] as const) {
     stopAlerts();
     stopTrading();
     stopReminders();
+    stopCleanup();
     server.close(() => void db.$disconnect().then(() => process.exit(0)));
   });
 }

@@ -397,3 +397,56 @@ export interface WorldMapData {
   icons: Partial<Record<PlaceKind, string>>;
   maps: ZoneMap[];
 }
+
+export interface Announcement {
+  id: string;
+  kind: "info" | "maintenance";
+  title: string;
+  body: string;
+  happensAt: string | null;
+  createdAt: string;
+  endsAt: string | null;
+}
+export interface PastAnnouncement extends Announcement {
+  adminName: string;
+  alertedDevices: number | null;
+  dismissed: number;
+  running: boolean;
+}
+
+export interface UsageTotals {
+  views: number;
+  visits: number;
+  players: number;
+  guestVisits: number;
+  visitSeconds: number;
+}
+export interface PageUsage {
+  page: string;
+  views: number;
+  players: number;
+  visits: number;
+  seconds: number;
+  starts: number;
+  ends: number;
+  viewsBefore: number;
+}
+type Source = { name: string; visits: number }[];
+export interface Usage {
+  since: string | null;
+  totals: UsageTotals;
+  previous: UsageTotals | null;
+  daily: { day: string; views: number; players: number; visits: number }[];
+  pages: PageUsage[];
+  hours: { weekday: number; hour: number; views: number }[];
+  sources: { platforms: Source; devices: Source; browsers: Source; versions: Source; referrers: Source };
+  people: { id: string; displayName: string; views: number; visits: number; seconds: number; favorite: string }[];
+  live: { page: string; people: number }[];
+}
+type Popular = { name: string; players: number }[];
+export interface Engagement {
+  funnel: { signedUp: number; connected: number; cameBack: number; activeNow: number };
+  features: Record<"stars" | "achievements" | "goals" | "watches" | "alerts" | "accounts", number>;
+  retention: { week: string; joined: number; active: (number | null)[] }[];
+  popular: { events: Popular; goals: Popular; watches: Popular };
+}

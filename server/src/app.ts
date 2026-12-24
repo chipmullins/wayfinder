@@ -11,6 +11,7 @@ import { icons } from "./gw2/icons.js";
 import { tiles } from "./gw2/tiles.js";
 import { db } from "./lib/db.js";
 import { HttpError } from "./lib/errors.js";
+import { announcementRoutes } from "./routes/announcements.js";
 import { accounts } from "./routes/accounts.js";
 import { adminRoutes } from "./routes/admin.js";
 import { authRoutes } from "./routes/auth.js";
@@ -18,6 +19,7 @@ import { alertRoutes } from "./routes/alerts.js";
 import { mapRoutes } from "./routes/map.js";
 import { achievementRoutes, eventRoutes } from "./routes/tracking.js";
 import { tradingPostRoutes } from "./routes/tradingpost.js";
+import { usageRoutes } from "./routes/usage.js";
 
 const clientDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../../client/dist");
 
@@ -51,6 +53,8 @@ export function createApp() {
   api.use("/auth", authRoutes());
   api.use("/accounts", accounts);
   api.use("/admin", adminRoutes());
+  api.use("/announcements", announcementRoutes);
+  api.use("/usage", usageRoutes());
   api.use("/events", eventRoutes);
   api.use("/map", mapRoutes);
   api.use("/achievements", achievementRoutes);

@@ -16,7 +16,7 @@ export function AdminUserPage({ me }: { me: User }) {
   });
   return (
     <>
-      <Link to="/admin">Back to all users</Link>
+      <Link to="/admin/users">Back to all users</Link>
       <Loaded query={query}>{({ user }) => <Details key={user.id} user={user} isMe={user.id === me.id} />}</Loaded>
     </>
   );
@@ -128,7 +128,7 @@ function Actions({ user }: { user: AdminUser }) {
           danger
           needsPassword
           run={(password) => api(path, "DELETE", { password })}
-          onDone={() => navigate("/admin", { replace: true })}
+          onDone={() => navigate("/admin/users", { replace: true })}
         >
           Removes their Mistlog account, API keys and synced data. This can't be undone.
         </Action>

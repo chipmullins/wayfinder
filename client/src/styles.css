@@ -2558,6 +2558,205 @@ span.twist {
 .log li + li {
   border-top: 1px solid var(--line);
 }
+.admin-tabs {
+  display: flex;
+  gap: 0.2rem;
+  overflow-x: auto;
+  padding: 0.35rem;
+  border-radius: 10px;
+  background: var(--card);
+  box-shadow: var(--shadow);
+}
+.admin-tabs a {
+  padding: 0.45rem 0.9rem;
+  border-radius: 7px;
+  color: var(--ink);
+  font-weight: 700;
+  text-decoration: none;
+  white-space: nowrap;
+}
+.admin-tabs a:hover {
+  background: var(--gold-wash);
+}
+.admin-tabs a.active {
+  background: var(--plum);
+  color: var(--card);
+}
+.stats dd small.up,
+.table small.up {
+  color: var(--green);
+}
+.stats dd small.down,
+.table small.down {
+  color: var(--red);
+}
+.table .num {
+  text-align: right;
+  font-variant-numeric: lining-nums tabular-nums;
+}
+.table .num:last-child {
+  padding-right: 0;
+}
+.table th button {
+  padding: 0;
+  border: 0;
+  background: none;
+  font-weight: 700;
+}
+.table th[aria-sort] button {
+  color: var(--ink-strong);
+  text-decoration: underline;
+}
+.page-share {
+  min-width: 9rem;
+}
+.page-share .bar,
+.ranking .bar {
+  margin-top: 0.25rem;
+}
+.ranking {
+  display: grid;
+  gap: 0.65rem;
+}
+.ranking li > div:first-child {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+}
+.ranking span:last-child {
+  white-space: nowrap;
+  font-variant-numeric: lining-nums tabular-nums;
+}
+.heatmap {
+  display: grid;
+  grid-template-columns: 2.6rem repeat(24, minmax(0.8rem, 1fr));
+  gap: 2px;
+  min-width: 34rem;
+}
+.heatmap small {
+  align-self: center;
+}
+.heatmap i {
+  height: 1.5rem;
+  border-radius: 3px;
+  background: color-mix(in srgb, #8a5a08 calc(var(--level) * 100%), var(--well));
+}
+.heatmap i:hover {
+  outline: 2px solid var(--ink-strong);
+}
+.live {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3rem 0.8rem;
+  align-items: baseline;
+}
+.live b {
+  color: var(--green);
+}
+.retention td,
+.retention th {
+  padding: 0.35rem 0.5rem;
+  text-align: center;
+  white-space: nowrap;
+}
+.retention td:first-child,
+.retention th:first-child {
+  padding-left: 0;
+  text-align: left;
+}
+.retention td[style] {
+  border-radius: 4px;
+  background: color-mix(in srgb, #c79a3e calc(var(--level) * 100%), var(--card));
+}
+.announce {
+  display: grid;
+  gap: 1rem;
+}
+.announce .when {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+}
+.announce .when label {
+  flex: 1 1 14rem;
+}
+.announce .check {
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+}
+.announce .check input {
+  width: 1.1rem;
+  min-height: 1.1rem;
+}
+.announce textarea {
+  width: 100%;
+  min-height: 6rem;
+  padding: 0.6rem 0.75rem;
+  border: 1px solid var(--line-strong);
+  border-radius: 8px;
+  background: #fff;
+  color: inherit;
+  font: inherit;
+  font-weight: 400;
+  resize: vertical;
+}
+.announce select {
+  width: 100%;
+  font-weight: 400;
+}
+
+/* Announcements */
+.announcements {
+  position: sticky;
+  top: 0;
+  z-index: 9;
+}
+.announcement {
+  display: flex;
+  gap: 0.9rem;
+  align-items: center;
+  padding: 0.65rem 1.25rem;
+  background: #1d4248;
+  color: #fffcf5;
+}
+.announcement + .announcement {
+  border-top: 1px solid rgb(255 252 245 / 0.25);
+}
+.announcement.maintenance {
+  background: var(--red);
+}
+.announcement > div {
+  flex: 1;
+  max-width: 90ch;
+  margin-inline: auto;
+}
+.announcement p {
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+.announcement button {
+  flex: none;
+  min-height: 2.2rem;
+  padding: 0 0.9rem;
+  border: 1px solid rgb(255 252 245 / 0.6);
+  border-radius: 8px;
+  background: none;
+  color: inherit;
+  font-weight: 700;
+}
+.announcement button:hover {
+  background: rgb(255 252 245 / 0.15);
+}
+.announcement :focus-visible {
+  outline-color: #fffcf5;
+}
+.announcement.preview > div {
+  max-width: none;
+}
+.announcement.preview {
+  border-radius: 8px;
+}
 
 /* Alegreya's digits hang below the line unless asked not to. The font shorthand resets this, so it goes last. */
 body,

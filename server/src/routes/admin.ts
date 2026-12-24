@@ -1,6 +1,7 @@
 import { Router, type Request } from "express";
 import { rateLimit } from "express-rate-limit";
 import { z } from "zod";
+import { alertEveryone } from "../alerts/alerts.js";
 import { checkPassword } from "../auth/passwords.js";
 import { createResetLink } from "../auth/resets.js";
 import { requireAdmin } from "../auth/sessions.js";
@@ -8,6 +9,8 @@ import { Prisma, type User } from "../generated/prisma/client.js";
 import { db } from "../lib/db.js";
 import { HttpError } from "../lib/errors.js";
 import { FILTERS, SORTS, listUsers, recentLog, stats, userDetail } from "../views/admin.js";
+import { PLATFORMS, RANGES, analytics, engagement } from "../views/analytics.js";
+import { announcementHistory } from "../views/announcements.js";
 
 const listQuery = z.object({
   q: z.string().trim().max(100).default(""),
@@ -15,6 +18,49 @@ const listQuery = z.object({
   sort: z.enum(SORTS).default("newest"),
   page: z.coerce.number().int().min(1).max(100_000).default(1),
 });
+
+const timeZone = z.string().refine((tz) => {
+  try {
+    return Boolean(new Intl.DateTimeFormat("en", { timeZone: tz }));
+  } catch {
+    return false;
+  }
+}, "That time zone isn't known.");
+
+const analyticsQuery = z.object({
+  days: z.coerce.number().pipe(z.literal(RANGES)).default(30),
+  platform: z.enum(PLATFORMS).default("all"),
+  tz: timeZone.default("UTC"),
+});
+
+const later = z.iso
+  .datetime({ offset: true })
+  .transform((time) => new Date(time))
+  .refine((time) => time > new Date(), "Pick a time that hasn't passed yet.")
+  .nullable()
+  .default(null);
+
+const announcement = z.object({
+  kind: z.enum(["info", "maintenance"]),
+  title: z.string().trim().min(1, "Enter a title.").max(80, "Use at most 80 characters for the title."),
+  body: z.string().trim().max(500, "Use at most 500 characters.").default(""),
+  happensAt: later,
+  endsAt: later,
+  push: z.boolean().default(false),
+});
+
+/** Alerts can't show a clock time, because we don't know which time zone each device is in. */
+function startsIn(time: Date | null): string {
+  if (!time) return "";
+  const minutes = Math.max(1, Math.round((time.getTime() - Date.now()) / 60_000));
+  const [count, unit] =
+    minutes < 90
+      ? [minutes, "minute"]
+      : minutes < 2880
+        ? [Math.round(minutes / 60), "hour"]
+        : [Math.round(minutes / 1440), "day"];
+  return `Starts in about ${count} ${unit}${count === 1 ? "" : "s"}.`;
+}
 
 const logEntry = (action: string, admin: User, target: User): Prisma.AdminLogCreateArgs => ({
   data: { action, adminName: admin.displayName, targetId: target.id, targetName: target.displayName },
@@ -59,6 +105,61 @@ export function adminRoutes() {
 
   admin.get("/log", async (_req, res) => {
     res.json({ log: await recentLog() });
+  });
+
+  admin.get("/analytics", async (req, res) => {
+    const { days, platform, tz } = analyticsQuery.parse(req.query);
+    res.json(await analytics(days, platform, tz));
+  });
+
+  admin.get("/engagement", async (_req, res) => {
+    res.json(await engagement());
+  });
+
+  admin.get("/announcements", async (_req, res) => {
+    const devices = await db.pushDevice.count({ where: { topics: { has: "news" } } });
+    res.json({ announcements: await announcementHistory(), devices });
+  });
+
+  admin.post("/announcements", async (req, res) => {
+    const { push, ...details } = announcement.parse(req.body);
+    const adminName = req.user!.displayName;
+    const created = await db.announcement.create({ data: { ...details, adminName } });
+    await db.adminLog.create({
+      data: { action: "announce", adminName, targetId: created.id, targetName: created.title },
+    });
+    if (push) {
+      const alertedDevices = await alertEveryone("news", {
+        title: created.title,
+        body: [startsIn(created.happensAt), created.body].filter(Boolean).join(" ") || "Open Mistlog to read more.",
+        tag: `announcement-${created.id}`,
+        url: "/",
+        expires: (created.endsAt ?? new Date(Date.now() + 86_400_000)).getTime(),
+      });
+      await db.announcement.update({ where: { id: created.id }, data: { alertedDevices } });
+    }
+    res.status(201).json({ id: created.id });
+  });
+
+  admin.post("/announcements/:id/end", async (req, res) => {
+    const id = z.uuid().safeParse(req.params.id);
+    const found = id.success && (await db.announcement.findUnique({ where: { id: id.data } }));
+    if (!found) throw new HttpError(404, "Announcement not found.");
+    const now = new Date();
+    if (!found.endsAt || found.endsAt > now) {
+      await db.$transaction([
+        db.announcement.update({ where: { id: found.id }, data: { endsAt: now } }),
+        db.adminLog.create({
+          data: {
+            action: "end-announcement",
+            adminName: req.user!.displayName,
+            targetId: found.id,
+            targetName: found.title,
+          },
+        }),
+      ]);
+    }
+    res.json({ ok: true });
   });
 
   admin.get("/users", async (req, res) => {

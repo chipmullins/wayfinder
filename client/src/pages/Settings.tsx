@@ -1,6 +1,7 @@
 import { useMutation } from "@tanstack/react-query";
 import { useState, type FormEvent } from "react";
 import { Link } from "react-router-dom";
+import { AlertToggle } from "../components/alerts";
 import { Card, Notice, PageTitle } from "../components/ui";
 import { api, queryClient, setMe, useSignOut } from "../lib/api";
 import { setTopBarStyle, useTopBarStyle } from "../lib/topbar";
@@ -26,6 +27,10 @@ export function Settings({ user, accounts }: { user: User; accounts: Account[] }
           )}
         </Card>
         <TopBar />
+        <Card title="News alerts">
+          <p>Hear about maintenance and other news from Mistlog, even when it's closed.</p>
+          <AlertToggle topic="news">Alert me about Mistlog news</AlertToggle>
+        </Card>
         <Password />
         <Card title="Sign out">
           {signOut.isError && <Notice tone="error">{signOut.error.message}</Notice>}

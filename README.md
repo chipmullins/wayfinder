@@ -82,7 +82,7 @@ Sign up on the site, then make your account an admin:
 npm run admin grant you@example.com
 ```
 
-Reload and **Admin** shows up in the menu, with sign-up numbers, sync problems and user management. There's no email service yet, so forgotten passwords go through a one-time reset link you make there.
+Reload and **Admin** shows up in the menu, with sign-up numbers, sync problems, user management, page analytics, and announcements that everyone on the site and in the app will see. There's no email service yet, so forgotten passwords go through a one-time reset link you make there.
 
 ### Tests
 
@@ -106,6 +106,8 @@ The tests wipe their database, so they only run against one whose name ends in `
 **Play sessions.** These come from the account's total play time. When it goes up between two syncs, whatever changed in between counts as that session. Half an hour away from the game starts a new one.
 
 **API keys.** The browser never gets your key back once you've saved it. Keys are encrypted with AES-256-GCM, and the encryption key lives in the environment, not the database. Lose that key and everyone has to reconnect. Passwords are hashed with Argon2id.
+
+**Analytics.** Pages report a fixed name, how long they were visible and which browser they're in, never an address, a search or a character name. Everything stays in the same database for 400 days, and there are no outside trackers.
 
 **Alerts.** Trades are checked every 10 minutes for players who turned those alerts on, and watched prices every 5 minutes. All alerts use web push, with the signing key derived from `API_KEY_ENCRYPTION_KEY`. Browsers only allow it over HTTPS or on localhost.
 

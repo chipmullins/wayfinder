@@ -1,7 +1,7 @@
 import { api } from "./api";
 
 /** What a browser can get alerts about besides starred events. The server has the same list. */
-export type Topic = "trades" | "prices";
+export type Topic = "trades" | "prices" | "news";
 
 export const canPush = () => "serviceWorker" in navigator && "PushManager" in window && "Notification" in window;
 

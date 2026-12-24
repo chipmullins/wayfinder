@@ -72,6 +72,23 @@ export async function alertOnce(userId: string, topic: Topic, alert: Alert) {
   if (count) await sendToAll(userId, topic, alert);
 }
 
+/** Sends an alert to every device that wants the topic, and returns how many that is without waiting for them. */
+export async function alertEveryone(topic: Topic, alert: Alert): Promise<number> {
+  const devices = await db.pushDevice.findMany({
+    where: { topics: { has: topic }, session: { expiresAt: { gt: new Date() }, user: { suspendedAt: null } } },
+    include: { session: { select: { userId: true } } },
+  });
+  const userIds = [...new Set(devices.map((device) => device.session.userId))];
+  await db.sentAlert.createMany({ data: userIds.map((id) => record(id, topic, alert)), skipDuplicates: true });
+  // A few at a time, so a big list doesn't open hundreds of connections at once.
+  const queue = devices.values();
+  const send = async () => {
+    for (const device of queue) await sendTo(device, alert);
+  };
+  void Promise.all(Array.from({ length: 20 }, send));
+  return devices.length;
+}
+
 async function sendToAll(userId: string, topic: Topic, alert: Alert) {
   const devices = await db.pushDevice.findMany({
     where: { topics: { has: topic }, session: { userId, expiresAt: { gt: new Date() } } },

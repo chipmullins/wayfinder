@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState, type FormEvent } from "react";
 import { Link, NavLink, Navigate, Outlet, Route, Routes, useLocation, useNavigate } from "react-router-dom";
+import { Announcements } from "./components/announcements";
 import { Reminders } from "./components/events";
 import { HoverCardLayer } from "./components/HoverCard";
 import { AccountMenu, ResetClock, SettingsLink } from "./components/TopBar";
@@ -7,6 +8,7 @@ import { ErrorBoundary, Notice } from "./components/ui";
 import { Loading, Logo } from "./components/Logo";
 import { SelectedAccount, useAccounts, useMe, useSelected } from "./lib/api";
 import type { User } from "./lib/types";
+import { pageFor, usePageViews } from "./lib/usage";
 import { Admin } from "./pages/Admin";
 import { AdminUserPage } from "./pages/AdminUser";
 import { Achievements } from "./pages/Achievements";
@@ -34,6 +36,18 @@ import { Welcome } from "./pages/Welcome";
 const SELECTED_KEY = "wayfinder.account";
 
 export function App() {
+  const me = useMe();
+  const { pathname } = useLocation();
+  usePageViews(me.isSuccess ? pageFor(pathname, Boolean(me.data.user)) : null);
+  return (
+    <>
+      {me.isSuccess && <Announcements signedIn={Boolean(me.data.user)} />}
+      <Site />
+    </>
+  );
+}
+
+function Site() {
   const me = useMe();
   const { pathname } = useLocation();
   if (pathname === "/reset") return <ResetPassword />;
@@ -111,7 +125,7 @@ function SignedIn({ user }: { user: User }) {
           <Route path="/settings" element={<Settings user={user} accounts={accounts.data} />} />
           {user.isAdmin && (
             <>
-              <Route path="/admin" element={<Admin />} />
+              <Route path="/admin/:tab?" element={<Admin />} />
               <Route path="/admin/users/:userId" element={<AdminUserPage me={user} />} />
             </>
           )}
@@ -257,6 +271,10 @@ export const Footer = () => (
         wiki
       </a>{" "}
       too.
+    </p>
+    <p>
+      Mistlog counts which pages get used, to see what's worth working on. It has no ads or outside trackers, and
+      doesn't share this with anyone.
     </p>
   </footer>
 );

@@ -1,33 +1,60 @@
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, NavLink, useParams } from "react-router-dom";
 import { AdminLog, SignupChart } from "../components/admin";
 import { Card, Loaded, PageTitle, Pills } from "../components/ui";
 import { api, serverNow } from "../lib/api";
 import { date, number, since } from "../lib/format";
 import type { AdminLogEntry, AdminStats, AdminUserRow } from "../lib/types";
+import { AnnouncementsTab } from "./AdminAnnouncements";
+import { Analytics } from "./AdminAnalytics";
+
+const TABS = {
+  overview: ["Overview", Overview],
+  analytics: ["Analytics", Analytics],
+  announcements: ["Announcements", AnnouncementsTab],
+  users: ["Users", Users],
+  activity: ["Activity", Activity],
+} as const;
 
 export function Admin() {
+  const { tab = "overview" } = useParams();
+  const [, Tab] = TABS[tab as keyof typeof TABS] ?? TABS.overview;
+  return (
+    <>
+      <PageTitle>Admin</PageTitle>
+      <nav className="admin-tabs" aria-label="Admin">
+        {Object.entries(TABS).map(([key, [label]]) => (
+          <NavLink key={key} to={key === "overview" ? "/admin" : `/admin/${key}`} end>
+            {label}
+          </NavLink>
+        ))}
+      </nav>
+      <Tab />
+    </>
+  );
+}
+
+function Overview() {
   const stats = useQuery({
     queryKey: ["admin", "stats"],
     queryFn: () => api<AdminStats>("/admin/stats"),
     staleTime: 0,
     refetchInterval: 60_000,
   });
+  return <Loaded query={stats}>{(data) => <Stats stats={data} />}</Loaded>;
+}
+
+function Activity() {
   const log = useQuery({
     queryKey: ["admin", "log"],
     queryFn: () => api<{ log: AdminLogEntry[] }>("/admin/log"),
     staleTime: 0,
   });
   return (
-    <>
-      <PageTitle>Admin</PageTitle>
-      <Loaded query={stats}>{(data) => <Stats stats={data} />}</Loaded>
-      <Users />
-      <Card title="Admin activity">
-        <Loaded query={log}>{(data) => <AdminLog entries={data.log} />}</Loaded>
-      </Card>
-    </>
+    <Card title="Admin activity">
+      <Loaded query={log}>{(data) => <AdminLog entries={data.log} />}</Loaded>
+    </Card>
   );
 }
 
