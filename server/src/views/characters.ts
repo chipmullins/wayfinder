@@ -1,6 +1,7 @@
 import { guild, lookup } from "../gw2/gamedata.js";
 import { iconUrl } from "../gw2/icons.js";
 import type { BuildTab, Character, EquipmentPiece, Item } from "../gw2/types.js";
+import { birthday } from "./birthdays.js";
 import { facts, plainText, skillKind, spaced, traitKind } from "./details.js";
 import { itemView, stackView } from "./items.js";
 
@@ -34,6 +35,7 @@ export async function characterList(characters: Character[]) {
         specialization: elite?.name ?? null,
         icon: iconUrl(elite?.icon) ?? iconUrl(professions.get(character.profession)?.icon_big),
         age: character.age,
+        birthday: birthday(character),
       };
     })
     .sort((a, b) => b.age - a.age);

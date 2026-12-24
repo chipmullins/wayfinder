@@ -993,6 +993,42 @@ select {
   flex: 1;
   min-width: 0;
 }
+.page-title p a {
+  color: inherit;
+}
+.birthdays {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.birthdays li {
+  display: flex;
+  gap: 0.8rem;
+  align-items: center;
+  padding: 0.6rem 0;
+}
+.birthdays li + li {
+  border-top: 1px solid var(--line);
+}
+.birthdays li > div {
+  flex: 1;
+  min-width: 0;
+}
+.birthdays small {
+  display: block;
+}
+.birthdays a {
+  font-weight: 700;
+}
+.birthday-when {
+  flex: none;
+  text-align: right;
+}
+.birthdays + .muted,
+.roster + .muted {
+  margin-top: 0.7rem;
+}
 .roster {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(13rem, 1fr));

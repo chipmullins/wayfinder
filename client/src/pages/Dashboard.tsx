@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
+import { BirthdayTeaser } from "../components/birthdays";
 import { ChecklistItems, VaultCard } from "../components/dailies";
 import { EventRow } from "../components/events";
 import { PlanTeaser } from "../components/plan";
@@ -65,6 +66,7 @@ export function Dashboard() {
                     </ul>
                     {!characters.length && <p className="muted">No characters to show.</p>}
                   </Card>
+                  <BirthdayTeaser characters={characters} />
                   <LastSession />
                 </div>
                 <div className="stack">

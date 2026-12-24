@@ -21,7 +21,7 @@ The screenshots use made-up data from the mock API.
 - **Goals**: pick a legendary or any craftable item and see what you already own, what's missing and what it costs to finish.
 - **Dailies**: Wizard's Vault, world bosses and map chests, checked off from your account.
 - **Weeklies**: raid clears and which dungeon paths you ran each day.
-- **Characters** with their gear, builds and bags.
+- **Characters** with their gear, builds and bags, and a countdown to each one's next birthday gift.
 - **Bank, materials and wallet**, plus a search that tells you where an item is.
 - **Progress**: charts of your gold, achievement points and currencies, and what you earned each time you played.
 - **Account value**: what your coin and items are worth after fees, with suggestions on what to sell, salvage or keep.

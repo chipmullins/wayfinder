@@ -7,6 +7,7 @@ import type { Achievement } from "../src/gw2/types.js";
 import { decrypt, encrypt } from "../src/lib/crypto.js";
 import { lastDailyReset, lastWeeklyReset, nextWeeklyReset } from "../src/lib/time.js";
 import { earnedPoints } from "../src/views/achievements.js";
+import { birthday } from "../src/views/birthdays.js";
 import { readable } from "../src/views/dailies.js";
 import { facts, itemDetails, plainText } from "../src/views/details.js";
 
@@ -123,5 +124,29 @@ describe("hover details", () => {
   });
   it("copes with items the API doesn't know", () => {
     expect(itemDetails(undefined)).toEqual({ attributes: [], effects: [], bonuses: [], notes: [] });
+  });
+});
+
+describe("character birthdays", () => {
+  const DAY = 86_400_000;
+  const created = "2015-06-23T10:00:00Z";
+  const nth = (years: number) => Date.parse(created) + years * 365 * DAY;
+  it("come every 365 days, at the minute the character was made", () => {
+    expect(birthday({ created }, nth(11) - 1)).toMatchObject({
+      turns: 11,
+      at: nth(11),
+      gift: { name: "Birthday Gift" },
+    });
+    expect(birthday({ created }, nth(11))).toMatchObject({ turns: 12, at: nth(12) });
+    // Three leap days have gone by since 2015.
+    expect(new Date(nth(11)).toISOString()).toBe("2026-06-20T10:00:00.000Z");
+    expect(birthday({ created }, nth(1) - DAY).gift.contents).toContain("Mini Queen Jennah");
+  });
+  it("notice a gift that hasn't been picked up", () => {
+    const at = (time: number) => new Date(time).toISOString();
+    expect(birthday({ created, last_modified: at(nth(3) - DAY) }, nth(3) + DAY).waitingSince).toBe(nth(3));
+    expect(birthday({ created, last_modified: at(nth(3) + 1) }, nth(3) + DAY).waitingSince).toBeNull();
+    expect(birthday({ created, last_modified: created }, nth(0) + DAY).waitingSince).toBeNull();
+    expect(birthday({ created }, nth(3) + DAY).waitingSince).toBeNull();
   });
 });

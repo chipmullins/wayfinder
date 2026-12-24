@@ -10,6 +10,7 @@ import type { User } from "./lib/types";
 import { Admin } from "./pages/Admin";
 import { AdminUserPage } from "./pages/AdminUser";
 import { Achievements } from "./pages/Achievements";
+import { Birthdays } from "./pages/Birthdays";
 import { Characters } from "./pages/Characters";
 import { Connect } from "./pages/Connect";
 import { DailiesPage } from "./pages/Dailies";
@@ -115,6 +116,7 @@ function SignedIn({ user }: { user: User }) {
               <Route path="/dailies" element={<DailiesPage />} />
               <Route path="/weeklies" element={<Weeklies />} />
               <Route path="/characters/:name?" element={<Characters />} />
+              <Route path="/birthdays" element={<Birthdays />} />
               <Route path="/achievements/:view?" element={<Achievements />} />
               <Route path="/storage" element={<Storage />} />
               <Route path="/wallet" element={<WalletPage />} />
@@ -149,6 +151,9 @@ const NAV = [
   ["/progress", "Progress"],
 ] as const;
 
+/** Pages without a link of their own light up the one they open from. */
+const OPENED_FROM: Record<string, string> = { "/plan": "/", "/birthdays": "/characters" };
+
 function Shell() {
   const { user, account } = useSelected();
   const { pathname } = useLocation();
@@ -171,13 +176,7 @@ function Shell() {
       <div className="columns">
         <nav aria-label="Main">
           {NAV.map(([to, label]) => (
-            <NavLink
-              key={to}
-              to={to}
-              end={to === "/"}
-              // The planner opens from the dashboard, so it counts as part of it
-              className={to === "/" && pathname === "/plan" ? "active" : undefined}
-            >
+            <NavLink key={to} to={to} end={to === "/"} className={OPENED_FROM[pathname] === to ? "active" : undefined}>
               {label}
             </NavLink>
           ))}
