@@ -21,7 +21,7 @@ The screenshots use made-up data from the mock API.
 - **What should I do now?** Say how long you have and it plans the time around upcoming events, unfinished dailies and achievements you've nearly finished.
 - **Goals**: pick a legendary or any craftable item and see what you already own, what's missing and what it costs to finish.
 - **Dailies**: Wizard's Vault, world bosses and map chests, checked off from your account.
-- **Weeklies**: raid clears and which dungeon paths you ran each day.
+- **Raids and dungeons**: raid clears this week, which dungeon paths you ran each day, and how close you are to the next Dungeon Frequenter reward.
 - **Characters** with their gear, builds and bags, and a countdown to each one's next birthday gift.
 - **Bank, materials and wallet**, plus a search that tells you where an item is.
 - **Progress**: charts of your gold, achievement points and currencies, and what you earned each time you played.

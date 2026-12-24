@@ -236,6 +236,7 @@ describe("player data", () => {
     expect(body.dungeons.days.map((d: { known: boolean }) => d.known)).toEqual(
       Array.from({ length: 7 }, (_, i) => i === today),
     );
+    expect(body.dungeons.frequenter).toEqual({ current: 3, max: 8, paths: ["hodgins", "detha", "asura"] });
     const [story, hodgins] = body.dungeons.list[0].paths;
     expect(story).toMatchObject({ name: "Story", done: Array(7).fill(false) });
     expect(hodgins.done[today]).toBe(true);
@@ -261,7 +262,7 @@ describe("player data", () => {
   it("says when a key can't read raids", async () => {
     const { a, id } = await connected(LIMITED_KEY);
     const { body } = await a.get(`/api/accounts/${id}/weeklies`);
-    expect(body).toMatchObject({ raids: null });
+    expect(body).toMatchObject({ raids: null, dungeons: { frequenter: null } });
     expect(body.problem).toContain('"progression"');
     expect(await db.dungeonDay.count()).toBe(0);
   });

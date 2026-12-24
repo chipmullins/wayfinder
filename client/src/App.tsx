@@ -21,6 +21,7 @@ import { MapPage } from "./pages/Map";
 import { PlanPage } from "./pages/Plan";
 import { Progress } from "./pages/Progress";
 import { ResetPassword } from "./pages/ResetPassword";
+import { RaidsDungeons } from "./pages/RaidsDungeons";
 import { SearchPage } from "./pages/Search";
 import { Settings } from "./pages/Settings";
 import { Storage } from "./pages/Storage";
@@ -120,6 +121,7 @@ function SignedIn({ user }: { user: User }) {
               <Route path="/plan" element={<PlanPage />} />
               <Route path="/dailies" element={<DailiesPage />} />
               <Route path="/weeklies" element={<Weeklies />} />
+              <Route path="/raids-dungeons" element={<RaidsDungeons />} />
               <Route path="/characters/:name?" element={<Characters />} />
               <Route path="/birthdays" element={<Birthdays />} />
               <Route path="/achievements/:view?" element={<Achievements />} />
@@ -148,6 +150,7 @@ const NAV = [
   ["/map", "World map"],
   ["/dailies", "Dailies"],
   ["/weeklies", "Weeklies"],
+  ["/raids-dungeons", "Raids & dungeons"],
   ["/characters", "Characters"],
   ["/achievements", "Achievements"],
   ["/storage", "Bank & storage"],

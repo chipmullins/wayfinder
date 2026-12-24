@@ -258,6 +258,7 @@ export const accountData: Record<string, { needs?: string; body: () => unknown }
       { id: 1001, current: 180, max: 186, done: false }, { id: 1002, current: 62, max: 62, done: true }, { id: 1003, current: 21, max: 40, done: false },
       { id: 1005, current: 58, max: 60, done: false }, { id: 1006, current: 3, max: 7, done: false }, { id: 1007, current: 44, max: 50, done: false },
       { id: 1008, current: 2, max: 4, done: false, bits: [0, 2] }, { id: 1009, current: 73, max: 100, done: false, repeated: 8 },
+      { id: 2963, current: 3, max: 8, done: false, repeated: 4, bits: [5, 6, 13] },
     ],
   },
   "/v2/account/mastery/points": { needs: "progression", body: () => ({ totals: [{ region: "Tyria", spent: 98, earned: 98 }, { region: "Maguuma", spent: 140, earned: 160 }], unlocked: [] }) },

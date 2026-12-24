@@ -1128,6 +1128,26 @@ select {
 }
 
 /* Weeklies */
+.frequenter {
+  max-width: 34rem;
+  margin-bottom: 1.1rem;
+}
+.frequenter small {
+  display: block;
+}
+.card > p + .frequenter {
+  margin: 0.9rem 0 0;
+}
+.wing-bars {
+  display: grid;
+  gap: 0.7rem;
+}
+.counted {
+  color: var(--gold);
+}
+.progress + .wings {
+  margin-top: 1.1rem;
+}
 .wings {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(16rem, 1fr));
@@ -1152,6 +1172,7 @@ select {
   overflow-x: auto;
 }
 .wings + .muted,
+.grid + .muted,
 .scroll-x + .muted,
 .plan + .muted {
   margin-top: 0.9rem;

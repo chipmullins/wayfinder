@@ -127,6 +127,8 @@ export interface Weeklies {
   vault: Vault | null;
   raids: { id: string; name: string; encounters: Check[] }[] | null;
   dungeons: {
+    /** Paths that already count toward the next Dungeon Frequenter reward. Null without the permission. */
+    frequenter: { current: number; max: number; paths: string[] } | null;
     days: { day: number; today: boolean; known: boolean }[];
     list: { id: string; name: string; paths: { id: string; name: string; done: boolean[] }[] }[];
   };

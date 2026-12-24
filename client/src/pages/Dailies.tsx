@@ -27,7 +27,7 @@ export function DailiesPage() {
             </Card>
           </div>
           <p className="muted">
-            Raids and dungeon paths are on the <Link to="/weeklies">Weeklies</Link> page.
+            Raids and dungeon paths have <Link to="/raids-dungeons">their own page</Link>.
           </p>
         </>
       )}

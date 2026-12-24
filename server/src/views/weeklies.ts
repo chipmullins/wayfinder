@@ -1,11 +1,11 @@
 import { listIds, lookupAll } from "../gw2/gamedata.js";
 import type { Snapshots } from "../gw2/sync.js";
-import type { SnapshotKind } from "../gw2/types.js";
+import type { AchievementProgress, SnapshotKind } from "../gw2/types.js";
 import { db } from "../lib/db.js";
 import { lastDailyReset, lastWeeklyReset, nextWeeklyReset } from "../lib/time.js";
 import { readable, vaultView } from "./dailies.js";
 
-export const weeklyKinds: SnapshotKind[] = ["account", "raids", "vaultWeekly"];
+export const weeklyKinds: SnapshotKind[] = ["account", "raids", "vaultWeekly", "achievements"];
 
 const DAY = 86_400_000;
 
@@ -42,6 +42,31 @@ const DUNGEONS: Record<string, string> = {
   sorrows_embrace: "Sorrow's Embrace",
   ruined_city_of_arah: "The Ruined City of Arah",
 };
+
+const FREQUENTER = 2963;
+const FREQUENTER_GOAL = 8;
+/** The achievement notes finished paths by position. This is its order, in the ids the dungeon list uses. */
+const FREQUENTER_PATHS = [
+  "coe_story submarine teleporter front_door",
+  "ac_story hodgins detha tzark",
+  "jotun mursaat forgotten seer",
+  "cm_story asura seraph butler",
+  "se_story fergg rasalov koptev",
+  "ta_story leurent vevina aetherpath",
+  "hotw_story butcher plunderer zealot",
+  "cof_story ferrah magg rhiannon",
+].flatMap((dungeon) => dungeon.split(" "));
+
+/** Progress on Dungeon Frequenter, which pays out for every eight different paths and then starts over. */
+export function dungeonFrequenter(achievements: AchievementProgress[] | undefined) {
+  if (!achievements) return null;
+  const progress = achievements.find((entry) => entry.id === FREQUENTER);
+  return {
+    current: Math.min(progress?.current ?? (progress?.done ? FREQUENTER_GOAL : 0), FREQUENTER_GOAL),
+    max: FREQUENTER_GOAL,
+    paths: (progress?.bits ?? []).flatMap((bit) => FREQUENTER_PATHS[bit] ?? []),
+  };
+}
 
 /** This week's days from Monday to Sunday, in UTC because dungeons reset at 00:00 UTC. */
 export function weekDays(now = Date.now()): number[] {
@@ -90,6 +115,7 @@ export async function weeklies(gw2AccountId: string, snapshots: Snapshots) {
           }))
       : null,
     dungeons: {
+      frequenter: dungeonFrequenter(snapshots.get("achievements")),
       days: days.map((day) => ({ day, today: day === today, known: byDay.has(day) })),
       list: dungeons.map((dungeon) => ({
         id: dungeon.id,
