@@ -85,7 +85,7 @@ function Alerts() {
 }
 
 function Navigation({ signedIn, connected, admin }: { signedIn: boolean; connected: boolean; admin: boolean }) {
-  useUsage();
+  useUsage(signedIn);
   const home = connected ? "/" : signedIn ? "/connect" : "/welcome";
   return (
     <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colors.paper } }}>

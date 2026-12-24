@@ -15,6 +15,8 @@ export interface Prefs {
   plan: { minutes: PlanLength; pvp: boolean; wvw: boolean };
   currency: number | null;
   reset: "stroke" | "ribbon";
+  /** Whether the screens used on this phone get counted. */
+  counted: boolean;
   dismissed: string[];
 }
 
@@ -27,6 +29,7 @@ let prefs: Prefs = {
   plan: { minutes: 60, pvp: false, wvw: false },
   currency: null,
   reset: "stroke",
+  counted: true,
   dismissed: [],
 };
 const listeners = new Set<() => void>();

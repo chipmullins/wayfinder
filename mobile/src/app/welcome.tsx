@@ -6,7 +6,7 @@ import { Linking, Platform, ScrollView, KeyboardAvoidingView, StyleSheet, View }
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import signature from "@assets/signature.png";
 import { Announcements } from "@/components/Announcements";
-import { Disclaimer } from "@/components/Credits";
+import { Disclaimer, openPrivacy } from "@/components/Credits";
 import { Logo } from "@/components/icons";
 import { MIN_PASSWORD, PasswordField } from "@/components/PasswordField";
 import { Background } from "@/components/Screen";
@@ -110,6 +110,20 @@ export default function Welcome() {
             <Button tone="primary" disabled={!ready || submit.isPending} onPress={send}>
               {submit.isPending ? "One moment…" : creating ? "Create account" : "Sign in"}
             </Button>
+            {creating && (
+              <Text kind="small">
+                By creating an account you agree to the{" "}
+                <Bold
+                  accessibilityRole="link"
+                  color={colors.gold}
+                  style={{ textDecorationLine: "underline" }}
+                  onPress={openPrivacy}
+                >
+                  privacy policy
+                </Bold>
+                . Mistlog counts which screens you use, and you can turn that off in Settings.
+              </Text>
+            )}
             {!creating && (
               <>
                 <Text kind="small">

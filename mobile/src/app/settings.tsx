@@ -8,7 +8,7 @@ import { Credits } from "@/components/Credits";
 import { MIN_PASSWORD, PasswordField } from "@/components/PasswordField";
 import { Screen } from "@/components/Screen";
 import { Text } from "@/components/Text";
-import { Button, Card, Link, Muted, Notice, Pills, Row } from "@/components/ui";
+import { Button, Card, Link, Muted, Notice, Pills, Row, Switch } from "@/components/ui";
 import { api, endSession, queryClient, useAccounts, useMe, useSignOut } from "@/lib/api";
 import { toast } from "@/lib/overlay";
 import { setPrefs, usePrefs } from "@/lib/prefs";
@@ -18,7 +18,7 @@ import { colors } from "@/lib/theme";
 export default function Settings() {
   const user = useMe().data?.user;
   const accounts = useAccounts(Boolean(user)).data ?? [];
-  const { reset, alerts } = usePrefs();
+  const { reset, alerts, counted } = usePrefs();
   const alertState = useAlertState();
   const signOut = useSignOut();
   return (
@@ -60,6 +60,15 @@ export default function Settings() {
             ["ribbon", "A ribbon"],
           ]}
         />
+      </Card>
+      <Card title="Privacy">
+        <Switch
+          on={counted}
+          onChange={(on) => setPrefs({ counted: on })}
+          note="Helps decide what to work on. Never what you search for or which character you open."
+        >
+          Count which screens I use
+        </Switch>
       </Card>
       <ChangePassword />
       <Card title="Sign out">

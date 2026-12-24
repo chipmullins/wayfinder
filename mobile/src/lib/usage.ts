@@ -3,6 +3,7 @@ import { useGlobalSearchParams, useSegments } from "expo-router";
 import { useEffect } from "react";
 import { AppState, Platform } from "react-native";
 import { api } from "./api";
+import { usePrefs } from "./prefs";
 
 /** The website's name for each screen. Names, searches and ids are never part of it. */
 const PAGES: Record<string, string> = {
@@ -81,11 +82,15 @@ function open(page: string | null) {
   report();
 }
 
-/** Counts which screens are used and for how long, for the admin's statistics. */
-export function useUsage() {
+/**
+ * Counts which screens are used and for how long, for the admin's statistics. Only for signed-in players,
+ * who were told about it when they signed up and can turn it off in Settings.
+ */
+export function useUsage(signedIn: boolean) {
+  const { counted } = usePrefs();
   const segments = useSegments();
   const { view: shown } = useGlobalSearchParams();
-  const page = pageOf(segments, shown);
+  const page = signedIn && counted ? pageOf(segments, shown) : null;
   useEffect(() => open(page), [page]);
   useEffect(() => {
     const timer = setInterval(() => view?.since && report(), REPORT_EVERY);

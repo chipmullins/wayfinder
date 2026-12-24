@@ -1,5 +1,6 @@
 import { Text } from "./Text";
-import { WikiLink } from "./ui";
+import { SERVER } from "@/lib/api";
+import { Link, WikiLink, openWeb } from "./ui";
 
 export const Disclaimer = ({ color }: { color?: string }) => (
   <Text kind="small" color={color}>
@@ -7,6 +8,8 @@ export const Disclaimer = ({ color }: { color?: string }) => (
     the world map, the desert background and all game content belong to ArenaNet, LLC.
   </Text>
 );
+
+export const openPrivacy = () => openWeb(`${SERVER}/privacy`);
 
 export const Credits = () => (
   <>
@@ -20,5 +23,6 @@ export const Credits = () => (
       Mistlog counts which screens get used, to see what's worth working on. It has no ads or outside trackers, and
       doesn't share this with anyone.
     </Text>
+    <Link onPress={openPrivacy}>Privacy policy</Link>
   </>
 );
