@@ -1,7 +1,7 @@
 import { events } from "../events/schedule.js";
 import { Prisma } from "../generated/prisma/client.js";
 import { db } from "../lib/db.js";
-import { PAGES } from "../usage/pages.js";
+import { APP_PAGES, PAGES } from "../usage/pages.js";
 
 const DAY = 86_400_000;
 const WEEK = 7 * DAY;
@@ -101,7 +101,7 @@ export async function analytics(days: number, platform: Platform, tz: string, no
   const viewsBefore = new Map(pagesBefore.map((row) => [row.page, row.views]));
   const endsOf = new Map(ends.map((row) => [row.page, row]));
   // Only the app has these pages, so don't list them as unused on the website.
-  const known = PAGES.filter((page) => page !== "alerts" || platform !== "web");
+  const known = PAGES.filter((page) => platform !== "web" || !APP_PAGES.includes(page));
   return {
     since: firstView._min.at,
     totals,

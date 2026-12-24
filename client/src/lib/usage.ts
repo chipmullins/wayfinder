@@ -27,11 +27,14 @@ export const PAGE_NAMES: Record<string, string> = {
   events: "Event timer",
   map: "World map",
   alerts: "Alerts (app)",
+  account: "Account menu (app)",
   settings: "Settings",
   connect: "Connect an account",
   welcome: "Sign in",
   other: "Other",
 };
+
+const NOT_ADDRESSES = ["other", "alerts", "account"];
 
 /** Null for pages that aren't counted, such as the admin panel. */
 export function pageFor(pathname: string, signedIn: boolean): string | null {
@@ -40,7 +43,7 @@ export function pageFor(pathname: string, signedIn: boolean): string | null {
   if (!signedIn && first !== "events" && first !== "map") return "welcome";
   if (!first) return "dashboard";
   if (first === "goals" && second) return "goal";
-  return first !== "other" && Object.hasOwn(PAGE_NAMES, first) ? first : null;
+  return Object.hasOwn(PAGE_NAMES, first) && !NOT_ADDRESSES.includes(first) ? first : null;
 }
 
 /** One visit per tab, until it has been left alone for half an hour. Nothing is kept once the tab closes. */

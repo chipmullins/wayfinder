@@ -19,10 +19,14 @@ export const PAGES = [
   "events",
   "map",
   "alerts",
+  "account",
   "settings",
   "connect",
   "welcome",
 ] as const;
+
+/** Pages the website doesn't have. */
+export const APP_PAGES: string[] = ["alerts", "account"];
 
 export function describeBrowser(userAgent: string): { device: string; browser: string } {
   const device = /iPad|Tablet|Android(?!.*Mobile)/i.test(userAgent)
