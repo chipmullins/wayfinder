@@ -76,13 +76,15 @@ If `db:migrate` can't sign in (P1000), another Postgres is probably using port 5
 
 ### Admin panel
 
-Sign up on the site, then make your account an admin:
+Sign up on the site, then make your account a super admin:
 
 ```sh
-npm run admin grant you@example.com
+npm run admin grant-super you@example.com
 ```
 
 Reload and **Admin** shows up in the menu, with sign-up numbers, sync problems, user management, page analytics, and announcements that everyone on the site and in the app will see. There's no email service yet, so forgotten passwords go through a one-time reset link you make there.
+
+Admins can manage players. Super admins can also make other people admins, and manage or delete those admins. Super admins themselves can only be added or removed with this command.
 
 ### Tests
 

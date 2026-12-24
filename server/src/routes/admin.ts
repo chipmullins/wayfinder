@@ -4,7 +4,7 @@ import { z } from "zod";
 import { alertEveryone } from "../alerts/alerts.js";
 import { checkPassword } from "../auth/passwords.js";
 import { createResetLink } from "../auth/resets.js";
-import { requireAdmin } from "../auth/sessions.js";
+import { requireAdmin, requireSuperAdmin } from "../auth/sessions.js";
 import { Prisma, type User } from "../generated/prisma/client.js";
 import { db } from "../lib/db.js";
 import { HttpError } from "../lib/errors.js";
@@ -73,11 +73,15 @@ async function findUser(req: Request): Promise<User> {
   return user;
 }
 
-/** Admins can't act on themselves or on each other, so there's always one left and none can take over another. */
-async function findPlayer(req: Request): Promise<User> {
+/**
+ * Admins look after players, and super admins look after admins too. Nobody can act on themselves or on a super
+ * admin here, so there's always one left and none can take over another. The server's admin command can.
+ */
+async function findManaged(req: Request): Promise<User> {
   const user = await findUser(req);
   if (user.id === req.user!.id) throw new HttpError(400, "Use Settings to change your own account.");
-  if (user.isAdmin) throw new HttpError(400, "Remove their admin role first.");
+  if (user.isSuperAdmin) throw new HttpError(403, "Super admins can only be changed from the server.");
+  if (user.isAdmin && !req.user!.isSuperAdmin) throw new HttpError(403, "Only super admins can manage other admins.");
   return user;
 }
 
@@ -167,11 +171,11 @@ export function adminRoutes() {
   });
 
   admin.get("/users/:userId", async (req, res) => {
-    res.json({ user: await userDetail((await findUser(req)).id) });
+    res.json({ user: await userDetail((await findUser(req)).id, req.user!) });
   });
 
   admin.post("/users/:userId/reset-link", attempts, async (req, res) => {
-    const user = await findPlayer(req);
+    const user = await findManaged(req);
     await confirmPassword(req);
     const link = await createResetLink(user.id);
     await db.adminLog.create(logEntry("reset-link", req.user!, user));
@@ -179,7 +183,7 @@ export function adminRoutes() {
   });
 
   admin.post("/users/:userId/sign-out", async (req, res) => {
-    const user = await findPlayer(req);
+    const user = await findManaged(req);
     await db.$transaction([
       db.session.deleteMany({ where: { userId: user.id } }),
       db.adminLog.create(logEntry("sign-out", req.user!, user)),
@@ -189,7 +193,7 @@ export function adminRoutes() {
 
   admin.put("/users/:userId/suspended", async (req, res) => {
     const { suspended } = z.object({ suspended: z.boolean() }).parse(req.body);
-    const user = await findPlayer(req);
+    const user = await findManaged(req);
     if (suspended !== (user.suspendedAt !== null)) {
       await db.$transaction([
         db.user.update({ where: { id: user.id }, data: { suspendedAt: suspended ? new Date() : null } }),
@@ -200,10 +204,9 @@ export function adminRoutes() {
     res.json({ ok: true });
   });
 
-  admin.put("/users/:userId/admin", attempts, async (req, res) => {
+  admin.put("/users/:userId/admin", requireSuperAdmin, attempts, async (req, res) => {
     const { isAdmin } = z.object({ isAdmin: z.boolean() }).parse(req.body);
-    const user = await findUser(req);
-    if (user.id === req.user!.id) throw new HttpError(400, "You can't change your own admin role.");
+    const user = await findManaged(req);
     if (isAdmin && user.suspendedAt) throw new HttpError(400, "Lift the suspension first.");
     await confirmPassword(req);
     if (isAdmin !== user.isAdmin) {
@@ -216,7 +219,7 @@ export function adminRoutes() {
   });
 
   admin.delete("/users/:userId", attempts, async (req, res) => {
-    const user = await findPlayer(req);
+    const user = await findManaged(req);
     await confirmPassword(req);
     await db.$transaction([
       db.user.deleteMany({ where: { id: user.id } }),

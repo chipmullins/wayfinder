@@ -26,6 +26,7 @@ const publicUser = (user: User) => ({
   email: user.email,
   displayName: user.displayName,
   isAdmin: user.isAdmin,
+  isSuperAdmin: user.isSuperAdmin,
 });
 
 const limitAttempts = () =>

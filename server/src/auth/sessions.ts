@@ -102,6 +102,11 @@ export function requireAdmin(req: Request, _res: Response, next: NextFunction) {
   next();
 }
 
+export function requireSuperAdmin(req: Request, _res: Response, next: NextFunction) {
+  if (!req.user?.isAdmin || !req.user.isSuperAdmin) throw new HttpError(403, "Only super admins can do this.");
+  next();
+}
+
 /** Blocks other sites from making changes with a player's cookie. */
 export function requireSameOrigin(req: Request, _res: Response, next: NextFunction) {
   if (["GET", "HEAD", "OPTIONS"].includes(req.method) || isApp(req)) return next();

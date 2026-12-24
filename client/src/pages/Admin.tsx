@@ -239,7 +239,7 @@ function Users() {
                           <Link to={`/admin/users/${user.id}`}>
                             <strong>{user.displayName}</strong>
                           </Link>
-                          {user.isAdmin && <span className="tag">Admin</span>}
+                          {user.isAdmin && <span className="tag">{user.isSuperAdmin ? "Super admin" : "Admin"}</span>}
                           {user.suspended && <span className="tag bad">Suspended</span>}
                           <small>{user.email}</small>
                         </td>

@@ -17,6 +17,7 @@ const row = (user: User) => ({
   createdAt: user.createdAt,
   lastSeenAt: user.lastSeenAt,
   isAdmin: user.isAdmin,
+  isSuperAdmin: user.isSuperAdmin,
   suspended: user.suspendedAt !== null,
 });
 
@@ -127,7 +128,7 @@ export async function listUsers({
   };
 }
 
-export async function userDetail(id: string) {
+export async function userDetail(id: string, admin: User) {
   const [user, log] = await Promise.all([
     db.user.findUnique({
       where: { id },
@@ -146,6 +147,9 @@ export async function userDetail(id: string) {
     user && {
       ...row(user),
       suspendedAt: user.suspendedAt,
+      // What the admin who's looking may do, so the pages don't have to know the rules.
+      canManage: user.id !== admin.id && !user.isSuperAdmin && (!user.isAdmin || admin.isSuperAdmin),
+      canChangeRole: user.id !== admin.id && !user.isSuperAdmin && admin.isSuperAdmin,
       sessions: user._count.sessions,
       resetLinkExpiresAt: user.passwordResets[0]?.expiresAt ?? null,
       gw2Accounts: user.gw2Accounts,

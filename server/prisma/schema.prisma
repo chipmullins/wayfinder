@@ -16,6 +16,8 @@ model User {
   createdAt    DateTime @default(now())
   lastSeenAt   DateTime @default(now())
   isAdmin      Boolean  @default(false)
+  /// Super admins also manage the other admins. They always have isAdmin too.
+  isSuperAdmin Boolean  @default(false)
   /// Set while an admin has the account suspended.
   suspendedAt  DateTime?
 

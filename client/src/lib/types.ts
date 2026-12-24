@@ -3,6 +3,7 @@ export interface User {
   email: string;
   displayName: string;
   isAdmin: boolean;
+  isSuperAdmin: boolean;
 }
 export interface Account {
   id: string;
@@ -292,12 +293,15 @@ interface AdminUserBase {
   createdAt: string;
   lastSeenAt: string;
   isAdmin: boolean;
+  isSuperAdmin: boolean;
   suspended: boolean;
 }
 export interface AdminUserRow extends AdminUserBase {
   gw2Accounts: string[];
 }
 export interface AdminUser extends AdminUserBase {
+  canManage: boolean;
+  canChangeRole: boolean;
   suspendedAt: string | null;
   sessions: number;
   resetLinkExpiresAt: string | null;

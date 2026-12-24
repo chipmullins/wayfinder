@@ -33,6 +33,11 @@ async function admin(name = "boss") {
   await db.user.update({ where: { id: user.id }, data: { isAdmin: true } });
   return user;
 }
+async function superAdmin(name = "chief") {
+  const user = await admin(name);
+  await db.user.update({ where: { id: user.id }, data: { isSuperAdmin: true } });
+  return user;
+}
 const signIn = (name: string, password = PASSWORD) =>
   agent()
     .post("/api/auth/signin")
@@ -58,7 +63,7 @@ describe("admin access", () => {
     expect(body.user.isAdmin).toBe(false);
   });
   it("ends as soon as the role is removed", async () => {
-    const boss = await admin();
+    const boss = await superAdmin();
     const other = await admin("other");
     await boss.a.put(`/api/admin/users/${other.id}/admin`).send({ isAdmin: false, password: PASSWORD }).expect(200);
     await other.a.get("/api/admin/stats").expect(403);
@@ -70,8 +75,10 @@ describe("admin access", () => {
     expect((await run("grant", "Ada@example.com")).stdout).toContain("is now an admin");
     expect((await db.user.findFirstOrThrow()).isAdmin).toBe(true);
     expect((await run("reset-link", "ada@example.com")).stdout).toContain("/reset#");
+    expect((await run("grant-super", "ada@example.com")).stdout).toContain("is now a super admin");
+    expect(await db.user.findFirstOrThrow()).toMatchObject({ isAdmin: true, isSuperAdmin: true });
     await run("revoke", "ada@example.com");
-    expect((await db.user.findFirstOrThrow()).isAdmin).toBe(false);
+    expect(await db.user.findFirstOrThrow()).toMatchObject({ isAdmin: false, isSuperAdmin: false });
     await expect(run("grant", "nobody@example.com")).rejects.toThrow(/Nobody has signed up/);
   }, 30_000);
 });
@@ -198,14 +205,55 @@ describe("managing users", () => {
       { action: "delete", adminName: "boss", targetName: "ada" },
     ]);
   });
-  it("protects admins from themselves and each other", async () => {
+  it("lets only super admins manage admins", async () => {
     const boss = await admin();
     const other = await admin("other");
-    for (const { id } of [boss, other]) {
-      await boss.a.delete(`/api/admin/users/${id}`).send({ password: PASSWORD }).expect(400);
-      await boss.a.post(`/api/admin/users/${id}/reset-link`).send({ password: PASSWORD }).expect(400);
-      await boss.a.put(`/api/admin/users/${id}/suspended`).send({ suspended: true }).expect(400);
+    const ada = await player("ada");
+    const password = PASSWORD;
+    const detail = async (a: typeof boss.a, id: string) =>
+      (await a.get(`/api/admin/users/${id}`).expect(200)).body.user;
+    expect(await detail(boss.a, other.id)).toMatchObject({ canManage: false, canChangeRole: false });
+    expect(await detail(boss.a, ada.id)).toMatchObject({ canManage: true, canChangeRole: false });
+    await boss.a.put(`/api/admin/users/${ada.id}/admin`).send({ isAdmin: true, password }).expect(403);
+    await boss.a.put(`/api/admin/users/${other.id}/admin`).send({ isAdmin: false, password }).expect(403);
+    await boss.a.delete(`/api/admin/users/${other.id}`).send({ password }).expect(403);
+    await boss.a.post(`/api/admin/users/${other.id}/reset-link`).send({ password }).expect(403);
+    await boss.a.post(`/api/admin/users/${other.id}/sign-out`).expect(403);
+    await boss.a.put(`/api/admin/users/${other.id}/suspended`).send({ suspended: true }).expect(403);
+
+    const chief = await superAdmin();
+    expect(await detail(chief.a, other.id)).toMatchObject({ canManage: true, canChangeRole: true });
+    await chief.a.put(`/api/admin/users/${ada.id}/admin`).send({ isAdmin: true, password: "wrong" }).expect(403);
+    await chief.a
+      .put(`/api/admin/users/${ada.id}/admin`)
+      .send({ isAdmin: true, isSuperAdmin: true, password })
+      .expect(200);
+    expect(await db.user.findUniqueOrThrow({ where: { id: ada.id } })).toMatchObject({
+      isAdmin: true,
+      isSuperAdmin: false,
+    });
+    await chief.a.put(`/api/admin/users/${other.id}/suspended`).send({ suspended: true }).expect(200);
+    await chief.a.put(`/api/admin/users/${other.id}/admin`).send({ isAdmin: false, password }).expect(200);
+    await chief.a.delete(`/api/admin/users/${boss.id}`).send({ password }).expect(200);
+    expect(await signedIn(boss.a)).toBe(false);
+  });
+  it("protects super admins from themselves and each other", async () => {
+    const chief = await superAdmin();
+    const second = await superAdmin("second");
+    const boss = await admin();
+    const password = PASSWORD;
+    for (const [by, id, status] of [
+      [chief, chief.id, 400],
+      [chief, second.id, 403],
+      [boss, second.id, 403],
+      [boss, boss.id, 400],
+    ] as const) {
+      await by.a.delete(`/api/admin/users/${id}`).send({ password }).expect(status);
+      await by.a.post(`/api/admin/users/${id}/reset-link`).send({ password }).expect(status);
+      await by.a.put(`/api/admin/users/${id}/suspended`).send({ suspended: true }).expect(status);
+      const change = by.a.put(`/api/admin/users/${id}/admin`).send({ isAdmin: false, password });
+      await change.expect(by === boss ? 403 : status);
     }
-    await boss.a.put(`/api/admin/users/${boss.id}/admin`).send({ isAdmin: false, password: PASSWORD }).expect(400);
+    expect((await chief.a.get("/api/auth/me")).body.user).toMatchObject({ isAdmin: true, isSuperAdmin: true });
   });
 });

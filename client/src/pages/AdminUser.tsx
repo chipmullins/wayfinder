@@ -47,7 +47,7 @@ function Details({ user, isMe }: { user: AdminUser; isMe: boolean }) {
               </div>
               <div>
                 <dt>Role</dt>
-                <dd>{user.isAdmin ? "Admin" : "Player"}</dd>
+                <dd>{user.isSuperAdmin ? "Super admin" : user.isAdmin ? "Admin" : "Player"}</dd>
               </div>
             </dl>
           </Card>
@@ -81,6 +81,12 @@ function Details({ user, isMe }: { user: AdminUser; isMe: boolean }) {
             <p>
               This is your own account. Change your password in <Link to="/settings">Settings</Link>.
             </p>
+          ) : !user.canManage && !user.canChangeRole ? (
+            <p>
+              {user.isSuperAdmin
+                ? "Super admins can only be changed from the server."
+                : "Only super admins can manage other admins."}
+            </p>
           ) : (
             <Actions user={user} />
           )}
@@ -95,7 +101,7 @@ function Actions({ user }: { user: AdminUser }) {
   const path = `/admin/users/${user.id}`;
   return (
     <ul className="admin-actions">
-      {!user.isAdmin && (
+      {user.canManage && (
         <>
           <ResetLink user={user} />
           <Action label="Sign out everywhere" run={() => api(`${path}/sign-out`, "POST")}>
@@ -111,18 +117,18 @@ function Actions({ user }: { user: AdminUser }) {
           </Action>
         </>
       )}
-      {!user.suspended && (
+      {user.canChangeRole && (user.isAdmin || !user.suspended) && (
         <Action
           label={user.isAdmin ? "Remove admin role" : "Make admin"}
           needsPassword
           run={(password) => api(`${path}/admin`, "PUT", { isAdmin: !user.isAdmin, password })}
         >
           {user.isAdmin
-            ? "Turns them back into a regular player. Do this first if you need to reset, suspend or delete them."
-            : "Gives them this admin panel, including deleting users."}
+            ? "Turns them back into a regular player."
+            : "Gives them this admin panel, including deleting players. Only super admins can manage admins."}
         </Action>
       )}
-      {!user.isAdmin && (
+      {user.canManage && (
         <Action
           label="Delete user"
           danger
