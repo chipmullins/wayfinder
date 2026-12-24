@@ -1,6 +1,7 @@
 import { number } from "../lib/format";
 import { usePlayerData } from "../lib/api";
 import type { ItemDetail } from "../lib/types";
+import { PriceWatches } from "./watches";
 import { Coins, ItemIcon, Loaded, WikiLink, rarityClass } from "./ui";
 
 export function ItemPanel({ itemId, onClose }: { itemId: number | null; onClose(): void }) {
@@ -80,6 +81,7 @@ function Details({ itemId, onClose }: { itemId: number; onClose(): void }) {
                 ))}
               </ul>
             )}
+            {tradingPost && <PriceWatches key={item.id} itemId={item.id} price={tradingPost} />}
             <WikiLink title={item.name}>Open on the wiki</WikiLink>
           </>
         )}

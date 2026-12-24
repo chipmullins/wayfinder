@@ -10,6 +10,9 @@ const CHECK_EVERY = 10_000;
 const CATCH_UP = 2 * MINUTE;
 
 export const LEADS = [5, 10, 15] as const;
+/** What a browser can ask for besides starred events: finished trades, and watched prices. */
+export const TOPICS = ["trades", "prices"] as const;
+export type Topic = (typeof TOPICS)[number];
 
 export function startsBetween(list: GameEvent[], after: number, until: number) {
   const found: { event: GameEvent; start: number }[] = [];
@@ -39,6 +42,14 @@ export async function sendTo(device: Device, alert: Alert) {
   } catch (err) {
     console.warn("Couldn't send an alert:", (err as Error).message);
   }
+}
+
+/** Sends an alert to every browser where this player asked for the topic. */
+export async function alertUser(userId: string, topic: Topic, alert: Alert) {
+  const devices = await db.pushDevice.findMany({
+    where: { topics: { has: topic }, session: { userId, expiresAt: { gt: new Date() } } },
+  });
+  await Promise.all(devices.map((device) => sendTo(device, alert)));
 }
 
 /** Alerts everyone who starred an event whose alert time falls in (since, now]. */

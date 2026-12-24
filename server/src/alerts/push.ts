@@ -53,7 +53,7 @@ export async function push(device: Device, alert: Alert): Promise<boolean> {
       JSON.stringify(alert),
       {
         vapidDetails: { subject, ...keys },
-        // No use telling someone about an event that's over.
+        // No use telling someone about something that's over.
         TTL: Math.max(0, Math.round((alert.expires - Date.now()) / 1000)),
         urgency: "high",
         timeout: 10_000,

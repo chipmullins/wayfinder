@@ -1,4 +1,4 @@
-// Shows event alerts, including when no Mistlog tab is open.
+// Shows alerts, including when no Mistlog tab is open.
 self.addEventListener("push", (event) => {
   const { title, body, tag, url } = event.data.json();
   event.waitUntil(self.registration.showNotification(title, { body, tag, icon: "/logo.svg", data: { url } }));
@@ -9,7 +9,7 @@ self.addEventListener("notificationclick", (event) => {
   const url = new URL(event.notification.data?.url ?? "/events", self.location.origin).href;
   event.waitUntil(
     self.clients.matchAll({ type: "window", includeUncontrolled: true }).then((tabs) => {
-      const open = tabs.find((tab) => tab.url === url) ?? tabs[0];
+      const open = tabs.find((tab) => tab.url === url);
       return open ? open.focus() : self.clients.openWindow(url);
     }),
   );

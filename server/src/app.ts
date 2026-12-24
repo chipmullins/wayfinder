@@ -15,6 +15,7 @@ import { adminRoutes } from "./routes/admin.js";
 import { authRoutes } from "./routes/auth.js";
 import { alertRoutes } from "./routes/alerts.js";
 import { achievementRoutes, eventRoutes } from "./routes/tracking.js";
+import { tradingPostRoutes } from "./routes/tradingpost.js";
 
 const clientDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../../client/dist");
 
@@ -50,6 +51,7 @@ export function createApp() {
   api.use("/events", eventRoutes);
   api.use("/achievements", achievementRoutes);
   api.use("/alerts", alertRoutes);
+  api.use("/trading-post", tradingPostRoutes);
   api.use(() => {
     throw new HttpError(404, "Not found.");
   });

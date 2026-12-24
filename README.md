@@ -25,7 +25,7 @@ The screenshots use made-up data from the mock API.
 - **Bank, materials and wallet**, plus a search that tells you where an item is.
 - **Progress**: charts of your gold, achievement points and currencies, and what you earned each time you played.
 - **Account value**: what your coin and items are worth after fees, with suggestions on what to sell, salvage or keep.
-- **Trading Post**: open orders, whether you've been undercut or outbid, what's waiting for pickup and recent trades.
+- **Trading Post**: open orders, whether you've been undercut or outbid, what's waiting for pickup and recent trades. Look up the price of anything, and get a browser alert when something sells, a buy order fills or an item reaches the price you're waiting for.
 - **Achievements**, including the ones you're closest to finishing.
 
 Most things link to their wiki page.
@@ -106,7 +106,7 @@ The tests wipe their database, so they only run against one whose name ends in `
 
 **API keys.** The browser never gets your key back once you've saved it. Keys are encrypted with AES-256-GCM, and the encryption key lives in the environment, not the database. Lose that key and everyone has to reconnect. Passwords are hashed with Argon2id.
 
-**Event alerts.** These use web push, with the signing key derived from `API_KEY_ENCRYPTION_KEY`. Browsers only allow it over HTTPS or on localhost.
+**Alerts.** Trades are checked every 10 minutes for players who turned those alerts on, and watched prices every 5 minutes. All alerts use web push, with the signing key derived from `API_KEY_ENCRYPTION_KEY`. Browsers only allow it over HTTPS or on localhost.
 
 **Event times.** The API doesn't have a schedule for these, so they're written out by hand in `server/src/events/schedule.ts` and checked against the [wiki](https://wiki.guildwars2.com/wiki/Event_timers). If a timer is off, that's the file to fix.
 

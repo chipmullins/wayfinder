@@ -24,6 +24,7 @@ model User {
   gw2Accounts         Gw2Account[]
   trackedEvents       TrackedEvent[]
   trackedAchievements TrackedAchievement[]
+  priceWatches        PriceWatch[]
 }
 
 /// The id is a SHA-256 of the cookie token, so a leaked table can't be used to sign in.
@@ -191,14 +192,32 @@ model TrackedAchievement {
   @@id([userId, achievementId])
 }
 
-/// A browser that gets event alerts. It belongs to a session, so signing out stops them.
+/// A Trading Post price someone is waiting for. "buy" waits for the lowest listing to drop to it, "sell" for the highest offer to reach it.
+model PriceWatch {
+  id        String    @id @default(uuid()) @db.Uuid
+  userId    String    @db.Uuid
+  itemId    Int
+  side      String
+  price     Int
+  createdAt DateTime  @default(now())
+  /// Set once the price was reached. It isn't checked again until the player asks.
+  reachedAt DateTime?
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, itemId, side])
+}
+
+/// A browser that gets alerts. It belongs to a session, so signing out stops them.
 model PushDevice {
-  endpoint    String  @id
+  endpoint    String   @id
   sessionId   String
   p256dh      String
   auth        String
-  leadMinutes Int
-  session     Session @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+  /// How long before starred events to send an alert. Null means never.
+  leadMinutes Int?
+  /// What else to send alerts about, such as trades.
+  topics      String[] @default([])
+  session     Session  @relation(fields: [sessionId], references: [id], onDelete: Cascade)
 
   @@index([sessionId])
 }

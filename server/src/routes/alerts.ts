@@ -1,7 +1,7 @@
 import { Router } from "express";
 import { rateLimit } from "express-rate-limit";
 import { z } from "zod";
-import { LEADS, sendTo } from "../alerts/alerts.js";
+import { LEADS, TOPICS, sendTo } from "../alerts/alerts.js";
 import { isPushService, publicKey } from "../alerts/push.js";
 import { requireUser } from "../auth/sessions.js";
 import { db } from "../lib/db.js";
@@ -15,7 +15,8 @@ const endpoint = z.string().max(1000).refine(isPushService, "Alerts don't work i
 const device = z.object({
   endpoint,
   keys: z.object({ p256dh: base64url(65), auth: base64url(16) }),
-  leadMinutes: z.literal(LEADS),
+  leadMinutes: z.literal(LEADS).nullable(),
+  topics: z.array(z.enum(TOPICS)).max(TOPICS.length).default([]),
 });
 
 export const alertRoutes = Router();
@@ -26,11 +27,11 @@ alertRoutes.get("/key", (_req, res) => {
 });
 
 alertRoutes.put("/device", async (req, res) => {
-  const { endpoint, keys, leadMinutes } = device.parse(req.body);
+  const { endpoint, keys, leadMinutes, topics } = device.parse(req.body);
   const sessionId = req.sessionId!;
   const others = await db.pushDevice.count({ where: { session: { userId: req.user!.id }, NOT: { endpoint } } });
   if (others >= MAX_DEVICES) throw new HttpError(400, `Alerts can go to up to ${MAX_DEVICES} browsers.`);
-  const details = { sessionId, ...keys, leadMinutes };
+  const details = { sessionId, ...keys, leadMinutes, topics };
   // A browser has one endpoint, so whoever signed in there last gets the alerts.
   await db.pushDevice.upsert({ where: { endpoint }, create: { endpoint, ...details }, update: details });
   res.json({ ok: true });
@@ -57,7 +58,7 @@ alertRoutes.post("/test", testLimit, async (req, res) => {
   if (!found) throw new HttpError(404, "Alerts aren't on in this browser.");
   await sendTo(found, {
     title: "Alerts are on",
-    body: "Mistlog will tell you before your starred events.",
+    body: "This is what an alert from Mistlog looks like.",
     tag: "test",
     url: "/events",
     expires: Date.now() + 60_000,
