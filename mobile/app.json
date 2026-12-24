@@ -1,0 +1,45 @@
+{
+  "expo": {
+    "name": "Mistlog",
+    "slug": "mistlog",
+    "scheme": "mistlog",
+    "version": "1.0.0",
+    "platforms": ["ios", "android"],
+    "orientation": "portrait",
+    "userInterfaceStyle": "light",
+    "icon": "./assets/icon.png",
+    "backgroundColor": "#eeb163",
+    "runtimeVersion": { "policy": "appVersion" },
+    "ios": {
+      "bundleIdentifier": "com.mistlog.app",
+      "supportsTablet": false,
+      "infoPlist": {
+        "ITSAppUsesNonExemptEncryption": false
+      }
+    },
+    "android": {
+      "package": "com.mistlog.app",
+      "adaptiveIcon": {
+        "foregroundImage": "./assets/icon-android.png",
+        "backgroundColor": "#8e2a1e"
+      }
+    },
+    "plugins": [
+      "expo-router",
+      "expo-font",
+      "expo-image",
+      "expo-secure-store",
+      "expo-web-browser",
+      "expo-status-bar",
+      ["expo-splash-screen", { "image": "./assets/splash.png", "imageWidth": 140, "backgroundColor": "#fbe2bd" }],
+      [
+        "expo-notifications",
+        { "icon": "./assets/icon-notification.png", "color": "#8e2a1e", "defaultChannel": "alerts" }
+      ]
+    ],
+    "experiments": {
+      "typedRoutes": true,
+      "reactCompiler": true
+    }
+  }
+}

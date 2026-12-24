@@ -86,6 +86,18 @@ Reload and **Admin** shows up in the menu, with sign-up numbers, sync problems, 
 
 Admins can manage players. Super admins can also make other people admins, and manage or delete those admins. Super admins themselves can only be added or removed with this command.
 
+### The phone app
+
+`mobile/` is an iPhone app with the same features, plus notifications. It's written in React Native with Expo and uses the same server. An Android version is next.
+
+```sh
+cd mobile
+npm install
+npx expo start
+```
+
+It needs a [development build](https://docs.expo.dev/develop/development-builds/introduction/) on the phone, because Expo Go can't receive notifications. While developing it looks for the server on the same computer. For a real build, set `EXPO_PUBLIC_API_URL` to the server's address.
+
 ### Tests
 
 ```sh
@@ -111,7 +123,7 @@ The tests wipe their database, so they only run against one whose name ends in `
 
 **Analytics.** Pages report a fixed name, how long they were visible and which browser they're in, never an address, a search or a character name. Everything stays in the same database for 400 days, and there are no outside trackers.
 
-**Alerts.** Trades are checked every 10 minutes for players who turned those alerts on, and watched prices every 5 minutes. All alerts use web push, with the signing key derived from `API_KEY_ENCRYPTION_KEY`. Browsers only allow it over HTTPS or on localhost.
+**Alerts.** Trades are checked every 10 minutes for players who turned those alerts on, and watched prices every 5 minutes. Browsers get them through web push, with the signing key derived from `API_KEY_ENCRYPTION_KEY`, which only works over HTTPS or on localhost. Phones get them through Expo's push service.
 
 **World map.** The map images are ArenaNet's own, from their [tile service](https://wiki.guildwars2.com/wiki/API:Tile_service). The server keeps a copy of each tile someone looks at and checks for a newer one after a month. Markers and area names come from the API. Its answer is 8 MB, so the server trims that down and keeps it for two weeks.
 
@@ -124,4 +136,4 @@ The tests wipe their database, so they only run against one whose name ends in `
 
 ## Legal
 
-Non-commercial fan project, not affiliated with or endorsed by ArenaNet or NCSOFT. Guild Wars 2, its icons and its game content belong to ArenaNet, LLC, and so do the world map and the desert background (`client/src/assets/desert.webp`).
+Non-commercial fan project, not affiliated with or endorsed by ArenaNet or NCSOFT. Guild Wars 2, its icons and its game content belong to ArenaNet, LLC, and so do the world map and the desert background (`desert.webp`).
