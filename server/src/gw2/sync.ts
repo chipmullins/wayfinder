@@ -11,10 +11,10 @@ export const SYNC_EVERY = 5 * 60_000;
 // The API sometimes calls a good key invalid, so rejected keys get another try now and then.
 const RETRY_INVALID_EVERY = 60 * 60_000;
 const ACTIVE_WINDOW = 30 * 60_000;
-// Players who aren't around still get one sync a day for their progress charts, until they've been gone this long.
-const DAILY_WINDOW = 90 * 86_400_000;
-const RETRY_DAILY_EVERY = 60 * 60_000;
-// They get a second one shortly before the reset, so the day's numbers are as complete as they can be.
+// Players who aren't around still get a sync every few hours, until they've been gone for the away window.
+const AWAY_SYNC_EVERY = 3 * 60 * 60_000;
+const AWAY_WINDOW = 90 * 86_400_000;
+// They also get one shortly before the reset, so the day's numbers are as complete as they can be.
 const BEFORE_RESET = 30 * 60_000;
 
 const sources: Record<
@@ -150,7 +150,7 @@ export async function readSnapshots(gw2AccountId: string, kinds: SnapshotKind[])
 
 const BATCH = 20;
 
-/** Accounts whose owners are using the site, then any that still need today's numbers for the charts. */
+/** Accounts whose owners are using the site, then any that haven't synced for a few hours. */
 export async function dueAccounts(now = Date.now()): Promise<Gw2Account[]> {
   const before = (ms: number) => ({ lt: new Date(now - ms) });
   const lastCall = nextDailyReset(now) - BEFORE_RESET;
@@ -167,20 +167,20 @@ export async function dueAccounts(now = Date.now()): Promise<Gw2Account[]> {
     take: BATCH,
   });
   if (active.length === BATCH) return active;
-  const daily = await db.gw2Account.findMany({
+  const away = await db.gw2Account.findMany({
     where: {
       id: { notIn: active.map((account) => account.id) },
-      user: { lastSeenAt: { gt: new Date(now - DAILY_WINDOW) } },
+      user: { lastSeenAt: { gt: new Date(now - AWAY_WINDOW) } },
       OR: [
         { lastSyncedAt: null },
-        { days: { none: { day: new Date(lastDailyReset(now)) } }, lastSyncedAt: before(RETRY_DAILY_EVERY) },
+        { lastSyncedAt: before(AWAY_SYNC_EVERY) },
         ...(now >= lastCall ? [{ lastSyncedAt: { lt: new Date(lastCall) } }] : []),
       ],
     },
     orderBy: { lastSyncedAt: { sort: "asc", nulls: "first" } },
     take: BATCH - active.length,
   });
-  return [...active, ...daily];
+  return [...active, ...away];
 }
 
 /** Keeps accounts fresh. Runs once right away, so a server that was off catches up when it starts. */

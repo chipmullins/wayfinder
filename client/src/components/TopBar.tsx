@@ -1,7 +1,7 @@
 import { useMutation } from "@tanstack/react-query";
 import { useEffect, useRef, useState } from "react";
 import { Link, NavLink } from "react-router-dom";
-import { api, queryClient, serverNow, useSelected } from "../lib/api";
+import { api, queryClient, serverNow, useSelected, useSignOut } from "../lib/api";
 import { ago, roughly } from "../lib/format";
 import { useTopBarStyle } from "../lib/topbar";
 import { useNow } from "./ui";
@@ -89,6 +89,8 @@ export function AccountMenu() {
     };
   }, [open]);
 
+  const signOut = useSignOut();
+
   const dot = account.name.lastIndexOf(".");
   const [name, number] = dot > 0 ? [account.name.slice(0, dot), account.name.slice(dot)] : [account.name, ""];
   const failed = sync.isError && sync.variables === account.id;
@@ -132,6 +134,11 @@ export function AccountMenu() {
             <small>{failed ? sync.error.message : synced}</small>
           </button>
           <Link to="/connect">Connect another account</Link>
+          <hr />
+          <button disabled={signOut.isPending} onClick={() => signOut.mutate()}>
+            <span>Sign out</span>
+            {signOut.isError && <small>{signOut.error.message}</small>}
+          </button>
         </div>
       )}
     </div>

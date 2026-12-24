@@ -1,4 +1,4 @@
-import { QueryClient, keepPreviousData, useQuery } from "@tanstack/react-query";
+import { QueryClient, keepPreviousData, useMutation, useQuery } from "@tanstack/react-query";
 import { createContext, useContext } from "react";
 import type { Account, EventSchedule, User } from "./types";
 
@@ -47,6 +47,9 @@ export function setMe(user: User | null) {
   queryClient.setQueryData(["me"], { user });
   queryClient.removeQueries({ predicate: (query) => query.queryKey[0] !== "me" });
 }
+
+export const useSignOut = () =>
+  useMutation({ mutationFn: () => api("/auth/signout", "POST"), onSuccess: () => setMe(null) });
 
 /** Polling also tells the server someone is here, which keeps their data syncing. */
 export const useAccounts = (enabled: boolean) =>

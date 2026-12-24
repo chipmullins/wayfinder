@@ -94,13 +94,13 @@ The tests wipe their database, so they only run against one whose name ends in `
 
 ## Notes on how it works
 
-**Syncing.** The GW2 API allows roughly 300 requests a minute per IP, and a full account sync takes 22 or so. The server saves a snapshot of each account and refreshes it every 5 minutes, only while that person is using the site. Item and achievement data is cached for two weeks.
+**Syncing.** The GW2 API allows roughly 300 requests a minute per IP, and a full account sync takes 22 or so. The server saves a snapshot of each account and refreshes it every 5 minutes while that person is using the site, and every 3 hours when they're not. After 90 days away it stops until they come back. Item and achievement data is cached for two weeks.
 
 **Prices.** Trading Post prices are cached for 5 minutes. Salvage estimates use the average results from the wiki's [salvage research](https://wiki.guildwars2.com/wiki/Category:Salvage_rates), in `server/src/views/salvage.ts`.
 
 **Goals.** The API leaves out Mystic Forge recipes and vendor prices, so those are collected from the [wiki](https://wiki.guildwars2.com) into `server/src/goals/wiki-recipes.json`. After a game update that adds legendaries, `npm run recipes:import -w server` refreshes the file.
 
-**Progress.** The API only knows how things are right now, so the charts start on the day you connect. Every sync updates that day's numbers, and players who aren't on the site still get synced once a day.
+**Progress.** The API only knows how things are right now, so the charts start on the day you connect. Every sync updates that day's numbers, and there's always one in the last half hour before the daily reset.
 
 **Play sessions.** These come from the account's total play time. When it goes up between two syncs, whatever changed in between counts as that session. Half an hour away from the game starts a new one.
 

@@ -2230,6 +2230,25 @@ span.twist {
   font-size: 1.05rem;
   color: #3f2417;
 }
+/* The signature sits under the hero, and below the form on phones. */
+.split.signed {
+  grid-template-rows: 1fr auto;
+}
+.signed .split-form {
+  grid-area: 1 / 2 / 3 / 3;
+}
+.signature {
+  padding: 0 4.5rem 2.5rem;
+  font-weight: 500;
+  color: var(--ink-strong);
+}
+.signature img {
+  display: block;
+  width: 19rem;
+  max-width: 100%;
+  height: auto;
+  margin: 0.2rem 0 0 0.2rem;
+}
 .split-form {
   display: flex;
   flex-direction: column;
@@ -2559,6 +2578,19 @@ h2,
   }
   .split {
     grid-template-columns: minmax(0, 1fr);
+  }
+  .split.signed {
+    grid-template-rows: none;
+  }
+  .signed .split-form {
+    grid-area: auto;
+  }
+  .signature {
+    justify-self: center;
+    padding: 0.5rem 1.25rem 2.5rem;
+  }
+  .signature img {
+    width: 16rem;
   }
   .hero {
     padding: 1.75rem 1.25rem 2.5rem;

@@ -2,14 +2,14 @@ import { useMutation } from "@tanstack/react-query";
 import { useState, type FormEvent } from "react";
 import { Link } from "react-router-dom";
 import { Card, Notice, PageTitle } from "../components/ui";
-import { api, queryClient, setMe } from "../lib/api";
+import { api, queryClient, setMe, useSignOut } from "../lib/api";
 import { setTopBarStyle, useTopBarStyle } from "../lib/topbar";
 import type { Account, User } from "../lib/types";
 
 const signedOut = () => setMe(null);
 
 export function Settings({ user, accounts }: { user: User; accounts: Account[] }) {
-  const signOut = useMutation({ mutationFn: () => api("/auth/signout", "POST"), onSuccess: signedOut });
+  const signOut = useSignOut();
   return (
     <>
       <PageTitle note={user.email}>Settings</PageTitle>

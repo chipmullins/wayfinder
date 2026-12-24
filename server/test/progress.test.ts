@@ -90,14 +90,18 @@ describe("daily numbers", () => {
     const { get } = await connected(LIMITED_KEY);
     expect((await get("progress")).days).toMatchObject([{ coins: 12_843_312, points: null, masteryPoints: null }]);
   });
-  it("syncs absent players once a day, and again just before the reset", async () => {
+  it("syncs absent players every three hours, and again just before the reset", async () => {
     const { id } = await connected();
     const due = async (time: number) => (await dueAccounts(time)).map((account) => account.id);
-    expect(await due(START + 2 * HOUR)).toEqual([]);
+    expect(await due(START + 2.9 * HOUR)).toEqual([]);
+    expect(await due(START + 3.1 * HOUR)).toEqual([id]);
+    await syncAt(id, START + 3.1 * HOUR);
+    expect(await due(START + 5.4 * HOUR)).toEqual([]);
+    // Half an hour before the reset at midnight UTC
     expect(await due(START + 5.6 * HOUR)).toEqual([id]);
-    expect(await due(START + 6.1 * HOUR)).toEqual([id]);
-    await syncAt(id, START + 6.1 * HOUR);
-    expect(await due(START + 9 * HOUR)).toEqual([]);
+    await syncAt(id, START + 5.6 * HOUR);
+    expect(await due(START + 8.5 * HOUR)).toEqual([]);
+    expect(await due(START + 8.7 * HOUR)).toEqual([id]);
     expect(await due(START + 100 * 24 * HOUR)).toEqual([]);
   });
 });
