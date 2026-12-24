@@ -1,13 +1,12 @@
-import { useMutation } from "@tanstack/react-query";
 import { useEffect, useMemo, useState, type FormEvent } from "react";
 import { Link, NavLink, Navigate, Outlet, Route, Routes, useLocation, useNavigate } from "react-router-dom";
 import { Reminders } from "./components/events";
 import { HoverCardLayer } from "./components/HoverCard";
-import { ErrorBoundary, Notice, useNow } from "./components/ui";
+import { AccountMenu, ResetClock } from "./components/TopBar";
+import { ErrorBoundary, Notice } from "./components/ui";
 import { Loading, Logo, Wash } from "./components/Watercolor";
-import { SelectedAccount, api, queryClient, serverNow, useAccounts, useMe, useSelected } from "./lib/api";
-import { ago, roughly } from "./lib/format";
-import type { Account, User } from "./lib/types";
+import { SelectedAccount, useAccounts, useMe, useSelected } from "./lib/api";
+import type { User } from "./lib/types";
 import { Admin } from "./pages/Admin";
 import { AdminUserPage } from "./pages/AdminUser";
 import { Achievements } from "./pages/Achievements";
@@ -30,7 +29,6 @@ import { Weeklies } from "./pages/Weeklies";
 import { Welcome } from "./pages/Welcome";
 
 const SELECTED_KEY = "wayfinder.account";
-const DAY = 86_400_000;
 
 export function App() {
   const me = useMe();
@@ -153,7 +151,7 @@ const NAV = [
 ] as const;
 
 function Shell() {
-  const { user, account, accounts, select } = useSelected();
+  const { user, account } = useSelected();
   const { pathname } = useLocation();
   useEffect(() => {
     window.scrollTo(0, 0);
@@ -168,16 +166,7 @@ function Shell() {
         <Search />
         <div className="top-status">
           <ResetClock />
-          <SyncButton account={account} />
-          {accounts.length > 1 && (
-            <select aria-label="GW2 account" value={account.id} onChange={(e) => select(e.target.value)}>
-              {accounts.map((a) => (
-                <option key={a.id} value={a.id}>
-                  {a.name}
-                </option>
-              ))}
-            </select>
-          )}
+          <AccountMenu />
         </div>
       </header>
       <div className="columns">
@@ -260,33 +249,6 @@ export const Footer = () => (
     </p>
   </footer>
 );
-
-function ResetClock() {
-  const now = useNow(30_000);
-  return <span className="status">Daily reset in {roughly((Math.floor(now / DAY) + 1) * DAY - now)}</span>;
-}
-
-function SyncButton({ account }: { account: Account }) {
-  useNow(30_000);
-  const sync = useMutation({
-    mutationFn: () => api(`/accounts/${account.id}/sync`, "POST"),
-    onSettled: () => queryClient.invalidateQueries({ queryKey: ["accounts"] }),
-  });
-  return (
-    <button
-      className="status sync"
-      disabled={sync.isPending}
-      title={`Sync ${account.name}`}
-      onClick={() => sync.mutate()}
-    >
-      {sync.isPending
-        ? "Syncing…"
-        : sync.isError
-          ? "Sync failed, try again"
-          : `${account.name}, ${ago(account.lastSyncedAt, serverNow())}`}
-    </button>
-  );
-}
 
 function Search() {
   const navigate = useNavigate();

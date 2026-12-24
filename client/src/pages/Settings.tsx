@@ -3,6 +3,7 @@ import { useState, type FormEvent } from "react";
 import { Link } from "react-router-dom";
 import { Card, Notice, PageTitle } from "../components/ui";
 import { api, queryClient, setMe } from "../lib/api";
+import { setTopBarStyle, useTopBarStyle } from "../lib/topbar";
 import type { Account, User } from "../lib/types";
 
 const signedOut = () => setMe(null);
@@ -24,6 +25,7 @@ export function Settings({ user, accounts }: { user: User; accounts: Account[] }
             <p className="muted">No GW2 account connected yet.</p>
           )}
         </Card>
+        <TopBar />
         <Password />
         <Card title="Sign out">
           {signOut.isError && <Notice tone="error">{signOut.error.message}</Notice>}
@@ -65,6 +67,26 @@ function Connected({ account }: { account: Account }) {
       )}
       {remove.isError && <Notice tone="error">{remove.error.message}</Notice>}
     </li>
+  );
+}
+
+function TopBar() {
+  const style = useTopBarStyle();
+  return (
+    <Card title="Top bar">
+      <fieldset className="choices">
+        <legend>Show the daily reset as</legend>
+        <label>
+          <input type="radio" name="topbar" checked={style === "mixed"} onChange={() => setTopBarStyle("mixed")} />A
+          brushstroke that wears away
+        </label>
+        <label>
+          <input type="radio" name="topbar" checked={style === "ribbons"} onChange={() => setTopBarStyle("ribbons")} />A
+          hanging ribbon, like your account name
+        </label>
+      </fieldset>
+      <p className="muted">Saved in this browser.</p>
+    </Card>
   );
 }
 
