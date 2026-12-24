@@ -194,8 +194,11 @@ const build = (name: string, profession: string, elite: number | null, active: b
   },
 });
 
+/** A creation date that puts this birthday the given number of days away. */
+const birthdayIn = (days: number, turns: number) => new Date(Date.now() + (days - turns * 365) * DAY).toISOString();
+
 const character = (name: string, race: string, profession: string, level: number, elite: number | null, hours: number, extra = {}) => ({
-  name, race, profession, level, gender: "Female", age: hours * 3600, deaths: Math.round(hours / 3), created: "2015-06-23T10:00:00Z", guild: null,
+  name, race, profession, level, gender: "Female", age: hours * 3600, deaths: Math.round(hours / 3), created: "2015-06-23T10:00:00Z", last_modified: today(1), guild: null,
   crafting: [{ discipline: "Weaponsmith", rating: 500, active: true }, { discipline: "Artificer", rating: 450, active: true }],
   build_tabs: [build("Open world", profession, elite, true, 1), build("Raids", profession, elite, false, 2)],
   equipment: gear, equipment_tabs: [{ tab: 1, name: "Healer", is_active: true, equipment: gear }],
@@ -225,10 +228,10 @@ export const accountData: Record<string, { needs?: string; body: () => unknown }
     needs: "characters",
     body: () => [
       character("Aurelia Dawnmere", "Human", "Guardian", 80, 303, 1042, { guild: "GUILD-1" }),
-      character("Krell Ironhide", "Charr", "Warrior", 80, 304, 688),
-      character("Sylvae of the Grove", "Sylvari", "Ranger", 80, 305, 512),
+      character("Krell Ironhide", "Charr", "Warrior", 80, 304, 688, { created: birthdayIn(1, 12) }),
+      character("Sylvae of the Grove", "Sylvari", "Ranger", 80, 305, 512, { created: birthdayIn(18, 9) }),
       character("Tibbz", "Asura", "Engineer", 80, null, 301),
-      character("Runa Frostborn", "Norn", "Necromancer", 62, null, 74),
+      character("Runa Frostborn", "Norn", "Necromancer", 62, null, 74, { created: birthdayIn(330, 3), last_modified: hoursAgo(24 * 90) }),
     ],
   },
   "/v2/account/bank": {

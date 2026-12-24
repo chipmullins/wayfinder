@@ -4,6 +4,7 @@ import { Link, useNavigate } from "react-router-dom";
 import { Footer } from "../App";
 import { Notice, Pills } from "../components/ui";
 import { Logo } from "../components/Logo";
+import signature from "../assets/signature.svg";
 import { api, setMe } from "../lib/api";
 import type { User } from "../lib/types";
 
@@ -23,7 +24,7 @@ export function Welcome() {
   };
   const creating = mode === "signup";
   return (
-    <div className="split">
+    <div className="split signed">
       <section className="hero">
         <Logo />
         <h1>Your whole Guild Wars 2 account, on one page.</h1>
@@ -80,6 +81,9 @@ export function Welcome() {
         </form>
         <Footer />
       </main>
+      <p className="signature">
+        Created by <img src={signature} alt="Chip Mullins" width="434" height="157" />
+      </p>
     </div>
   );
 }

@@ -1,5 +1,6 @@
 import { useState } from "react";
-import { NavLink, Navigate, useParams } from "react-router-dom";
+import { Link, NavLink, Navigate, useParams } from "react-router-dom";
+import { birthdayDate, ordinal } from "../components/birthdays";
 import { GearCard, gearName, hoverCard } from "../components/HoverCard";
 import { ItemPanel } from "../components/ItemPanel";
 import {
@@ -24,7 +25,7 @@ export function Characters() {
   const query = usePlayerData<{ problem: string | null; characters: CharacterSummary[] }>("/characters");
   return (
     <>
-      <PageTitle>Characters</PageTitle>
+      <PageTitle note={<Link to="/birthdays">See upcoming birthdays</Link>}>Characters</PageTitle>
       <Loaded query={query}>
         {({ problem, characters }) => {
           if (!name && characters[0])
@@ -91,6 +92,10 @@ function Detail({ name }: { name: string }) {
                   <div>
                     <dt>Created</dt>
                     <dd>{date(c.created)}</dd>
+                  </div>
+                  <div>
+                    <dt>{ordinal(c.birthday.turns)} birthday</dt>
+                    <dd>{birthdayDate(c.birthday.at)}</dd>
                   </div>
                   <div>
                     <dt>Representing</dt>

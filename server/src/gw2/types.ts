@@ -58,6 +58,7 @@ export interface Character {
   guild?: string | null;
   age: number;
   created: string;
+  last_modified?: string;
   deaths: number;
   crafting?: { discipline: string; rating: number; active: boolean }[];
   build_tabs?: BuildTab[];

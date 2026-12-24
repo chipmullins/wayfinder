@@ -56,6 +56,7 @@ export interface CharacterSummary {
   specialization: string | null;
   icon: string | null;
   age: number;
+  birthday: { turns: number; at: number; gift: { name: string; contents: string[] }; waitingSince: number | null };
 }
 export interface Fact {
   icon: string | null;
