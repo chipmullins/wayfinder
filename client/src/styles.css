@@ -452,6 +452,20 @@ body::before {
   gap: 1.25rem;
   min-width: 0;
 }
+.policy {
+  width: 100%;
+  max-width: 48rem;
+  margin-inline: auto;
+}
+.policy .card > * + * {
+  margin-top: 0.7rem;
+}
+.policy .card > h3 {
+  margin-top: 1.2rem;
+}
+.policy li + li {
+  margin-top: 0.5rem;
+}
 .footer {
   margin-top: 3rem;
   padding: 1.75rem 1.75rem 2.5rem;

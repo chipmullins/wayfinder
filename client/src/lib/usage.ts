@@ -39,7 +39,7 @@ const NOT_ADDRESSES = ["other", "alerts", "account"];
 /** Null for pages that aren't counted, such as the admin panel. */
 export function pageFor(pathname: string, signedIn: boolean): string | null {
   const [first = "", second] = pathname.split("/").filter(Boolean);
-  if (first === "reset" || first === "admin") return null;
+  if (first === "reset" || first === "admin" || first === "privacy") return null;
   if (!signedIn && first !== "events" && first !== "map") return "welcome";
   if (!first) return "dashboard";
   if (first === "goals" && second) return "goal";

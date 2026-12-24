@@ -14,7 +14,7 @@ describe("pageFor", () => {
     expect(pageFor("/wallet", false)).toBe("welcome");
   });
   it("skips the admin panel, reset links and addresses that don't exist", () => {
-    for (const path of ["/admin", "/admin/users/1", "/reset", "/nothing", "/other", "/constructor"])
+    for (const path of ["/admin", "/admin/users/1", "/reset", "/privacy", "/nothing", "/other", "/constructor"])
       expect(pageFor(path, true)).toBeNull();
   });
 });

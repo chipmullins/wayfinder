@@ -77,6 +77,11 @@ export function Welcome() {
           <button className="button primary" disabled={submit.isPending}>
             {submit.isPending ? "One moment…" : creating ? "Create account" : "Sign in"}
           </button>
+          {creating && (
+            <small>
+              By creating an account you accept the <Link to="/privacy">privacy policy</Link>.
+            </small>
+          )}
           {!creating && (
             <small>
               Forgot your password?{" "}

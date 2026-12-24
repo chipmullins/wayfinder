@@ -21,6 +21,7 @@ import { Events } from "./pages/Events";
 import { GoalPage, Goals } from "./pages/Goals";
 import { MapPage } from "./pages/Map";
 import { PlanPage } from "./pages/Plan";
+import { Privacy } from "./pages/Privacy";
 import { Progress } from "./pages/Progress";
 import { ResetPassword } from "./pages/ResetPassword";
 import { RaidsDungeons } from "./pages/RaidsDungeons";
@@ -51,6 +52,7 @@ function Site() {
   const me = useMe();
   const { pathname } = useLocation();
   if (pathname === "/reset") return <ResetPassword />;
+  if (pathname === "/privacy") return <Privacy />;
   if (me.isPending)
     return (
       <main className="alone">
@@ -274,7 +276,7 @@ export const Footer = () => (
     </p>
     <p>
       Mistlog counts which pages get used, to see what's worth working on. It has no ads or outside trackers, and
-      doesn't share this with anyone.
+      doesn't share this with anyone. <Link to="/privacy">Privacy policy</Link>
     </p>
   </footer>
 );
