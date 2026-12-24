@@ -1,6 +1,7 @@
 import express from "express";
 import { accountData, publicData, publicLists } from "./data.js";
 import { sampleIcon } from "./icon.js";
+import { floors, sampleTile } from "./map.js";
 
 const key = (n: string) => `${n.repeat(8)}-AAAA-AAAA-AAAA-${"A".repeat(20)}-AAAA-AAAA-AAAA-${"A".repeat(12)}`;
 const ALL = [
@@ -38,7 +39,15 @@ export function createMockApi() {
   app.get("/file/:signature/:file", (req, res) => {
     res.type("png").send(sampleIcon(parseInt(req.params.file, 10)));
   });
+  app.get("/1/1/:zoom/:x/:file", (req, res) => {
+    if (req.params.x === "0") return void res.status(404).end();
+    res.type("jpg").send(sampleTile);
+  });
   app.get("/v2/guild/:id", (req, res) => void res.json({ id: req.params.id, name: "Dawnwatch", tag: "DAWN" }));
+  app.get("/v2/continents/1/floors/:floor", (req, res) => {
+    if (!floors[req.params.floor]) return void res.status(404).json({ text: "no such id" });
+    res.json(floors[req.params.floor]);
+  });
   app.use((req, res) => {
     const kind = req.path.replace("/v2/", "");
     if (publicLists[kind]) return void res.json(publicLists[kind]);

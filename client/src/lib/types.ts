@@ -369,3 +369,29 @@ export interface PriceWatch {
   current: number | null;
   reachedAt: string | null;
 }
+
+export type PlaceKind = "waypoint" | "landmark" | "vista" | "heart" | "hero" | "mastery" | "dungeon" | "raid";
+export type Point = [x: number, y: number];
+export interface MapPlace {
+  kind: PlaceKind;
+  name: string;
+  at: Point;
+  link?: string;
+}
+export interface Sector {
+  name: string;
+  at: Point;
+  outline: Point[];
+}
+export interface ZoneMap {
+  id: number;
+  name: string;
+  region: string;
+  levels: [min: number, max: number];
+  sectors: Sector[];
+  places: MapPlace[];
+}
+export interface WorldMapData {
+  icons: Partial<Record<PlaceKind, string>>;
+  maps: ZoneMap[];
+}

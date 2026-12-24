@@ -40,27 +40,29 @@ export function TrackEvent({ event }: { event: GameEvent }) {
   return <StarButton on={on} name={event.name} onToggle={() => void trackEvent(event.id, !on).catch(() => {})} />;
 }
 
-export function CopyWaypoint({ event }: { event: GameEvent }) {
+export const CopyWaypoint = ({ event }: { event: GameEvent }) =>
+  event.waypoint ? <CopyLink link={event.waypoint} label="Copy waypoint" /> : null;
+
+export function CopyLink({ link, label }: { link: string; label: string }) {
   const [state, setState] = useState<"idle" | "copied" | "failed">("idle");
   useEffect(() => {
     if (state !== "copied") return;
     const timer = setTimeout(() => setState("idle"), 2000);
     return () => clearTimeout(timer);
   }, [state]);
-  if (!event.waypoint) return null;
-  if (state === "failed") return <code>{event.waypoint}</code>;
+  if (state === "failed") return <code>{link}</code>;
   return (
     <button
       className="button small"
       title="Paste it in game chat, then click the link to see it on your map"
       onClick={() =>
-        navigator.clipboard.writeText(event.waypoint!).then(
+        navigator.clipboard.writeText(link).then(
           () => setState("copied"),
           () => setState("failed"),
         )
       }
     >
-      {state === "copied" ? "Copied" : "Copy waypoint"}
+      {state === "copied" ? "Copied" : label}
     </button>
   );
 }

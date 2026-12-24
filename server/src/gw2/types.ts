@@ -260,6 +260,29 @@ export interface Dungeon {
   id: string;
   paths: { id: string; type: string }[];
 }
+export interface GameFile {
+  id: string;
+  icon: string;
+}
+type Point = [number, number];
+export interface FloorMap {
+  name: string;
+  min_level: number;
+  max_level: number;
+  label_coord?: Point;
+  points_of_interest: Record<string, { name?: string; type: string; coord: Point; chat_link: string; icon?: string }>;
+  tasks: Record<string, { objective: string; coord: Point }>;
+  skill_challenges: { coord: Point }[];
+  mastery_points?: { coord: Point }[];
+  sectors: Record<string, { name?: string; coord: Point; bounds: Point[] }>;
+}
+export interface Floor {
+  regions: Record<string, { name: string; maps: Record<string, FloorMap> }>;
+}
+export interface MapInfo {
+  id: number;
+  type: string;
+}
 export interface Price {
   id: number;
   buys: { quantity: number; unit_price: number };

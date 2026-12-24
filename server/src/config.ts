@@ -14,6 +14,7 @@ const schema = z.object({
   // Only changed when running against the mock API.
   GW2_API_BASE: z.url().default("https://api.guildwars2.com"),
   GW2_RENDER_BASE: z.url().default("https://render.guildwars2.com"),
+  GW2_TILE_BASE: z.url().default("https://tiles.guildwars2.com"),
 });
 
 const parsed = schema.safeParse(process.env);

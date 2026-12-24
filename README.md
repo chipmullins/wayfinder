@@ -17,6 +17,7 @@ The screenshots use made-up data from the mock API.
 ## What it does
 
 - **Event timer** as a timeline or a list, in your local time. Star the events you care about, copy the waypoint, or get a browser alert a few minutes before they start, even with the tab closed.
+- **World map** of all the open-world maps up to Visions of Eternity, with waypoints, hearts, vistas and dungeon entrances. Events show up on it half an hour before they start.
 - **What should I do now?** Say how long you have and it plans the time around upcoming events, unfinished dailies and achievements you've nearly finished.
 - **Goals**: pick a legendary or any craftable item and see what you already own, what's missing and what it costs to finish.
 - **Dailies**: Wizard's Vault, world bosses and map chests, checked off from your account.
@@ -108,6 +109,8 @@ The tests wipe their database, so they only run against one whose name ends in `
 
 **Alerts.** Trades are checked every 10 minutes for players who turned those alerts on, and watched prices every 5 minutes. All alerts use web push, with the signing key derived from `API_KEY_ENCRYPTION_KEY`. Browsers only allow it over HTTPS or on localhost.
 
+**World map.** The map images are ArenaNet's own, from their [tile service](https://wiki.guildwars2.com/wiki/API:Tile_service). The server keeps a copy of each tile someone looks at and checks for a newer one after a month. Markers and area names come from the API. Its answer is 8 MB, so the server trims that down and keeps it for two weeks.
+
 **Event times.** The API doesn't have a schedule for these, so they're written out by hand in `server/src/events/schedule.ts` and checked against the [wiki](https://wiki.guildwars2.com/wiki/Event_timers). If a timer is off, that's the file to fix.
 
 ## Not done yet
@@ -117,4 +120,4 @@ The tests wipe their database, so they only run against one whose name ends in `
 
 ## Legal
 
-Non-commercial fan project, not affiliated with or endorsed by ArenaNet or NCSOFT. Guild Wars 2, its icons and its game content belong to ArenaNet, LLC, and so does the desert background (`client/src/assets/desert.webp`).
+Non-commercial fan project, not affiliated with or endorsed by ArenaNet or NCSOFT. Guild Wars 2, its icons and its game content belong to ArenaNet, LLC, and so do the world map and the desert background (`client/src/assets/desert.webp`).

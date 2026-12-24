@@ -7,6 +7,7 @@ import { warmUp } from "./gw2/gamedata.js";
 import { loadTradeable } from "./gw2/prices.js";
 import { startSyncLoop } from "./gw2/sync.js";
 import { db } from "./lib/db.js";
+import { worldMap } from "./views/map.js";
 
 const server = createApp().listen(config.PORT, (err) => {
   // Express 5 reports a busy port here instead of throwing.
@@ -19,6 +20,7 @@ const stopTrading = startTradingLoops();
 warmUp()
   .then(loadRecipes)
   .then(loadTradeable)
+  .then(worldMap)
   .catch((err) => console.warn("Couldn't load game data:", err.message));
 
 for (const signal of ["SIGINT", "SIGTERM"] as const) {

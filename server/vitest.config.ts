@@ -12,6 +12,7 @@ export default defineConfig({
       API_KEY_ENCRYPTION_KEY: Buffer.alloc(32, 7).toString("base64"),
       GW2_API_BASE: "http://127.0.0.1:4199",
       GW2_RENDER_BASE: "http://127.0.0.1:4199",
+      GW2_TILE_BASE: "http://127.0.0.1:4199",
       GW2_REQUESTS_PER_SECOND: "1000",
       ICON_CACHE_DIR: ".cache/test-icons",
     },

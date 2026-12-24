@@ -2547,6 +2547,180 @@ h2,
   font-variant-numeric: lining-nums;
 }
 
+/* World map */
+.map-tools fieldset {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3rem 1rem;
+  flex-basis: 100%;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.map-tools legend {
+  float: left;
+  padding: 0;
+  font-weight: 700;
+}
+.map-tools .check {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  min-height: 1.9rem;
+}
+.map-search {
+  position: relative;
+  flex: 1 1 16rem;
+}
+.map-search input {
+  width: 100%;
+}
+.map-search ul {
+  position: absolute;
+  z-index: 6;
+  top: calc(100% + 0.3rem);
+  left: 0;
+  right: 0;
+  max-height: 22rem;
+  overflow: auto;
+  padding: 0.3rem;
+  border: 1px solid var(--line-strong);
+  border-radius: 8px;
+  background: var(--card);
+  box-shadow: var(--shadow);
+}
+.map-search li.muted {
+  padding: 0.5rem 0.7rem;
+}
+.map-search li button {
+  display: grid;
+  width: 100%;
+  padding: 0.45rem 0.7rem;
+  border: 0;
+  border-radius: 6px;
+  background: none;
+  text-align: left;
+}
+.map-search li button:hover,
+.map-search li button:focus-visible {
+  background: var(--well);
+}
+.map-search small {
+  color: var(--ink-soft);
+}
+.map-card > p {
+  margin-top: 0.6rem;
+}
+.world-map {
+  position: relative;
+  height: clamp(28rem, calc(100vh - 11rem), 60rem);
+  overflow: hidden;
+  border-radius: 6px;
+  background: #061a22;
+}
+.world-map canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  cursor: grab;
+  touch-action: none;
+}
+.world-map canvas:active {
+  cursor: grabbing;
+}
+.world-map canvas:focus-visible {
+  outline: 3px solid var(--gold);
+  outline-offset: -3px;
+}
+.map-pins {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+.map-pins > div {
+  position: absolute;
+  top: 0;
+  left: 0;
+}
+/* The tip of the pin sits on the waypoint. */
+.map-event {
+  display: grid;
+  justify-items: center;
+  padding: 0;
+  border: 0;
+  background: none;
+  transform: translate(-50%, calc(-100% - 6px));
+  pointer-events: auto;
+}
+.map-event i {
+  grid-area: 1 / 1;
+  width: 2.3rem;
+  height: 2.3rem;
+  border: 2px solid var(--card);
+  border-radius: 50% 50% 50% 0;
+  background: linear-gradient(-45deg, rgb(var(--light-a)), rgb(var(--light-b)));
+  box-shadow: 0 3px 8px rgb(60 30 15 / 0.45);
+  transform: rotate(-45deg);
+}
+.map-event.active i {
+  background: linear-gradient(-45deg, var(--deep-a), var(--deep-b));
+}
+.map-event span {
+  z-index: 1;
+  grid-area: 1 / 1;
+  align-self: center;
+  padding: 0 0.2rem;
+  border-radius: 5px;
+  background: rgb(255 252 245 / 0.92);
+  color: var(--ink-strong);
+  font-size: 0.8rem;
+  font-weight: 800;
+  line-height: 1.25;
+}
+.map-event:hover,
+.map-event:focus-visible {
+  z-index: 1;
+}
+.map-chosen {
+  position: absolute;
+  z-index: 2;
+  bottom: 0.7rem;
+  left: 0.7rem;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.6rem 0.8rem;
+  width: min(23rem, calc(100% - 1.4rem));
+  padding: 0.8rem 1rem;
+  border: 1px solid #cfa95c;
+  border-radius: 10px;
+  background: var(--card);
+  box-shadow: var(--shadow);
+}
+.map-chosen > div {
+  flex-basis: 100%;
+}
+.map-zoom {
+  position: absolute;
+  top: 0.7rem;
+  right: 0.7rem;
+  display: grid;
+  gap: 0.35rem;
+}
+.map-zoom button {
+  width: 2.6rem;
+  height: 2.6rem;
+  border: 1px solid var(--line-strong);
+  border-radius: 8px;
+  background: var(--card);
+  font-size: 1.4rem;
+  font-weight: 700;
+  line-height: 1;
+}
+.map-zoom button:hover {
+  border-color: var(--gold);
+}
 @media (max-width: 64rem) {
   .with-panel {
     grid-template-columns: minmax(0, 1fr);

@@ -17,6 +17,7 @@ import { DailiesPage } from "./pages/Dailies";
 import { Dashboard } from "./pages/Dashboard";
 import { Events } from "./pages/Events";
 import { GoalPage, Goals } from "./pages/Goals";
+import { MapPage } from "./pages/Map";
 import { PlanPage } from "./pages/Plan";
 import { Progress } from "./pages/Progress";
 import { ResetPassword } from "./pages/ResetPassword";
@@ -56,6 +57,9 @@ export function App() {
       <Routes>
         <Route path="/events" element={<PublicShell />}>
           <Route index element={<Events />} />
+        </Route>
+        <Route path="/map" element={<PublicShell />}>
+          <Route index element={<MapPage />} />
         </Route>
         <Route path="*" element={<Welcome />} />
       </Routes>
@@ -102,6 +106,7 @@ function SignedIn({ user }: { user: User }) {
       <Routes>
         <Route element={selected ? <Shell /> : <PublicShell user={user} />}>
           <Route path="/events" element={<Events />} />
+          <Route path="/map" element={<MapPage />} />
           <Route path="/settings" element={<Settings user={user} accounts={accounts.data} />} />
           {user.isAdmin && (
             <>
@@ -140,6 +145,7 @@ const NAV = [
   ["/", "Dashboard"],
   ["/goals", "Goals"],
   ["/events", "Event timer"],
+  ["/map", "World map"],
   ["/dailies", "Dailies"],
   ["/weeklies", "Weeklies"],
   ["/characters", "Characters"],
@@ -236,7 +242,7 @@ export const Footer = () => (
   <footer className="footer">
     <p>
       Mistlog is a free fan project. It isn't affiliated with or endorsed by ArenaNet or NCSOFT. Guild Wars 2, its
-      icons, the desert background and all game content belong to ArenaNet, LLC.
+      icons, the world map, the desert background and all game content belong to ArenaNet, LLC.
     </p>
     <p>
       Event times follow the{" "}

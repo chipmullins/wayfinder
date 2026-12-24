@@ -21,6 +21,8 @@ interface Kinds {
   "commerce/prices": Gw2.Price;
   raids: Gw2.Raid;
   dungeons: Gw2.Dungeon;
+  files: Gw2.GameFile;
+  maps: Gw2.MapInfo;
 }
 export type GameDataKind = keyof Kinds;
 
@@ -118,6 +120,23 @@ export async function listIds(kind: string): Promise<string[]> {
 
 export async function lookupAll<K extends GameDataKind>(kind: K): Promise<Kinds[K][]> {
   return [...(await lookup(kind, await listIds(kind))).values()];
+}
+
+/** Keeps something we worked out ourselves. If it can't be rebuilt, the old copy still shows. */
+export async function remember<T>(id: string, build: () => Promise<T>): Promise<T> {
+  const row = await db.gameData.findUnique({ where: { kind_id: { kind: "built", id } } });
+  if (row?.data && Date.now() - row.fetchedAt.getTime() < 14 * DAY) return row.data as T;
+  try {
+    return await once(`built:${id}`, async () => {
+      const data = await build();
+      await save("built", [{ id, data }]);
+      return data;
+    });
+  } catch (err) {
+    if (!row?.data) throw err;
+    console.warn(`Couldn't rebuild ${id}: ${(err as Error).message}`);
+    return row.data as T;
+  }
 }
 
 /** Fetches the big shared lists up front, so the first player to sign in doesn't wait for them. */

@@ -171,6 +171,14 @@ export const publicData: Record<string, { id: number | string; [field: string]: 
   })),
 };
 
+publicData.files = ["waypoint", "poi", "vista", "heart_full", "heropoint", "dungeon", "raid_entrance"].map((name, i) => ({ id: `map_${name}`, icon: icon(901 + i) }));
+publicData.maps = [
+  { id: 15, type: "Public" },
+  { id: 23, type: "Public" },
+  { id: 1210, type: "Public" },
+  { id: 37, type: "Instance" },
+];
+
 export const publicLists: Record<string, string[]> = {
   worldbosses: ["admiral_taidha_covington", "claw_of_jormag", "drakkar", "fire_elemental", "great_jungle_wurm", "inquest_golem_mark_ii", "karka_queen", "megadestroyer", "modniir_ulgoth", "shadow_behemoth", "svanir_shaman_chief", "tequatl_the_sunless", "the_shatterer", "triple_trouble_wurm"],
   mapchests: ["auric_basin_heros_choice_chest", "crystal_oasis_heros_choice_chest", "domain_of_vabbi_heros_choice_chest", "dragons_stand_heros_choice_chest", "elon_riverlands_heros_choice_chest", "tangled_depths_heros_choice_chest", "the_desolation_heros_choice_chest", "verdant_brink_heros_choice_chest"],

@@ -8,12 +8,14 @@ import { ZodError } from "zod";
 import { loadSession, requireSameOrigin } from "./auth/sessions.js";
 import { config } from "./config.js";
 import { icons } from "./gw2/icons.js";
+import { tiles } from "./gw2/tiles.js";
 import { db } from "./lib/db.js";
 import { HttpError } from "./lib/errors.js";
 import { accounts } from "./routes/accounts.js";
 import { adminRoutes } from "./routes/admin.js";
 import { authRoutes } from "./routes/auth.js";
 import { alertRoutes } from "./routes/alerts.js";
+import { mapRoutes } from "./routes/map.js";
 import { achievementRoutes, eventRoutes } from "./routes/tracking.js";
 import { tradingPostRoutes } from "./routes/tradingpost.js";
 
@@ -29,6 +31,7 @@ export function createApp() {
     res.json({ ok: true });
   });
   app.use("/icons", icons);
+  app.use("/tiles", tiles);
 
   const api = express.Router();
   api.use((_req, res, next) => {
@@ -49,6 +52,7 @@ export function createApp() {
   api.use("/accounts", accounts);
   api.use("/admin", adminRoutes());
   api.use("/events", eventRoutes);
+  api.use("/map", mapRoutes);
   api.use("/achievements", achievementRoutes);
   api.use("/alerts", alertRoutes);
   api.use("/trading-post", tradingPostRoutes);

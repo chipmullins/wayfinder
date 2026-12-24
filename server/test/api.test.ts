@@ -416,3 +416,39 @@ describe("icons", () => {
       .expect(404);
   });
 });
+
+describe("world map", () => {
+  it("joins the floors and leaves out story copies", async () => {
+    const { body, headers } = await agent().get("/api/map").expect(200);
+    expect(body.maps.map((m: { name: string }) => m.name)).toEqual(["Queensdale", "Kessex Hills", "Crystal Oasis"]);
+    expect(body.icons.waypoint).toMatch(/^\/icons\//);
+    expect(headers["cache-control"]).toContain("public");
+    const { places } = body.maps[0] as { places: { kind: string; name: string }[] };
+    expect(places).toContainEqual(expect.objectContaining({ kind: "dungeon", name: "Caudecus's Manor" }));
+    expect(places).toContainEqual(expect.objectContaining({ kind: "heart", name: "Help the farmers" }));
+    expect(places.some((place) => place.name.startsWith("Mount"))).toBe(false);
+  });
+  it("keeps its own copy of the map images", async () => {
+    const tile = () => agent().get("/tiles/7/150/100.jpg");
+    expect((await tile().expect(200)).headers["content-type"]).toBe("image/jpeg");
+    const asked = () => mock.requests.filter((path) => path.startsWith("/1/1/")).length;
+    const before = asked();
+    await tile().expect(200);
+    expect(asked()).toBe(before);
+    await agent().get("/tiles/7/0/100.jpg").expect(404);
+    await agent().get("/tiles/7/0/100.jpg").expect(404);
+    expect(asked()).toBe(before + 1);
+    for (const outside of ["8/1/1", "7/320/1", "7/1/448", "7/-1/1", "7/1/x", "7/01/1"])
+      await agent().get(`/tiles/${outside}.jpg`).expect(404);
+    expect(asked()).toBe(before + 1);
+  });
+  it("keeps showing the saved map when the API is down", async () => {
+    const floor = "/v2/continents/1/floors/1";
+    mock.broken.add(floor);
+    await agent().get("/api/map").expect(200);
+    await db.gameData.updateMany({ where: { kind: "built" }, data: { fetchedAt: new Date(0) } });
+    expect((await agent().get("/api/map").expect(200)).body.maps).toHaveLength(3);
+    await db.gameData.deleteMany({ where: { kind: "built" } });
+    await agent().get("/api/map").expect(503);
+  });
+});

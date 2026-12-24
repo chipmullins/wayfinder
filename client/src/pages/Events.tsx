@@ -1,4 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
+import { Link } from "react-router-dom";
 import { useContext, useMemo, useState } from "react";
 import { ReminderSetting } from "../components/alerts";
 import { CopyWaypoint, EventRow, TrackEvent } from "../components/events";
@@ -134,12 +135,15 @@ function Timer({ schedule }: { schedule: EventSchedule }) {
   );
 }
 
+const ShowOnMap = ({ event }: { event: GameEvent }) =>
+  event.waypoint ? <Link to={`/map?event=${event.id}`}>Show on map</Link> : null;
+
 function Details({ event, now }: { event: GameEvent; now: number }) {
   const upcoming = occurrences([event], now, now + 24 * HOUR).filter((run) => run.start > now);
   return (
     <div className="event-details">
       <p>Next starts: {upcoming.map((run) => clock(run.start)).join(", ")}</p>
-      <WikiLink title={event.wiki}>Open on the wiki</WikiLink>
+      <ShowOnMap event={event} /> <WikiLink title={event.wiki}>Open on the wiki</WikiLink>
     </div>
   );
 }
@@ -227,6 +231,7 @@ function Timeline({ events, now, isDone }: { events: GameEvent[]; now: number; i
             </p>
           </div>
           <CopyWaypoint event={chosen} />
+          <ShowOnMap event={chosen} />
           <TrackEvent event={chosen} />
           <WikiLink title={chosen.wiki} />
           <button className="link" onClick={() => setChosen(null)}>
