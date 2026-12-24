@@ -2,7 +2,7 @@ import { useMutation } from "@tanstack/react-query";
 import { Image } from "expo-image";
 import { router } from "expo-router";
 import { useState } from "react";
-import { Linking, Platform, ScrollView, KeyboardAvoidingView, StyleSheet, View } from "react-native";
+import { Linking, ScrollView, KeyboardAvoidingView, StyleSheet, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import signature from "@assets/signature.png";
 import { Announcements } from "@/components/Announcements";
@@ -45,7 +45,7 @@ export default function Welcome() {
   return (
     <View style={{ flex: 1, backgroundColor: colors.paper }}>
       <Background />
-      <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === "ios" ? "padding" : undefined}>
+      <KeyboardAvoidingView style={{ flex: 1 }} behavior="padding">
         <ScrollView
           keyboardShouldPersistTaps="handled"
           contentContainerStyle={{ padding: 20, paddingTop: top + 34, paddingBottom: bottom + 24, gap: 18 }}

@@ -88,7 +88,7 @@ Admins can manage players. Super admins can also make other people admins, and m
 
 ### The phone app
 
-`mobile/` is an iPhone app with the same features, plus notifications. It's written in React Native with Expo and uses the same server. An Android version is next.
+`mobile/` is an app for iPhone and Android with the same features, plus notifications. It's written in React Native with Expo and uses the same server.
 
 ```sh
 cd mobile

@@ -1,6 +1,6 @@
 import type { BottomTabBarProps } from "expo-router/js-tabs";
 import type { ReactNode } from "react";
-import { Pressable, StyleSheet, View, useWindowDimensions } from "react-native";
+import { Platform, Pressable, StyleSheet, View, useWindowDimensions } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { colors } from "@/lib/theme";
 import { AccountIcon, EventsIcon, MapIcon, TodayIcon, TradeIcon } from "./icons";
@@ -19,8 +19,10 @@ const TABS: Record<string, [label: string, Icon: Draw]> = {
 export function TabBar({ state, emitter, navigateToTab }: BottomTabBarProps) {
   const { bottom } = useSafeAreaInsets();
   const { width } = useWindowDimensions();
+  // The iPhone's home bar can sit close to the labels. Android may have buttons there.
+  const space = Platform.OS === "ios" ? bottom - 10 : bottom;
   return (
-    <View style={[styles.bar, { paddingBottom: Math.max(bottom - 10, 8) }]} accessibilityRole="tablist">
+    <View style={[styles.bar, { paddingBottom: Math.max(space, 8) }]} accessibilityRole="tablist">
       <View style={styles.edge} pointerEvents="none">
         <TornEdge side="top" length={width + 24} />
       </View>

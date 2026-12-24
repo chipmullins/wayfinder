@@ -72,7 +72,7 @@ async function register() {
       endpoint = null;
       return setState("off");
     }
-    // A simulator has no address that Apple can deliver to.
+    // A simulator has no address that Apple or Google can deliver to.
     if (!Device.isDevice) return setState("unavailable");
     if (!(await Notifications.getPermissionsAsync()).granted) return setState("blocked");
     endpoint = await getEndpoint();

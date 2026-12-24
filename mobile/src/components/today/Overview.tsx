@@ -81,7 +81,7 @@ export function Overview() {
   );
 }
 
-/** Asked once, in our own words, before iOS shows its question. */
+/** Asked once, in our own words, before the phone shows its question. */
 function AlertQuestion() {
   if (usePrefs().alerts !== null) return null;
   return (

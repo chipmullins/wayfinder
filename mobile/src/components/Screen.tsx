@@ -1,6 +1,6 @@
 import { Image } from "expo-image";
 import { useContext, useState, type ReactElement, type ReactNode } from "react";
-import { FlatList, KeyboardAvoidingView, Platform, RefreshControl, ScrollView, StyleSheet, View } from "react-native";
+import { FlatList, KeyboardAvoidingView, RefreshControl, ScrollView, StyleSheet, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import desert from "@assets/desert.webp";
 import { SelectedAccount, queryClient, syncNow } from "@/lib/api";
@@ -43,7 +43,9 @@ function useRefresh(refresh?: () => Promise<unknown>) {
       setBusy(false);
     }
   };
-  return <RefreshControl refreshing={busy} onRefresh={() => void pull()} tintColor={colors.red} />;
+  return (
+    <RefreshControl refreshing={busy} onRefresh={() => void pull()} tintColor={colors.red} colors={[colors.red]} />
+  );
 }
 
 const Frame = ({ title, main, logo, note, right, back, children }: Props & { children: ReactNode }) => (
@@ -54,7 +56,7 @@ const Frame = ({ title, main, logo, note, right, back, children }: Props & { chi
     ) : (
       <SubHeader title={title} note={note} right={right} back={back} />
     )}
-    <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === "ios" ? "padding" : undefined}>
+    <KeyboardAvoidingView style={{ flex: 1 }} behavior="padding">
       {children}
     </KeyboardAvoidingView>
   </View>
