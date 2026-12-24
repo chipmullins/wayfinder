@@ -1,10 +1,8 @@
 # Mistlog
 
-A Guild Wars 2 companion site. You connect an API key and it pulls your characters, bags, bank, wallet, achievements and dailies into one place, so you don't have to log in just to check which character is holding that one stack of ecto.
+Mistlog is a companion site for Guild Wars 2, and a side project of mine. You connect an API key and it puts your characters, bags, bank, achievements and dailies in one place, so you don't have to log in just to check which character is holding that one stack of ecto.
 
-It also has an event timer for world bosses and map metas, which works without an account.
-
-This is a side project, still a work in progress.
+It's up at [mistlog.com](https://mistlog.com). The event timer and world map work without an account.
 
 ![Dashboard with upcoming events, Wizard's Vault progress and characters](docs/dashboard.webp)
 
@@ -12,32 +10,35 @@ This is a side project, still a work in progress.
 | -------------------------------------------------------------------------------------- | ------------------------------------------------------------ |
 | ![Timeline of world bosses and map metas, colored by expansion](docs/event-timer.webp) | ![An hour planned around events and dailies](docs/plan.webp) |
 
-The screenshots use made-up data from the mock API.
+The account in the screenshots is made up.
 
 ## What it does
 
-- **Event timer** as a timeline or a list, in your local time. Star the events you care about, copy the waypoint, or get a browser alert a few minutes before they start, even with the tab closed.
-- **World map** of all the open-world maps up to Visions of Eternity, with waypoints, hearts, vistas and dungeon entrances. Events show up on it half an hour before they start.
-- **What should I do now?** Say how long you have and it plans the time around upcoming events, unfinished dailies and achievements you've nearly finished.
-- **Goals**: pick a legendary or any craftable item and see what you already own, what's missing and what it costs to finish.
-- **Dailies**: Wizard's Vault, world bosses and map chests, checked off from your account.
-- **Raids and dungeons**: raid clears this week, which dungeon paths you ran each day, and how close you are to the next Dungeon Frequenter reward.
-- **Characters** with their gear, builds and bags, and a countdown to each one's next birthday gift.
-- **Bank, materials and wallet**, plus a search that tells you where an item is.
-- **Progress**: charts of your gold, achievement points and currencies, and what you earned each time you played.
-- **Account value**: what your coin and items are worth after fees, with suggestions on what to sell, salvage or keep.
-- **Trading Post**: open orders, whether you've been undercut or outbid, what's waiting for pickup and recent trades. Look up the price of anything, and get a browser alert when something sells, a buy order fills or an item reaches the price you're waiting for.
-- **Achievements**, including the ones you're closest to finishing.
+- **Event timer** for world bosses and map metas, with alerts for the ones you star.
+- **World map** with waypoints, hearts and vistas. Events show up on it half an hour before they start.
+- **What should I do now?** Tell it how long you have and it plans around events, dailies and achievements you've nearly finished.
+- **Goals**: pick a legendary and see what you already own, what's missing and what it'll cost.
+- **Trading Post**: your orders, whether you've been undercut, and alerts when something sells or hits the price you want.
+- **Account value**: what all your stuff is worth, and what to sell, salvage or keep.
+- **Progress**: charts over time, plus what you earned each time you played.
+- **Everything else**: gear and builds, bank, wallet, dailies, raids and dungeons, achievements, and a search for that thing you know you put somewhere.
 
-Most things link to their wiki page.
+There's a phone app too, in `mobile/`, for iPhone and Android. It has most of the same features and sends notifications.
 
-## Built with
+## How it's built
 
-React, Vite and TanStack Query on the front end. Express, Prisma and Postgres on the back end. TypeScript for both.
+TypeScript all the way through. The site is React and Vite, the server is Express with Prisma and Postgres, and the app is React Native with Expo.
 
-## Running it locally
+A few of the trickier parts:
 
-You need Node 22+ and Docker.
+- **The API only knows about right now.** There's no history, so the server saves a snapshot on every sync and builds the charts from those. Play sessions are worked out from how much your total play time went up between two syncs.
+- **It has rate limits.** One full sync is about 20 requests, so accounts refresh every 5 minutes while you're on the site and every 3 hours when you're not.
+- **It leaves things out.** Mystic Forge recipes and vendor prices come from the [wiki](https://wiki.guildwars2.com) instead. Event times aren't in there either, so those are written out by hand in `server/src/events/schedule.ts`.
+- **API keys need looking after.** They're encrypted with AES-256-GCM and never sent back to the browser. Passwords are hashed with Argon2id.
+
+## Running it yourself
+
+You need Node 22 or newer, and Docker for the database. The project used to be called Wayfinder, so you'll still see that name on the repo and the database.
 
 ```sh
 git clone https://github.com/chipmullins/wayfinder.git
@@ -46,20 +47,18 @@ npm install
 docker compose up -d
 ```
 
-Make a file called `.env` in the project folder:
-
-```sh
-DATABASE_URL=postgresql://wayfinder:wayfinder@localhost:5432/wayfinder
-API_KEY_ENCRYPTION_KEY=
-```
-
-`API_KEY_ENCRYPTION_KEY` encrypts the saved GW2 API keys. Generate one with:
+Make a key for encrypting the saved API keys:
 
 ```sh
 node -e "console.log(require('crypto').randomBytes(32).toString('base64'))"
 ```
 
-The other settings have defaults, listed in `server/src/config.ts`.
+Put it in a file called `.env` in the project folder. The database login below is just the local one from `docker-compose.yml`.
+
+```sh
+DATABASE_URL=postgresql://wayfinder:wayfinder@localhost:5432/wayfinder
+API_KEY_ENCRYPTION_KEY=your-key-here
+```
 
 Then:
 
@@ -68,72 +67,23 @@ npm run db:migrate
 npm run dev
 ```
 
-The site runs at http://localhost:5173. You can make an API key on your [ArenaNet account page](https://account.arena.net/applications).
+It runs at http://localhost:5173. You can make a GW2 API key on your [ArenaNet account page](https://account.arena.net/applications).
 
-No GW2 account handy? `npm run dev:mock` runs everything against a fake API and prints two keys you can connect with. Point it at a separate database, because the fake items get cached next to the real ones.
+No GW2 account? `npm run dev:mock` runs it against a fake API and prints two keys you can use. Give it its own database, so the fake items don't mix with real ones.
 
-If `db:migrate` can't sign in (P1000), another Postgres is probably using port 5432. Change the port in `docker-compose.yml` and `DATABASE_URL`.
-
-### Admin panel
-
-Sign up on the site, then make your account a super admin:
-
-```sh
-npm run admin grant-super you@example.com
-```
-
-Reload and **Admin** shows up in the menu, with sign-up numbers, sync problems, user management, page analytics, and announcements that everyone on the site and in the app will see. There's no email service yet, so forgotten passwords go through a one-time reset link you make there.
-
-Admins can manage players. Super admins can also make other people admins, and manage or delete those admins. Super admins themselves can only be added or removed with this command.
-
-### The phone app
-
-`mobile/` is an app for iPhone and Android with the same features, plus notifications. It's written in React Native with Expo and uses the same server.
-
-```sh
-cd mobile
-npm install
-npx expo start
-```
-
-It needs a [development build](https://docs.expo.dev/develop/development-builds/introduction/) on the phone, because Expo Go can't receive notifications. While developing it looks for the server on the same computer. For a real build, set `EXPO_PUBLIC_API_URL` to the server's address.
-
-### Tests
+For the tests, make a second database first. They wipe it on every run.
 
 ```sh
 docker compose exec postgres createdb -U wayfinder wayfinder_test
 npm test
 ```
 
-The tests wipe their database, so they only run against one whose name ends in `_test`.
+## Still on the list
 
-## Notes on how it works
-
-**Syncing.** The GW2 API allows roughly 300 requests a minute per IP, and a full account sync takes 22 or so. The server saves a snapshot of each account and refreshes it every 5 minutes while that person is using the site, and every 3 hours when they're not. After 90 days away it stops until they come back. Item and achievement data is cached for two weeks.
-
-**Prices.** Trading Post prices are cached for 5 minutes. Salvage estimates use the average results from the wiki's [salvage research](https://wiki.guildwars2.com/wiki/Category:Salvage_rates), in `server/src/views/salvage.ts`.
-
-**Goals.** The API leaves out Mystic Forge recipes and vendor prices, so those are collected from the [wiki](https://wiki.guildwars2.com) into `server/src/goals/wiki-recipes.json`. After a game update that adds legendaries, `npm run recipes:import -w server` refreshes the file.
-
-**Progress.** The API only knows how things are right now, so the charts start on the day you connect. Every sync updates that day's numbers, and there's always one in the last half hour before the daily reset.
-
-**Play sessions.** These come from the account's total play time. When it goes up between two syncs, whatever changed in between counts as that session. Half an hour away from the game starts a new one.
-
-**API keys.** The browser never gets your key back once you've saved it. Keys are encrypted with AES-256-GCM, and the encryption key lives in the environment, not the database. Lose that key and everyone has to reconnect. Passwords are hashed with Argon2id.
-
-**Analytics.** Pages report a fixed name, how long they were visible and which browser they're in, never an address, a search or a character name. Everything stays in the same database for 400 days, and there are no outside trackers.
-
-**Alerts.** Trades are checked every 10 minutes for players who turned those alerts on, and watched prices every 5 minutes. Browsers get them through web push, with the signing key derived from `API_KEY_ENCRYPTION_KEY`, which only works over HTTPS or on localhost. Phones get them through Expo's push service.
-
-**World map.** The map images are ArenaNet's own, from their [tile service](https://wiki.guildwars2.com/wiki/API:Tile_service). The server keeps a copy of each tile someone looks at and checks for a newer one after a month. Markers and area names come from the API. Its answer is 8 MB, so the server trims that down and keeps it for two weeks.
-
-**Event times.** The API doesn't have a schedule for these, so they're written out by hand in `server/src/events/schedule.ts` and checked against the [wiki](https://wiki.guildwars2.com/wiki/Event_timers). If a timer is off, that's the file to fix.
-
-## Not done yet
-
+- Getting the phone app into the App Store and Google Play
 - Password reset by email
 - Festival events in the timer
 
 ## Legal
 
-Non-commercial fan project, not affiliated with or endorsed by ArenaNet or NCSOFT. Guild Wars 2, its icons and its game content belong to ArenaNet, LLC, and so do the world map and the desert background (`desert.webp`).
+This is a free fan project. It isn't affiliated with or endorsed by ArenaNet or NCSOFT. Guild Wars 2, its icons and its game content belong to ArenaNet, LLC, and so do the world map and the desert background (`desert.webp`).
