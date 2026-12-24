@@ -77,7 +77,12 @@ export function Welcome() {
           <button className="button primary" disabled={submit.isPending}>
             {submit.isPending ? "One moment…" : creating ? "Create account" : "Sign in"}
           </button>
-          {!creating && <small>Forgot your password? Ask whoever runs this site for a reset link.</small>}
+          {!creating && (
+            <small>
+              Forgot your password?{" "}
+              <a href="mailto:support@glofly.app?subject=Mistlog%20password%20reset">Contact us here</a>.
+            </small>
+          )}
         </form>
         <Footer />
       </main>
