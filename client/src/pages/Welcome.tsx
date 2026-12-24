@@ -3,7 +3,7 @@ import { useState, type FormEvent } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { Footer } from "../App";
 import { Notice, Pills } from "../components/ui";
-import { Landscape, Logo } from "../components/Watercolor";
+import { Logo } from "../components/Logo";
 import { api, setMe } from "../lib/api";
 import type { User } from "../lib/types";
 
@@ -25,7 +25,6 @@ export function Welcome() {
   return (
     <div className="split">
       <section className="hero">
-        <Landscape />
         <Logo />
         <h1>Your whole Guild Wars 2 account, on one page.</h1>
         <p>See your characters, gear, bags, bank, wallet and achievements, and what's left to do today.</p>

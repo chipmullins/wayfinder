@@ -2,7 +2,7 @@ import { useMutation } from "@tanstack/react-query";
 import { useContext, useState, type FormEvent } from "react";
 import { Link, Navigate } from "react-router-dom";
 import { Notice } from "../components/ui";
-import { Landscape, Logo } from "../components/Watercolor";
+import { Logo } from "../components/Logo";
 import { SelectedAccount, api, queryClient } from "../lib/api";
 import type { Account } from "../lib/types";
 
@@ -43,7 +43,6 @@ export function Connect({ first }: { first: boolean }) {
   return (
     <div className="split">
       <section className="hero">
-        <Landscape />
         <Logo />
         <h1>Bring your characters in.</h1>
         <p>An API key lets Mistlog read your account. It can't change anything, and you can delete it at any time.</p>

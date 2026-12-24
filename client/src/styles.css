@@ -1,19 +1,20 @@
 :root {
-  --paper: #f6f0e4;
+  --paper: #eeb163;
   --card: #fffcf5;
-  --well: #f5eee0;
-  --line: #e4d8c2;
-  --line-strong: #cdbb9b;
-  --ink: #2b2620;
-  --ink-strong: #231e18;
-  --ink-soft: #645c50;
+  --well: #f8efdf;
+  --line: #ecdfc8;
+  --line-strong: #c9b291;
+  --ink: #33241c;
+  --ink-strong: #26150e;
+  --ink-soft: #6a564a;
   --red: #8e2a1e;
   --gold: #855a0c;
   --gold-wash: #f2e1bc;
   --blue: #35687e;
   --green: #1f7a3a;
   --violet: #6b41bd;
-  --shadow: 0 1px 2px rgb(80 60 30 / 0.06), 0 10px 28px -14px rgb(80 60 30 / 0.22);
+  --plum: #5e2433;
+  --shadow: 0 14px 26px -10px rgb(82 30 14 / 0.55);
 }
 
 *,
@@ -183,6 +184,20 @@ strong {
   }
 }
 
+/* The desert stays put while the page scrolls over it. A fixed layer, because iOS ignores fixed backgrounds.
+   The pale haze keeps the logo and page title clear of the sky. */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  height: 100lvh;
+  background:
+    linear-gradient(rgb(255 246 226 / 0.55), rgb(255 246 226 / 0) 45%),
+    var(--paper) url("./assets/desert.webp") 50% 60% / cover no-repeat;
+  pointer-events: none;
+}
+
 /* Shell */
 .page {
   position: relative;
@@ -191,28 +206,15 @@ strong {
   display: flex;
   flex-direction: column;
 }
-.wash {
-  position: absolute;
-  inset: 0 0 auto;
-  width: 100%;
-  height: 460px;
-  pointer-events: none;
-  mask-image: linear-gradient(#000 55%, transparent);
-}
-.top,
-.columns,
-.footer {
-  position: relative;
-}
 .top {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: 0.75rem 1.25rem;
-  --top-pad: 0.75rem;
+  position: relative;
+  --top-pad: 1rem;
   z-index: 5;
-  padding: var(--top-pad) 1.75rem;
-  border-bottom: 1px solid rgb(160 130 90 / 0.25);
+  padding: var(--top-pad) 1.75rem 0.5rem;
 }
 .top > a {
   text-decoration: none;
@@ -404,21 +406,21 @@ strong {
 .columns > nav {
   display: flex;
   flex-direction: column;
-  gap: 0.2rem;
+  align-self: start;
 }
 .columns > nav a {
-  padding: 0.65rem 0.9rem;
-  border-radius: 8px;
-  color: #4a4339;
+  padding: 0.58rem 0.8rem;
+  border-radius: 4px;
+  color: var(--ink);
   font-weight: 500;
   text-decoration: none;
 }
 .columns > nav a:hover {
-  background: rgb(242 225 188 / 0.45);
+  background: var(--well);
 }
 .columns > nav a.active {
-  background: var(--gold-wash);
-  color: #6e4a08;
+  background: var(--plum);
+  color: var(--card);
   font-weight: 700;
 }
 .columns > main,
@@ -429,37 +431,71 @@ strong {
   min-width: 0;
 }
 .footer {
-  padding: 1.25rem 1.75rem 2rem;
+  margin-top: 3rem;
+  padding: 1.75rem 1.75rem 2.5rem;
+  background: #4a1c28;
   font-size: 0.85rem;
-  color: var(--ink-soft);
+  color: #f6e3d0;
   text-align: center;
+}
+.footer a {
+  color: #f3cf8b;
 }
 .footer p {
   max-width: 75ch;
   margin-inline: auto;
 }
+/* The height leaves the pyramids in view between the title and the first card. */
 .page-title {
-  min-height: 4.4rem;
+  min-height: 11.5rem;
+}
+.page-title h1 {
+  font-size: clamp(2rem, 3.6vw, 2.9rem);
 }
 .page-title p {
-  color: #4a4339;
-}
-.brushstroke {
-  display: block;
-  max-width: 100%;
-  margin: 2px 0 4px -4px;
+  font-size: 1.06rem;
+  color: #3f2417;
 }
 
 /* Building blocks */
-.card {
-  padding: 1.25rem;
-  border: 1px solid var(--line);
-  border-radius: 12px;
+/* Every sheet of paper has a torn edge, painted red. The image sits half outside the box, and its red band
+   is about 3px wide, so the padding below makes up for the 8px border. */
+.card,
+.stats,
+.columns > nav,
+.split-form,
+/* Loose text gets a sheet too, so nothing has to be read against the painting. */
+.plan-tools,
+.event-tools,
+.browse > nav,
+.browse > .stack > .card-head,
+.day-table,
+main > p.muted,
+.stack > p.muted,
+main > a:not(.button) {
+  border: 8px solid transparent;
+  border-image: url("./assets/torn-paper.webp") 48 / 16px / 5px round;
+  background: var(--card) padding-box;
   box-shadow: var(--shadow);
+}
+.plan-tools,
+.event-tools,
+.browse > .stack > .card-head,
+.day-table,
+main > p.muted,
+.stack > p.muted {
+  padding: calc(0.8rem - 8px) calc(1.25rem - 8px);
+}
+.browse > .stack > .card-head {
+  margin-bottom: 0;
+}
+main > a:not(.button) {
+  align-self: flex-start;
+  padding: 0 0.5rem;
+}
+.card {
+  padding: calc(1.25rem - 8px);
   min-width: 0;
-  background:
-    radial-gradient(110% 70% at 0% 0%, rgb(200 85 61 / 0.08), transparent 55%),
-    radial-gradient(90% 70% at 100% 100%, rgb(106 159 181 / 0.1), transparent 60%), var(--card);
 }
 .card-head {
   display: flex;
@@ -468,6 +504,8 @@ strong {
   justify-content: space-between;
   gap: 0.6rem;
   margin-bottom: 0.9rem;
+  padding-bottom: 0.7rem;
+  border-bottom: 1px solid var(--line);
 }
 .card-head > a {
   font-weight: 700;
@@ -537,7 +575,7 @@ select {
   padding: 0 0.75rem;
   border: 1px solid var(--line-strong);
   border-radius: 8px;
-  background: #fbf6ea;
+  background: #fff;
 }
 ::placeholder {
   color: #746b5e;
@@ -558,9 +596,9 @@ select {
   font-weight: 700;
 }
 .pills button[aria-pressed="true"] {
-  background: var(--gold-wash);
-  color: #6e4a08;
-  border-color: #cfa95c;
+  background: var(--plum);
+  color: var(--card);
+  border-color: var(--plum);
 }
 .notice {
   padding: 0.7rem 1rem;
@@ -877,12 +915,12 @@ select {
 .stats {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.5rem 2.5rem;
-  padding: 0.25rem 0;
+  gap: 0.75rem 2.75rem;
+  padding: calc(1rem - 8px) calc(1.25rem - 8px);
 }
 .stats dt {
   font-size: 0.87rem;
-  color: #4a4339;
+  color: var(--ink-soft);
 }
 .stats dd {
   font:
@@ -1610,8 +1648,11 @@ button.event-name:hover strong {
   background: rgb(242 225 188 / 0.45);
 }
 .browse > nav a[aria-current] {
-  background: var(--gold-wash);
-  color: #6e4a08;
+  background: var(--plum);
+  color: var(--card);
+}
+.browse > nav a[aria-current] small {
+  color: inherit;
 }
 .browse > nav a small {
   margin-left: auto;
@@ -2118,26 +2159,14 @@ span.twist {
   min-height: 100vh;
 }
 .hero {
-  position: relative;
-  isolation: isolate;
-  overflow: hidden;
   display: flex;
   flex-direction: column;
   align-items: flex-start;
   gap: 1.5rem;
   padding: 4rem 4.5rem;
-  background: #fbf6ea;
-  border-right: 1px solid var(--line);
-}
-.landscape {
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  width: 100%;
-  height: 100%;
 }
 .hero h1 {
-  max-width: 15ch;
+  max-width: 13ch;
   margin-top: 2rem;
   font-size: clamp(2rem, 4.4vw, 3.25rem);
   line-height: 1.12;
@@ -2145,13 +2174,16 @@ span.twist {
 .hero p {
   max-width: 46ch;
   font-size: 1.05rem;
+  color: #3f2417;
 }
 .split-form {
   display: flex;
   flex-direction: column;
   justify-content: center;
   gap: 1.2rem;
-  padding: 3rem clamp(1.25rem, 5vw, 4.5rem);
+  align-self: center;
+  margin: 2rem;
+  padding: 1.75rem;
 }
 .split-form h2 {
   font-size: 1.5rem;
@@ -2161,8 +2193,14 @@ span.twist {
   padding-left: 1.2rem;
 }
 .split-form .footer {
+  margin: 0;
   padding: 1rem 0 0;
+  background: none;
+  color: var(--ink-soft);
   text-align: left;
+}
+.split-form .footer a {
+  color: var(--gold);
 }
 .form {
   display: grid;
@@ -2405,7 +2443,21 @@ h2,
 @media (max-width: 52rem) {
   .columns {
     grid-template-columns: minmax(0, 1fr);
-    padding: 1rem 1rem 2.5rem;
+    padding: 5.5rem 1rem 2.5rem;
+  }
+  .columns.single {
+    padding-top: 2rem;
+  }
+  .page-title {
+    min-height: 0;
+    padding: calc(1rem - 8px) calc(1.25rem - 8px);
+    border: 8px solid transparent;
+    border-image: url("./assets/torn-paper.webp") 48 / 16px / 5px round;
+    background: var(--card) padding-box;
+    box-shadow: var(--shadow);
+  }
+  .page-title h1 {
+    font-size: 1.8rem;
   }
   .top {
     --top-pad: 0.7rem;
@@ -2441,8 +2493,7 @@ h2,
   .columns > nav {
     flex-direction: row;
     overflow-x: auto;
-    margin-inline: -1rem;
-    padding: 0 1rem 0.4rem;
+    padding: 0;
   }
   .columns > nav a {
     white-space: nowrap;
@@ -2453,14 +2504,13 @@ h2,
   .hero {
     padding: 1.75rem 1.25rem 2.5rem;
     gap: 1rem;
-    border-right: 0;
   }
   .hero h1 {
     margin-top: 0.5rem;
   }
   .split-form {
-    justify-content: start;
-    padding-block: 2rem;
+    margin: 0 1rem 1.5rem;
+    padding: 1.25rem;
   }
   .event-row {
     grid-template-columns: 4.2rem minmax(0, 1fr) auto;

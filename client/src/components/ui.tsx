@@ -5,7 +5,7 @@ import { number, percent, wikiUrl } from "../lib/format";
 import { serverNow } from "../lib/api";
 import type { Ability, Currency, Item, Stack } from "../lib/types";
 import { AbilityCard, ItemCard, hoverCard } from "./HoverCard";
-import { Brushstroke, Loading } from "./Watercolor";
+import { Loading } from "./Logo";
 
 export function useNow(every = 1000): number {
   const [now, setNow] = useState(serverNow);
@@ -41,7 +41,6 @@ export function PageTitle({ children, note }: { children: ReactNode; note?: Reac
   return (
     <header className="page-title">
       <h1>{children}</h1>
-      <Brushstroke />
       {note && <p>{note}</p>}
     </header>
   );

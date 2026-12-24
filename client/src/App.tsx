@@ -4,7 +4,7 @@ import { Reminders } from "./components/events";
 import { HoverCardLayer } from "./components/HoverCard";
 import { AccountMenu, ResetClock } from "./components/TopBar";
 import { ErrorBoundary, Notice } from "./components/ui";
-import { Loading, Logo, Wash } from "./components/Watercolor";
+import { Loading, Logo } from "./components/Logo";
 import { SelectedAccount, useAccounts, useMe, useSelected } from "./lib/api";
 import type { User } from "./lib/types";
 import { Admin } from "./pages/Admin";
@@ -158,7 +158,6 @@ function Shell() {
   }, [pathname]);
   return (
     <div className="page">
-      <Wash />
       <header className="top">
         <Link to="/" aria-label="Mistlog for Guild Wars 2, dashboard">
           <Logo />
@@ -201,7 +200,6 @@ function Shell() {
 function PublicShell({ user }: { user?: User }) {
   return (
     <div className="page">
-      <Wash />
       <header className="top">
         <Link to="/" aria-label="Mistlog for Guild Wars 2, home">
           <Logo />
@@ -233,8 +231,8 @@ function PublicShell({ user }: { user?: User }) {
 export const Footer = () => (
   <footer className="footer">
     <p>
-      Mistlog is a free fan project. It isn't affiliated with or endorsed by ArenaNet or NCSOFT. Guild Wars 2, its icons
-      and all game content belong to ArenaNet, LLC.
+      Mistlog is a free fan project. It isn't affiliated with or endorsed by ArenaNet or NCSOFT. Guild Wars 2, its
+      icons, the desert background and all game content belong to ArenaNet, LLC.
     </p>
     <p>
       Event times follow the{" "}

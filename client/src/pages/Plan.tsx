@@ -2,7 +2,7 @@ import { useMemo, useState } from "react";
 import { CopyWaypoint } from "../components/events";
 import { stepTime, usePlanData } from "../components/plan";
 import { Bar, Card, Notice, PageTitle, Pills, WikiLink, useNow } from "../components/ui";
-import { Loading } from "../components/Watercolor";
+import { Loading } from "../components/Logo";
 import { serverNow } from "../lib/api";
 import { clock, countdown } from "../lib/format";
 import { PLAN_LENGTHS, makePlan, type PlanLength, type Step } from "../lib/plan";

@@ -2,7 +2,7 @@ import { useMutation } from "@tanstack/react-query";
 import { useState, type FormEvent } from "react";
 import { Link } from "react-router-dom";
 import { Notice, PageTitle } from "../components/ui";
-import { Logo, Wash } from "../components/Watercolor";
+import { Logo } from "../components/Logo";
 import { api, setMe } from "../lib/api";
 
 export function ResetPassword() {
@@ -21,7 +21,6 @@ export function ResetPassword() {
   };
   return (
     <div className="page">
-      <Wash />
       <main className="alone card">
         <Logo />
         <PageTitle>Choose a new password</PageTitle>

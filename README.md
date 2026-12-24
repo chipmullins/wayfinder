@@ -117,4 +117,4 @@ The tests wipe their database, so they only run against one whose name ends in `
 
 ## Legal
 
-Non-commercial fan project, not affiliated with or endorsed by ArenaNet or NCSOFT. Guild Wars 2 and its icons and game content belong to ArenaNet, LLC.
+Non-commercial fan project, not affiliated with or endorsed by ArenaNet or NCSOFT. Guild Wars 2, its icons and its game content belong to ArenaNet, LLC, and so does the desert background (`client/src/assets/desert.webp`).
