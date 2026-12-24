@@ -1,4 +1,5 @@
 import { startAlertLoop } from "./alerts/alerts.js";
+import { startReminderLoop } from "./alerts/reminders.js";
 import { startTradingLoops } from "./alerts/watches.js";
 import { createApp } from "./app.js";
 import { config } from "./config.js";
@@ -17,6 +18,7 @@ const server = createApp().listen(config.PORT, (err) => {
 const stopSync = startSyncLoop();
 const stopAlerts = startAlertLoop();
 const stopTrading = startTradingLoops();
+const stopReminders = startReminderLoop();
 warmUp()
   .then(loadRecipes)
   .then(loadTradeable)
@@ -28,6 +30,7 @@ for (const signal of ["SIGINT", "SIGTERM"] as const) {
     stopSync();
     stopAlerts();
     stopTrading();
+    stopReminders();
     server.close(() => void db.$disconnect().then(() => process.exit(0)));
   });
 }

@@ -52,8 +52,8 @@ export function authRoutes() {
     const passwordHash = await hashPassword(password);
     try {
       const user = await db.user.create({ data: { ...details, passwordHash } });
-      await startSession(res, user.id);
-      res.status(201).json({ user: publicUser(user) });
+      const session = await startSession(req, res, user.id);
+      res.status(201).json({ user: publicUser(user), ...session });
     } catch (err) {
       if (err instanceof Prisma.PrismaClientKnownRequestError && err.code === "P2002") {
         throw new HttpError(409, "That email already has an account. Try signing in.");
@@ -70,8 +70,8 @@ export function authRoutes() {
     }
     if (user.suspendedAt) throw new HttpError(403, "This account has been suspended.");
     await db.user.update({ where: { id: user.id }, data: { lastSeenAt: new Date() } });
-    await startSession(res, user.id);
-    res.json({ user: publicUser(user) });
+    const session = await startSession(req, res, user.id);
+    res.json({ user: publicUser(user), ...session });
   });
 
   auth.post("/signout", async (req, res) => {

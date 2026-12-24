@@ -25,6 +25,7 @@ model User {
   trackedEvents       TrackedEvent[]
   trackedAchievements TrackedAchievement[]
   priceWatches        PriceWatch[]
+  sentAlerts          SentAlert[]
 }
 
 /// The id is a SHA-256 of the cookie token, so a leaked table can't be used to sign in.
@@ -207,12 +208,31 @@ model PriceWatch {
   @@unique([userId, itemId, side])
 }
 
-/// A browser that gets alerts. It belongs to a session, so signing out stops them.
+/// Alerts from the last month, for the list in the phone app. The tag keeps one from being sent twice.
+model SentAlert {
+  id       String    @id @default(uuid()) @db.Uuid
+  userId   String    @db.Uuid
+  tag      String
+  topic    String
+  title    String
+  body     String
+  url      String
+  waypoint String?
+  sentAt   DateTime  @default(now())
+  readAt   DateTime?
+  user     User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, tag])
+  @@index([sentAt])
+}
+
+/// A browser or phone that gets alerts. It belongs to a session, so signing out stops them.
 model PushDevice {
   endpoint    String   @id
   sessionId   String
-  p256dh      String
-  auth        String
+  /// Only browsers have these two keys.
+  p256dh      String?
+  auth        String?
   /// How long before starred events to send an alert. Null means never.
   leadMinutes Int?
   /// What else to send alerts about, such as trades.

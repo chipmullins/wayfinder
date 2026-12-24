@@ -49,6 +49,21 @@ export function vaultView(vault: Vault | undefined, current: boolean) {
   };
 }
 
+/** How far along the daily or weekly Wizard's Vault bonus is. After a reset, everything is still to do. */
+export function vaultProgress(snapshots: Snapshots, kind: "daily" | "weekly", now = Date.now()) {
+  const [name, reset] =
+    kind === "daily"
+      ? (["vaultDaily", lastDailyReset(now)] as const)
+      : (["vaultWeekly", lastWeeklyReset(now)] as const);
+  const vault = snapshots.get(name);
+  const needed = vault?.meta_progress_complete;
+  if (!needed) return null;
+  const lastPlayed = Date.parse(snapshots.get("account")?.last_modified ?? "") || Infinity;
+  const current = snapshots.fetchedAt(name) >= reset && lastPlayed >= reset;
+  const done = current ? Math.min(vault.meta_progress_current ?? 0, needed) : 0;
+  return { done, needed, finished: done >= needed };
+}
+
 export async function dailies(snapshots: Snapshots) {
   const lastPlayed = Date.parse(snapshots.get("account")?.last_modified ?? "") || Infinity;
   const isCurrent = (kind: SnapshotKind, reset: number) => snapshots.fetchedAt(kind) >= reset && lastPlayed >= reset;

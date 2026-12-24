@@ -7,7 +7,10 @@ import { HttpError } from "../lib/errors.js";
 
 // Browsers only accept the __Host- prefix over https.
 const COOKIE = config.isProduction ? "__Host-wayfinder" : "wayfinder";
-const LIFETIME = 30 * 86_400_000;
+const DAY = 86_400_000;
+const LIFETIME = 30 * DAY;
+// The phone app stays signed in for as long as it's opened now and then.
+const APP_LIFETIME = 180 * DAY;
 const SEEN_INTERVAL = 60_000;
 
 declare global {
@@ -20,6 +23,12 @@ declare global {
 }
 
 export const hashToken = (token: string) => createHash("sha256").update(token).digest("hex");
+
+/**
+ * The phone app keeps its token itself and never uses cookies. A website can't pretend to be the app,
+ * because browsers ask permission before sending this header to another site, and we never give it.
+ */
+const isApp = (req: Request) => req.headers["x-mistlog-app"] !== undefined;
 
 const cookieOptions = {
   httpOnly: true,
@@ -36,12 +45,24 @@ function readCookie(req: Request): string | undefined {
   return undefined;
 }
 
-export async function startSession(res: Response, userId: string): Promise<void> {
+function readToken(req: Request): string | undefined {
+  if (!isApp(req)) return readCookie(req);
+  return req.headers.authorization?.match(/^Bearer ([\w-]+)$/)?.[1];
+}
+
+/** Signs a player in. The app gets its token back, and browsers get a cookie. */
+export async function startSession(req: Request, res: Response, userId: string): Promise<{ token?: string }> {
   const token = randomBytes(32).toString("base64url");
   await db.session.create({
-    data: { id: hashToken(token), userId, expiresAt: new Date(Date.now() + LIFETIME) },
+    data: {
+      id: hashToken(token),
+      userId,
+      expiresAt: new Date(Date.now() + (isApp(req) ? APP_LIFETIME : LIFETIME)),
+    },
   });
+  if (isApp(req)) return { token };
   res.cookie(COOKIE, token, { ...cookieOptions, maxAge: LIFETIME });
+  return {};
 }
 
 export async function endSession(req: Request, res: Response): Promise<void> {
@@ -50,7 +71,7 @@ export async function endSession(req: Request, res: Response): Promise<void> {
 }
 
 export async function loadSession(req: Request, _res: Response, next: NextFunction) {
-  const token = readCookie(req);
+  const token = readToken(req);
   if (!token) return next();
   const session = await db.session.findUnique({
     where: { id: hashToken(token) },
@@ -61,6 +82,10 @@ export async function loadSession(req: Request, _res: Response, next: NextFuncti
     req.sessionId = session.id;
     if (Date.now() - session.user.lastSeenAt.getTime() > SEEN_INTERVAL) {
       await db.user.updateMany({ where: { id: session.userId }, data: { lastSeenAt: new Date() } });
+    }
+    if (isApp(req) && session.expiresAt.getTime() < Date.now() + APP_LIFETIME - DAY) {
+      const expiresAt = new Date(Date.now() + APP_LIFETIME);
+      await db.session.updateMany({ where: { id: session.id }, data: { expiresAt } });
     }
   }
   next();
@@ -79,7 +104,7 @@ export function requireAdmin(req: Request, _res: Response, next: NextFunction) {
 
 /** Blocks other sites from making changes with a player's cookie. */
 export function requireSameOrigin(req: Request, _res: Response, next: NextFunction) {
-  if (["GET", "HEAD", "OPTIONS"].includes(req.method)) return next();
+  if (["GET", "HEAD", "OPTIONS"].includes(req.method) || isApp(req)) return next();
   if (req.headers.origin !== new URL(config.APP_ORIGIN).origin) {
     throw new HttpError(403, "This request came from an unexpected address.");
   }

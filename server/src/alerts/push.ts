@@ -1,6 +1,7 @@
 import { createECDH, hkdfSync } from "node:crypto";
 import { sendNotification } from "web-push";
 import { config } from "../config.js";
+import { isPhone, pushToPhone } from "./phones.js";
 
 export interface Alert {
   title: string;
@@ -8,11 +9,12 @@ export interface Alert {
   tag: string;
   url: string;
   expires: number;
+  waypoint?: string;
 }
 export interface Device {
   endpoint: string;
-  p256dh: string;
-  auth: string;
+  p256dh: string | null;
+  auth: string | null;
 }
 
 /**
@@ -45,8 +47,10 @@ export function isPushService(endpoint: string): boolean {
   return url.protocol === "https:" && !url.port && !url.username && PUSH_HOSTS.some((host) => host.test(url.hostname));
 }
 
-/** Returns false when the browser has cancelled its subscription, so it can be forgotten. */
+/** Returns false when the browser or phone no longer takes alerts, so it can be forgotten. */
 export async function push(device: Device, alert: Alert): Promise<boolean> {
+  if (isPhone(device.endpoint)) return pushToPhone(device.endpoint, alert);
+  if (!device.p256dh || !device.auth) return false;
   try {
     await sendNotification(
       { endpoint: device.endpoint, keys: { p256dh: device.p256dh, auth: device.auth } },

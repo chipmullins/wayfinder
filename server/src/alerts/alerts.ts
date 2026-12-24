@@ -10,8 +10,8 @@ const CHECK_EVERY = 10_000;
 const CATCH_UP = 2 * MINUTE;
 
 export const LEADS = [5, 10, 15] as const;
-/** What a browser can ask for besides starred events: finished trades, and watched prices. */
-export const TOPICS = ["trades", "prices"] as const;
+/** What a device can ask for besides starred events: finished trades, watched prices, reminders and news about Mistlog. */
+export const TOPICS = ["trades", "prices", "daily", "weekly", "birthdays", "news"] as const;
 export type Topic = (typeof TOPICS)[number];
 
 export function startsBetween(list: GameEvent[], after: number, until: number) {
@@ -34,6 +34,7 @@ export const alertFor = (event: GameEvent, start: number, lead: number): Alert =
   tag: `${event.id}-${start}`,
   url: "/events",
   expires: start + event.minutes * MINUTE,
+  waypoint: event.waypoint,
 });
 
 export async function sendTo(device: Device, alert: Alert) {
@@ -44,8 +45,34 @@ export async function sendTo(device: Device, alert: Alert) {
   }
 }
 
-/** Sends an alert to every browser where this player asked for the topic. */
+const record = (userId: string, topic: Topic | "events", { tag, title, body, url, waypoint }: Alert) => ({
+  userId,
+  tag,
+  topic,
+  title,
+  body,
+  url,
+  waypoint,
+});
+
+/** Sends an alert everywhere this player asked for the topic, and adds it to their list. */
 export async function alertUser(userId: string, topic: Topic, alert: Alert) {
+  const entry = record(userId, topic, alert);
+  await db.sentAlert.upsert({
+    where: { userId_tag: { userId, tag: alert.tag } },
+    create: entry,
+    update: { ...entry, sentAt: new Date(), readAt: null },
+  });
+  await sendToAll(userId, topic, alert);
+}
+
+/** Like alertUser, but does nothing if the player already got an alert with this tag. */
+export async function alertOnce(userId: string, topic: Topic, alert: Alert) {
+  const { count } = await db.sentAlert.createMany({ data: record(userId, topic, alert), skipDuplicates: true });
+  if (count) await sendToAll(userId, topic, alert);
+}
+
+async function sendToAll(userId: string, topic: Topic, alert: Alert) {
   const devices = await db.pushDevice.findMany({
     where: { topics: { has: topic }, session: { userId, expiresAt: { gt: new Date() } } },
   });
@@ -65,16 +92,19 @@ export async function sendDue(since: number, now: number) {
           user: { trackedEvents: { some: { eventId: { in: due.map((run) => run.event.id) } } } },
         },
       },
-      include: { session: { select: { user: { select: { trackedEvents: true } } } } },
+      include: { session: { select: { userId: true, user: { select: { trackedEvents: true } } } } },
     });
-    await Promise.all(
-      devices.flatMap((device) => {
-        const starred = new Set(device.session.user.trackedEvents.map((row) => row.eventId));
-        return due
-          .filter((run) => starred.has(run.event.id))
-          .map((run) => sendTo(device, alertFor(run.event, run.start, lead)));
-      }),
-    );
+    const alerts = devices.flatMap((device) => {
+      const starred = new Set(device.session.user.trackedEvents.map((row) => row.eventId));
+      return due
+        .filter((run) => starred.has(run.event.id))
+        .map((run) => ({ device, alert: alertFor(run.event, run.start, lead) }));
+    });
+    await db.sentAlert.createMany({
+      data: alerts.map(({ device, alert }) => record(device.session.userId, "events", alert)),
+      skipDuplicates: true,
+    });
+    await Promise.all(alerts.map(({ device, alert }) => sendTo(device, alert)));
   }
 }
 
