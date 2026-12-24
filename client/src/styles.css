@@ -210,13 +210,17 @@ body::before {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 0.75rem 1.25rem;
+  gap: 0.75rem 1.75rem;
   position: relative;
   --top-pad: 1rem;
   z-index: 5;
+  width: 100%;
+  max-width: 96rem;
+  margin: 0 auto;
   padding: var(--top-pad) 1.75rem 0.5rem;
 }
 .top > a {
+  min-width: 12.5rem;
   text-decoration: none;
 }
 .logo {
@@ -238,7 +242,6 @@ body::before {
 }
 .search {
   flex: 1 1 15rem;
-  max-width: 28rem;
 }
 .search input {
   width: 100%;
@@ -444,10 +447,6 @@ body::before {
 .footer p {
   max-width: 75ch;
   margin-inline: auto;
-}
-/* The height leaves the pyramids in view between the title and the first card. */
-.page-title {
-  min-height: 11.5rem;
 }
 .page-title h1 {
   font-size: clamp(2rem, 3.6vw, 2.9rem);
@@ -2443,13 +2442,12 @@ h2,
 @media (max-width: 52rem) {
   .columns {
     grid-template-columns: minmax(0, 1fr);
-    padding: 5.5rem 1rem 2.5rem;
+    padding: 0.75rem 1rem 2.5rem;
   }
   .columns.single {
     padding-top: 2rem;
   }
   .page-title {
-    min-height: 0;
     padding: calc(1rem - 8px) calc(1.25rem - 8px);
     border: 8px solid transparent;
     border-image: url("./assets/torn-paper.webp") 48 / 16px / 5px round;
@@ -2463,6 +2461,9 @@ h2,
     --top-pad: 0.7rem;
     column-gap: 0.5rem;
     padding: var(--top-pad) 1rem;
+  }
+  .top > a {
+    min-width: 0;
   }
   .top-status {
     gap: 0.5rem;
@@ -2488,7 +2489,6 @@ h2,
   .search {
     order: 3;
     flex-basis: 100%;
-    max-width: none;
   }
   .columns > nav {
     flex-direction: row;
