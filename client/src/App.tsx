@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState, type FormEvent } from "react";
 import { Link, NavLink, Navigate, Outlet, Route, Routes, useLocation, useNavigate } from "react-router-dom";
 import { Reminders } from "./components/events";
 import { HoverCardLayer } from "./components/HoverCard";
-import { AccountMenu, ResetClock } from "./components/TopBar";
+import { AccountMenu, ResetClock, SettingsLink } from "./components/TopBar";
 import { ErrorBoundary, Notice } from "./components/ui";
 import { Loading, Logo } from "./components/Logo";
 import { SelectedAccount, useAccounts, useMe, useSelected } from "./lib/api";
@@ -136,7 +136,6 @@ function SignedIn({ user }: { user: User }) {
 
 const NAV = [
   ["/", "Dashboard"],
-  ["/plan", "What now?"],
   ["/goals", "Goals"],
   ["/events", "Event timer"],
   ["/dailies", "Dailies"],
@@ -167,15 +166,21 @@ function Shell() {
           <ResetClock />
           <AccountMenu />
         </div>
+        <SettingsLink />
       </header>
       <div className="columns">
         <nav aria-label="Main">
           {NAV.map(([to, label]) => (
-            <NavLink key={to} to={to} end={to === "/"}>
+            <NavLink
+              key={to}
+              to={to}
+              end={to === "/"}
+              // The planner opens from the dashboard, so it counts as part of it
+              className={to === "/" && pathname === "/plan" ? "active" : undefined}
+            >
               {label}
             </NavLink>
           ))}
-          <NavLink to="/settings">Settings</NavLink>
           {user.isAdmin && <NavLink to="/admin">Admin</NavLink>}
         </nav>
         <main>

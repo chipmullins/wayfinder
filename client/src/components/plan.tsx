@@ -4,7 +4,8 @@ import { useEvents, usePlayerData } from "../lib/api";
 import { clock } from "../lib/format";
 import { makePlan, type Step } from "../lib/plan";
 import type { Achievement, Dailies } from "../lib/types";
-import { Card, useNow } from "./ui";
+import { Loading } from "./Logo";
+import { Card, Notice, useNow } from "./ui";
 
 type AchievementList = { achievements: Achievement[] };
 
@@ -33,16 +34,21 @@ const NONE: ReadonlySet<string> = new Set();
 export const stepTime = (step: Step) => (step.event ? clock(step.start) : `~${step.minutes} min`);
 
 export function PlanTeaser() {
-  const { data } = usePlanData();
+  const { data, failed } = usePlanData();
   const now = useNow(60_000);
   const steps = useMemo(
     () => data && makePlan({ ...data, now, minutes: 30, pvp: false, wvw: false, skipped: NONE }).slice(0, 3),
     [data, now],
   );
-  if (!steps) return null;
   return (
     <Card title="Got half an hour?" aside={<Link to="/plan">Plan my time</Link>}>
-      {steps.length ? (
+      {!steps ? (
+        failed ? (
+          <Notice tone="error">{failed.error!.message}</Notice>
+        ) : (
+          <Loading />
+        )
+      ) : steps.length ? (
         <ol className="teaser">
           {steps.map((step) => (
             <li key={step.id}>

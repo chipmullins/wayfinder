@@ -1,6 +1,6 @@
 import { useMutation } from "@tanstack/react-query";
 import { useEffect, useRef, useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, NavLink } from "react-router-dom";
 import { api, queryClient, serverNow, useSelected } from "../lib/api";
 import { ago, roughly } from "../lib/format";
 import { useTopBarStyle } from "../lib/topbar";
@@ -137,3 +137,17 @@ export function AccountMenu() {
     </div>
   );
 }
+
+export const SettingsLink = () => (
+  <NavLink className="settings-link" to="/settings" aria-label="Settings" title="Settings">
+    <svg viewBox="0 0 24 24" aria-hidden="true">
+      <path
+        d="M9.8 4.2L10.1 1.2L13.9 1.2L14.2 4.2L16 5L18.4 3L21 5.6L19 8L19.8 9.8L22.8 10.1L22.8 13.9L19.8 14.2L19 16L21 18.4L18.4 21L16 19L14.2 19.8L13.9 22.8L10.1 22.8L9.8 19.8L8 19L5.6 21L3 18.4L5 16L4.2 14.2L1.2 13.9L1.2 10.1L4.2 9.8L5 8L3 5.6L5.6 3L8 5ZM12 8.4a3.6 3.6 0 1 0 0 7.2a3.6 3.6 0 1 0 0-7.2Z"
+        fill="currentColor"
+        fillRule="evenodd"
+        stroke="currentColor"
+        strokeLinejoin="round"
+      />
+    </svg>
+  </NavLink>
+);

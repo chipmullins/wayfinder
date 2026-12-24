@@ -219,7 +219,7 @@ body::before {
   margin: 0 auto;
   padding: var(--top-pad) 1.75rem 0.5rem;
 }
-.top > a {
+.top > a:first-child {
   min-width: 12.5rem;
   text-decoration: none;
 }
@@ -372,6 +372,25 @@ body::before {
   margin: 0.35rem 0.7rem;
   border: 0;
   border-top: 1px solid var(--line);
+}
+.settings-link {
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  margin-inline: -0.75rem -0.5rem;
+  border-radius: 50%;
+  color: var(--ink-strong);
+}
+.settings-link svg {
+  width: 1.75rem;
+}
+.settings-link:hover {
+  background: rgb(255 252 245 / 0.7);
+}
+.settings-link.active {
+  background: var(--plum);
+  color: var(--card);
 }
 .choices {
   display: grid;
@@ -2462,7 +2481,7 @@ h2,
     column-gap: 0.5rem;
     padding: var(--top-pad) 1rem;
   }
-  .top > a {
+  .top > a:first-child {
     min-width: 0;
   }
   .top-status {
@@ -2488,7 +2507,11 @@ h2,
   }
   .search {
     order: 3;
-    flex-basis: 100%;
+    flex: 1 1 calc(100% - 3.25rem);
+  }
+  .settings-link {
+    order: 4;
+    margin-inline: 0 -0.35rem;
   }
   .columns > nav {
     flex-direction: row;
